@@ -35,12 +35,10 @@ export function AuthProvider({ children }) {
     return () => { sessionVersion.current += 1; };
   }, [charger]);
 
-  // `role` est transmis par la page de connexion à titre d'information ;
-  // le backend continue de s'authentifier avec email + mot de passe.
-  const login = useCallback(async (email, password, role = null) => {
+  const login = useCallback(async (email, password) => {
     sessionVersion.current += 1;
     try {
-      const { data } = await api.post('/login', role ? { email, password, role } : { email, password });
+      const { data } = await api.post('/login', { email, password });
       setToken(data.data.token);
       setUser(data.data.user);
       return data.data;

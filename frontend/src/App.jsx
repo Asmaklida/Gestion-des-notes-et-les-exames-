@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import MainLayout from './layouts/MainLayout';
 import { Forbidden, NotFound } from './pages/Erreurs';
 import Login from './pages/Login';
+import Landing from './pages/Landing';
 import Profil from './pages/Profil';
 import { AdminDashboard, EnseignantDashboard, EtudiantDashboard, JuryDashboard } from './pages/Dashboards';
 import {
@@ -32,15 +33,15 @@ const REDIRECTIONS = {
 /** Redirection du root selon le rôle connecté. */
 function Accueil() {
   const { user } = useAuth();
-  return <Navigate to={REDIRECTIONS[user?.role] || '/connexion'} replace />;
+  return user ? <Navigate to={REDIRECTIONS[user.role] || '/connexion'} replace /> : <Landing />;
 }
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Accueil />} />
       <Route path="/connexion" element={<Login />} />
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-        <Route path="/" element={<Accueil />} />
         <Route path="/403" element={<Forbidden />} />
 
         <Route element={<ProtectedRoute roles={['administrateur']}><Outlet /></ProtectedRoute>}>
