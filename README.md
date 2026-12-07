@@ -23,11 +23,11 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 | Backend | PHP / Laravel | PHP ≥ 8.2 / Laravel 12 |
 | Authentification | Laravel Sanctum (Bearer token) | ^4.0 |
 | Base de données | MySQL / MariaDB | testé sur MySQL 8.0 |
-| Frontend | React / Vite | 18.3 / Vite 5.4 |
+| Frontend | React / Vite / React Router | 18.3 / 8 / 7 |
 | Styles | Tailwind CSS | 3.4 |
 | Graphiques | Recharts | 2.13 |
 | Tests backend | PHPUnit (via `artisan test`) | 11 |
-| Tests frontend | Vitest + Testing Library | 2.1 |
+| Tests frontend | Vitest + Testing Library, Playwright + axe-core | 5 / 1.65 |
 | Exports | maatwebsite/excel + dompdf | ^3.1 / ^2.2 |
 
 ---
@@ -36,7 +36,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 
 - PHP ≥ 8.2 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom` (XAMPP convient) ;
 - Composer 2 ;
-- Node.js ≥ 18 et npm ;
+- Node.js ≥ 22.12 (ou 24) et npm ;
 - MySQL 8 ou MariaDB ;
 - Extension PHP `gd` (utilisée par DomPDF pour les exports PDF). Avec XAMPP, décommentez `extension=gd` dans `C:\xampp\php\php.ini`.
 
