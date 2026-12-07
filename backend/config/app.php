@@ -45,6 +45,13 @@ return [
     'debug' => (bool) env('APP_DEBUG', false),
 
     /*
+    | Autorise les seeders de démonstration (comptes « Demo@1234 ») hors des
+    | environnements local/testing, par exemple sur un serveur de démo.
+    | Ne jamais activer en production. Voir database/seeders/SeederDemo.php.
+    */
+    'demo_seed_autorise' => (bool) env('DEMO_SEED_AUTORISE', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------

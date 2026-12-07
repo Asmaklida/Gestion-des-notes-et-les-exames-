@@ -6,9 +6,8 @@ use App\Models\AnneeUniversitaire;
 use App\Models\Filiere;
 use App\Models\Module;
 use App\Models\Semestre;
-use Illuminate\Database\Seeder;
 
-class ReferenceSeeder extends Seeder
+class ReferenceSeeder extends SeederDemo
 {
     public function run(): void
     {

@@ -11,9 +11,8 @@ use App\Models\Filiere;
 use App\Models\Module;
 use App\Models\Note;
 use App\Models\Semestre;
-use Illuminate\Database\Seeder;
 
-class DonneesAcademiquesSeeder extends Seeder
+class DonneesAcademiquesSeeder extends SeederDemo
 {
     public function run(): void
     {

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-
-class DatabaseSeeder extends Seeder
+/** Jeu de démonstration complet : refusé hors local/testing (voir SeederDemo). */
+class DatabaseSeeder extends SeederDemo
 {
     public function run(): void
     {

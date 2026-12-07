@@ -8,9 +8,8 @@ use App\Models\Semestre;
 use App\Models\SessionDeliberation;
 use App\Models\User;
 use App\Services\DeliberationService;
-use Illuminate\Database\Seeder;
 
-class DeliberationSeeder extends Seeder
+class DeliberationSeeder extends SeederDemo
 {
     public function run(): void
     {

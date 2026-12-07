@@ -9,10 +9,9 @@ use App\Models\Filiere;
 use App\Models\Inscription;
 use App\Models\Semestre;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-class ComptesDemoSeeder extends Seeder
+class ComptesDemoSeeder extends SeederDemo
 {
     private const MOT_DE_PASSE = 'Demo@1234';
 

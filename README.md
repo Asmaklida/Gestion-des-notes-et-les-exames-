@@ -36,7 +36,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - Composer 2 ;
 - Node.js ≥ 18 et npm ;
 - MySQL 8 ou MariaDB ;
-- Extension PHP `gd` recommandée pour DomPDF. Si elle est absente, ajoutez `--ignore-platform-req=ext-gd` à `composer install` (contournement local uniquement, voir §10).
+- Extension PHP `gd` (utilisée par DomPDF pour les exports PDF). Avec XAMPP, décommentez `extension=gd` dans `C:\xampp\php\php.ini`.
 
 ---
 
@@ -215,8 +215,8 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 ## 10. Notes de déploiement
 
 - Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`.
-- Ne lancez pas le seeder de démonstration : créez le premier administrateur manuellement, avec un mot de passe unique.
+- Lancez `php artisan migrate --force` (sans `--seed`), puis créez le premier administrateur avec `php artisan examnote:creer-admin` (le mot de passe est saisi de façon masquée). Les seeders de démonstration refusent de s’exécuter hors des environnements `local` et `testing`, même avec `--force` ; un serveur de démonstration peut les autoriser avec `DEMO_SEED_AUTORISE=true`, jamais en production.
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
-- Installez l’extension `gd` et réactivez les vérifications de sécurité Composer (`config.policy.advisories.block` est désactivé dans `composer.json` pour contourner un advisory bloquant ; ce choix doit être revu).
+- **Laravel 10 ne reçoit plus de correctifs de sécurité** : `composer audit` signale des vulnérabilités corrigées uniquement dans Laravel 12/13. Une montée de version est nécessaire avant toute mise en production (voir [`ISSUES.md`](ISSUES.md)). En attendant, Composer refuse les mises à jour de dépendances ; `composer install` depuis `composer.lock` fonctionne normalement.
 - Configurez HTTPS, restreignez CORS (`allowed_origins` vaut `*` dans `config/cors.php`), et mettez en place des sauvegardes de la base.
 - Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).
