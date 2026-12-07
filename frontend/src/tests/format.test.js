@@ -19,6 +19,10 @@ describe('formatage des valeurs', () => {
   it('traduit les libellés métier', () => {
     expect(libelle('etudiant')).toBe('Étudiant');
     expect(libelle('incomplet')).toBe('Résultat incomplet');
+    // Statuts d'examen et de compte : affichés en français, jamais en code brut.
+    expect(libelle('programme')).toBe('Programmé');
+    expect(libelle('archive')).toBe('Archivé');
+    expect(libelle('inactif')).toBe('Inactif');
     expect(libelle('etat_inconnu')).toBe('etat_inconnu');
   });
 

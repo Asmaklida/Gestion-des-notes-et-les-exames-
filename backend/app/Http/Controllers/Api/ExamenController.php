@@ -121,7 +121,7 @@ class ExamenController extends Controller
         }
 
         return ApiResponse::paginate(
-            $this->liste($request, $query, [], ['id', 'date_examen', 'created_at'], 'date_examen'),
+            $this->liste($request, $query, ['salle', 'affectation.module.nom', 'affectation.module.code'], ['id', 'date_examen', 'created_at'], 'date_examen'),
             ExamenResource::class
         );
     }

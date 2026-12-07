@@ -17,6 +17,8 @@ class Controller extends BaseController
     /**
      * Recherche, tri et pagination serveur réutilisables.
      * Les colonnes de tri sont explicitement autorisées (pas d'injection SQL).
+     * Une colonne de recherche peut traverser des relations : « module.nom »,
+     * « etudiant.user.nom » (relation(s), puis colonne).
      */
     protected function liste(
         Request $request,
@@ -28,10 +30,18 @@ class Controller extends BaseController
         $recherche = trim((string) $request->query('q', ''));
 
         if ($recherche !== '' && ! empty($searchable)) {
-            $query->where(function (Builder $q) use ($searchable, $recherche) {
-                foreach ($searchable as $index => $colonne) {
-                    $methode = $index === 0 ? 'where' : 'orWhere';
-                    $q->{$methode}($colonne, 'like', '%'.$recherche.'%');
+            $motif = '%'.$recherche.'%';
+            $query->where(function (Builder $q) use ($searchable, $motif) {
+                foreach ($searchable as $colonne) {
+                    $position = strrpos($colonne, '.');
+                    if ($position === false) {
+                        $q->orWhere($colonne, 'like', $motif);
+                    } else {
+                        $q->orWhereHas(
+                            substr($colonne, 0, $position),
+                            fn (Builder $relation) => $relation->where(substr($colonne, $position + 1), 'like', $motif)
+                        );
+                    }
                 }
             });
         }
