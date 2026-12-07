@@ -230,10 +230,13 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 - [API REST](docs/04-api.md)
 - [Guide utilisateur](docs/05-guide-utilisateur.md)
 - [Règles académiques et calculs](docs/06-regles-academiques.md)
+- [Mise en production pas à pas](docs/07-deploiement.md)
 
 ---
 
 ## 10. Notes de déploiement
+
+Le guide complet (serveur, Apache/Nginx, HTTPS, cron, sauvegardes, mises à jour) est dans [docs/07-deploiement.md](docs/07-deploiement.md). Sur le serveur, `php artisan examnote:verifier-production` contrôle la configuration et liste ce qui reste à corriger avant d’ouvrir aux utilisateurs.
 
 - Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`. Le nom imprimé en tête des PDF vient de `ETABLISSEMENT_NOM` (par défaut « École Supérieure de Technologie d’Agadir ») ; celui de l’interface est dans `frontend/src/lib/etablissement.js`.
 - Configurez un vrai envoi d’e-mails (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`, `MAIL_FROM_ADDRESS` sur un domaine de l’établissement) et `FRONTEND_URL` vers l’adresse publique du frontend en HTTPS : sans cela, « Mot de passe oublié » n’envoie rien.
@@ -243,5 +246,5 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 - Servez le frontend et l’API en HTTPS et mettez en place des sauvegardes de la base.
 - **Sessions** : une connexion dure 8 heures (`SANCTUM_EXPIRATION`, en minutes). Tout changement de mot de passe (profil, administrateur, « mot de passe oublié ») et toute désactivation de compte ferment les autres sessions. Ajoutez la tâche cron `* * * * * php /chemin/vers/backend/artisan schedule:run` : elle purge chaque jour les jetons expirés.
 - **CORS** : seule l’adresse `FRONTEND_URL` (ou la liste `CORS_ALLOWED_ORIGINS`) peut appeler l’API depuis un navigateur.
-- **En-têtes de sécurité** : l’API envoie les siens. Le build du frontend contient une Content-Security-Policy (scripts du site uniquement, requêtes vers `VITE_API_URL` uniquement) : définissez `VITE_API_URL` **avant** `npm run build`. Sur le serveur qui sert le frontend, ajoutez l’en-tête `Content-Security-Policy: frame-ancestors 'none'` (qu’une balise `<meta>` ne peut pas porter) et `X-Content-Type-Options: nosniff`.
+- **En-têtes de sécurité** : l’API envoie les siens. Le build du frontend contient une Content-Security-Policy (scripts du site uniquement, requêtes vers `VITE_API_URL` uniquement) : définissez `VITE_API_URL` **avant** `npm run build`. Les en-têtes qu’une balise `<meta>` ne peut pas porter (`frame-ancestors`, `X-Content-Type-Options`…) sont posés sous Apache par `frontend/public/.htaccess`, copié dans le build ; pour Nginx, voir le guide.
 - Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).
