@@ -31,13 +31,16 @@ export const notifications = (page) => page.locator('div[role="status"][aria-liv
  * en attendant que la liste (chargée depuis l'API) soit remplie.
  */
 export async function choisirOption(select, motif) {
-  let libelle;
-  await expect.poll(async () => {
+  let choisi;
+  // Lecture et sélection ensemble, réessayées : si la liste est re-rendue
+  // entre les deux (libellés modifiés), on relit au lieu d'attendre en vain.
+  await expect(async () => {
     const libelles = await select.locator('option').allTextContents();
-    libelle = libelles.find((texte) => motif.test(texte));
-    return libelle !== undefined;
-  }, { message: `une option correspondant à ${motif}` }).toBe(true);
-  await select.selectOption({ label: libelle });
-  await expect(select).not.toHaveValue('');
-  return libelle;
+    const libelle = libelles.find((texte) => motif.test(texte));
+    expect(libelle, `une option correspondant à ${motif}`).toBeDefined();
+    await select.selectOption({ label: libelle }, { timeout: 2_000 });
+    await expect(select).not.toHaveValue('', { timeout: 1_000 });
+    choisi = libelle;
+  }).toPass({ timeout: 15_000 });
+  return choisi;
 }
