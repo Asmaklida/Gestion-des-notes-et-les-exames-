@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { libelle } from '../lib/format';
 
@@ -149,18 +150,60 @@ export function SelectInput({ label, name, error, options = [], className = '', 
   );
 }
 
+const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Fenêtre modale accessible au clavier et aux lecteurs d'écran : le focus entre
+ * dans la fenêtre à l'ouverture (premier champ, sinon premier bouton du pied,
+ * « Annuler » pour une confirmation), Tab reste à l'intérieur, Échap ferme, et
+ * le focus revient à l'élément qui l'avait ouverte.
+ */
 export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
+  const fenetre = useRef(null);
+  const fermer = useRef(onClose);
+  fermer.current = onClose;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const origine = document.activeElement;
+    const racine = fenetre.current;
+    const cible = racine?.querySelector(`[data-corps] :is(${FOCALISABLES})`)
+      || racine?.querySelector(`[data-pied] :is(${FOCALISABLES})`)
+      || racine;
+    cible?.focus();
+
+    const clavier = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        fermer.current?.();
+        return;
+      }
+      if (event.key !== 'Tab' || !racine) return;
+      const elements = [...racine.querySelectorAll(FOCALISABLES)].filter((el) => el.offsetParent !== null);
+      if (elements.length === 0) return;
+      const premier = elements[0];
+      const dernier = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === premier) { event.preventDefault(); dernier.focus(); }
+      else if (!event.shiftKey && document.activeElement === dernier) { event.preventDefault(); premier.focus(); }
+    };
+    racine?.addEventListener('keydown', clavier);
+    return () => {
+      racine?.removeEventListener('keydown', clavier);
+      if (origine instanceof HTMLElement && origine.isConnected) origine.focus();
+    };
+  }, [open]);
+
   if (!open) return null;
   const widths = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={fenetre} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 outline-none" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`max-h-[90vh] w-full overflow-hidden rounded-2xl bg-white shadow-2xl ${widths[size]}`}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
+        <div data-corps className="max-h-[70vh] overflow-y-auto px-5 py-5">{children}</div>
+        {footer && <div data-pied className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
