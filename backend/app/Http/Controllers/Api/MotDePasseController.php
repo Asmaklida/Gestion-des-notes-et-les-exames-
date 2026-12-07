@@ -10,6 +10,7 @@ use App\Support\ApiResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Mot de passe oublié, en libre-service.
@@ -30,8 +31,15 @@ class MotDePasseController extends Controller
 
         // Un compte désactivé ne reçoit pas de lien : il ne pourrait pas se connecter.
         if (User::where('email', $email)->where('is_active', true)->exists()) {
-            // Le résultat (envoyé, limité…) n'est volontairement pas communiqué.
-            Password::broker()->sendResetLink(['email' => $email]);
+            try {
+                // Le résultat (envoyé, limité…) n'est volontairement pas communiqué.
+                Password::broker()->sendResetLink(['email' => $email]);
+            } catch (TransportExceptionInterface $erreur) {
+                // Serveur d'e-mail injoignable ou identifiants refusés : consigné pour
+                // l'administrateur (storage/logs), sans changer la réponse, qui sinon
+                // révélerait que l'adresse a un compte.
+                report($erreur);
+            }
         }
 
         // Même réponse dans tous les cas : la page ne révèle pas quels e-mails ont un compte.
