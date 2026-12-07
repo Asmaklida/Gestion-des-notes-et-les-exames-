@@ -5,6 +5,7 @@ import MainLayout from './layouts/MainLayout';
 import { Forbidden, NotFound } from './pages/Erreurs';
 import Login from './pages/Login';
 import Landing from './pages/Landing';
+import { MotDePasseOublie, ReinitialiserMotDePasse } from './pages/MotDePasse';
 import Profil from './pages/Profil';
 import { AdminDashboard, EnseignantDashboard, EtudiantDashboard, JuryDashboard } from './pages/Dashboards';
 import {
@@ -41,6 +42,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Accueil />} />
       <Route path="/connexion" element={<Login />} />
+      <Route path="/mot-de-passe-oublie" element={<MotDePasseOublie />} />
+      <Route path="/reinitialiser-mot-de-passe" element={<ReinitialiserMotDePasse />} />
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route path="/403" element={<Forbidden />} />
 

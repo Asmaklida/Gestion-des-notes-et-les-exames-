@@ -118,7 +118,9 @@ La page de connexion demande seulement un e-mail et un mot de passe : le rôle e
 | Jury | `jury@example.com` | `Demo@1234` |
 | Étudiant | `etudiant@example.com` | `Demo@1234` |
 
-> Ces comptes sont réservés au développement local et ne doivent jamais exister en production. Il n’existe pas d’inscription publique : l’administrateur crée les comptes et doit leur attribuer un mot de passe (8 caractères minimum, lettres et chiffres). Un utilisateur qui a oublié son mot de passe s’adresse à l’administration, qui peut le réinitialiser depuis la fiche du compte.
+> Ces comptes sont réservés au développement local et ne doivent jamais exister en production. Il n’existe pas d’inscription publique : l’administrateur crée les comptes et doit leur attribuer un mot de passe (8 caractères minimum, lettres et chiffres). Un utilisateur qui a oublié son mot de passe utilise le lien **Mot de passe oublié ?** de la page de connexion et reçoit un lien par e-mail ; l’administration peut aussi le réinitialiser depuis la fiche du compte.
+
+> **E-mails en local** : avec `MAIL_MAILER=log` (valeur par défaut de `.env.example`), aucun e-mail ne part ; ils sont écrits dans `backend/storage/logs/courriels.log`, où vous trouverez le lien de réinitialisation. `FRONTEND_URL` doit pointer vers votre frontend (par exemple `http://localhost:5188` si vous avez changé de port).
 
 ---
 
@@ -225,6 +227,7 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 ## 10. Notes de déploiement
 
 - Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`. Le nom imprimé en tête des PDF vient de `ETABLISSEMENT_NOM` (par défaut « École Supérieure de Technologie d’Agadir ») ; celui de l’interface est dans `frontend/src/lib/etablissement.js`.
+- Configurez un vrai envoi d’e-mails (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`, `MAIL_FROM_ADDRESS` sur un domaine de l’établissement) et `FRONTEND_URL` vers l’adresse publique du frontend en HTTPS : sans cela, « Mot de passe oublié » n’envoie rien.
 - Lancez `php artisan migrate --force` (sans `--seed`), puis créez le premier administrateur avec `php artisan examnote:creer-admin` (le mot de passe est saisi de façon masquée). Les seeders de démonstration refusent de s’exécuter hors des environnements `local` et `testing`, même avec `--force` ; un serveur de démonstration peut les autoriser avec `DEMO_SEED_AUTORISE=true`, jamais en production.
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
 - Lancez `composer audit` avant chaque déploiement et gardez Laravel à jour : une version de Laravel n’est maintenue côté sécurité que pendant une durée limitée.

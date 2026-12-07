@@ -35,6 +35,13 @@ Authorization: Bearer 1|xxxxxxxxxxxxxxxx
 
 La route `/api/login` est protégée par `throttle:5,1` (5 tentatives par minute). Les scripts qui enchaînent beaucoup de connexions peuvent recevoir un `429 Too Many Requests`.
 
+### Mot de passe oublié (routes publiques)
+
+| Route | Corps | Effet |
+| --- | --- | --- |
+| `POST /api/mot-de-passe/oublie` | `{ "email" }` | Envoie un lien `FRONTEND_URL/reinitialiser-mot-de-passe?token=…&email=…` si un compte **actif** existe. La réponse est identique dans tous les cas, pour ne pas révéler quels e-mails ont un compte. Limité à 3 demandes/minute par IP et 1 e-mail/minute par compte. |
+| `POST /api/mot-de-passe/reinitialiser` | `{ "token", "email", "password", "password_confirmation" }` | Change le mot de passe (8 caractères, lettres et chiffres) et supprime tous les tokens de l’utilisateur. Jeton faux, expiré (60 min) ou déjà utilisé : `422` avec l’erreur sur `token`. Limité à 5 tentatives/minute. |
+
 ## 2. Format des réponses
 
 | Cas | Format |

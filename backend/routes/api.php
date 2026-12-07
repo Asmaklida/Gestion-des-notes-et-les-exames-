@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\FiliereController;
 use App\Http\Controllers\Api\JuryController;
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\Api\MotDePasseController;
 use App\Http\Controllers\Api\NoteController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ResultatController;
@@ -26,6 +27,11 @@ use Illuminate\Support\Facades\Route;
  * { success, message?, data } en cas de succès, { success, message, errors? } sinon.
  */
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+// Mot de passe oublié (public) : limité par adresse IP, en plus de la limite
+// d'un e-mail par minute et par compte appliquée par Laravel.
+Route::post('/mot-de-passe/oublie', [MotDePasseController::class, 'demander'])->middleware('throttle:3,1');
+Route::post('/mot-de-passe/reinitialiser', [MotDePasseController::class, 'reinitialiser'])->middleware('throttle:5,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
