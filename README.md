@@ -121,6 +121,15 @@ La page de connexion demande seulement un e-mail et un mot de passe : le rôle e
 > Ces comptes sont réservés au développement local et ne doivent jamais exister en production. Il n’existe pas d’inscription publique : l’administrateur crée les comptes et doit leur attribuer un mot de passe (8 caractères minimum, lettres et chiffres). Un utilisateur qui a oublié son mot de passe utilise le lien **Mot de passe oublié ?** de la page de connexion et reçoit un lien par e-mail ; l’administration peut aussi le réinitialiser depuis la fiche du compte.
 
 > **E-mails en local** : avec `MAIL_MAILER=log` (valeur par défaut de `.env.example`), aucun e-mail ne part ; ils sont écrits dans `backend/storage/logs/courriels.log`, où vous trouverez le lien de réinitialisation. `FRONTEND_URL` doit pointer vers votre frontend (par exemple `http://localhost:5188` si vous avez changé de port).
+>
+> **Envoi réel avec Gmail** : dans `backend/.env`, mettez `MAIL_MAILER=smtp`, votre adresse Gmail dans `MAIL_USERNAME` **et** `MAIL_FROM_ADDRESS` (Gmail remplace toute autre adresse d’expéditeur), et dans `MAIL_PASSWORD` un *mot de passe d’application* de 16 caractères (compte Google → Sécurité → Validation en deux étapes → Mots de passe des applications ; jamais le mot de passe habituel). `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587` et `MAIL_ENCRYPTION=tls` sont déjà prêts. Puis :
+>
+> ```bash
+> php artisan config:clear
+> php artisan examnote:tester-courriel vous@exemple.com   # envoie un e-mail de test et explique un échec
+> ```
+>
+> Limite Gmail : environ 500 e-mails par jour. Si l’envoi échoue, « Mot de passe oublié » affiche quand même sa réponse habituelle (pour ne pas révéler quelles adresses ont un compte) et l’erreur est consignée dans `backend/storage/logs/laravel.log`.
 
 ---
 
