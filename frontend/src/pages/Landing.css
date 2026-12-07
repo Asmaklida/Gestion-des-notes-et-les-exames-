@@ -302,7 +302,7 @@
   position: absolute;
   top: 30px;
   right: 25px;
-  color: #d8e5fa;
+  color: #7393cc; /* contraste 3,1:1 sur blanc (WCAG AA, grand texte) */
   font-size: 24px;
   font-weight: 800;
 }
@@ -328,7 +328,7 @@
   place-items: center;
   border-radius: 50%;
   background: #eaf2ff;
-  color: #2869de;
+  color: #2563d6; /* contraste 4,9:1 sur #eaf2ff (WCAG AA) */
   font-size: 15px;
   font-weight: 800;
 }

@@ -4,10 +4,12 @@ import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, ShieldCheck 
 import { Link, useNavigate } from 'react-router-dom';
 import { sessionExpiree } from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
+import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import estAgadirPhoto from '../assets/est-agadir.jpg';
 
 export default function Login() {
+  useTitrePage('Connexion');
   const { login } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -41,7 +43,7 @@ export default function Login() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0b2448]/40 via-[#0b2448]/25 to-[#071a37]/75" />
         <Link to="/" className="relative flex w-fit items-center gap-3 text-xl font-extrabold"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-blue-600"><GraduationCap className="h-7 w-7" /></span>ExamNote</Link>
         <div className="relative max-w-lg">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide"><ShieldCheck className="h-4 w-4" /> Votre espace académique</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0b2448]/90 px-4 py-2 text-xs font-semibold tracking-wide backdrop-blur-sm"><ShieldCheck className="h-4 w-4" /> Votre espace académique</span>
           <h1 className="mt-7 text-5xl font-extrabold leading-[1.1] tracking-tight xl:text-6xl">Bienvenue à l'EST Agadir.</h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-blue-100">Retrouvez vos examens, vos notes et vos résultats dans votre espace académique.</p>
         </div>
@@ -75,7 +77,7 @@ export default function Login() {
             <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">{submitting ? 'Connexion en cours…' : 'Se connecter'} <ArrowRight className="h-4 w-4" /></button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-400">Les comptes sont créés par l'administration de votre établissement.</p>
+          <p className="mt-6 text-center text-xs text-slate-500">Les comptes sont créés par l'administration de votre établissement.</p>
         </div>
       </section>
     </main>

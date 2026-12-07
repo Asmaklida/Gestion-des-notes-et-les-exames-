@@ -21,3 +21,16 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 
 /* Tableau de bord : les graphiques Recharts conservent leur hauteur responsive. */
 .recharts-wrapper { outline: none; }
+
+/* Système réglé sur « réduire les animations » : aucune animation ni transition
+   dans l'application (la page d'accueil a déjà sa propre règle). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
