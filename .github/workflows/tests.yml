@@ -87,6 +87,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      # Code livré aux utilisateurs : toute faille connue bloque.
+      - name: Audit de sécurité (dépendances livrées)
+        run: npm audit --omit=dev --audit-level=moderate
+      # Outils de développement (jamais livrés) : signalé sans bloquer.
+      - name: Audit de sécurité (outils de développement, informatif)
+        run: npm audit
+        continue-on-error: true
       - run: npm run lint
       - run: npm test
       - run: npm run build
