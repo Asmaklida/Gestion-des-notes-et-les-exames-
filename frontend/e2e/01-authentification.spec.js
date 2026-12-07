@@ -26,6 +26,15 @@ test.describe('Authentification et accès', () => {
     await expect(page).toHaveURL(/\/connexion$/);
   });
 
+  test('une session expirée ou fermée renvoie à la connexion avec une explication', async ({ page }) => {
+    await connecterRole(page, 'enseignant');
+    // Jeton refusé par l'API, comme après 8 h ou un changement de mot de passe ailleurs.
+    await page.evaluate(() => localStorage.setItem('examflow_token', '999|jeton-expire'));
+    await page.reload();
+    await expect(page).toHaveURL(/\/connexion\?session=expiree$/);
+    await expect(page.getByRole('status').filter({ hasText: 'Votre session a expiré' })).toBeVisible();
+  });
+
   test('une page protégée renvoie vers la connexion sans session', async ({ page }) => {
     await page.goto('/admin/etudiants');
     await expect(page).toHaveURL(/\/connexion$/);

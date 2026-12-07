@@ -29,9 +29,11 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     if (status === 401 && !error.config?.url?.includes('/login')) {
+      // Un jeton refusé = session expirée (8 h) ou fermée ailleurs (mot de passe changé).
+      const sessionPerdue = Boolean(getToken());
       setToken(null);
       if (window.location.pathname !== '/connexion') {
-        window.location.assign('/connexion');
+        window.location.assign(sessionPerdue ? '/connexion?session=expiree' : '/connexion');
       }
     }
     error.messageApi = error.response?.data?.message || error.message || 'Une erreur est survenue.';

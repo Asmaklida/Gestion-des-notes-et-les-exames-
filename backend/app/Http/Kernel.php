@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
         'api' => [
             // L'authentification est exclusivement par token Bearer Sanctum :
             // aucun cookie de session, donc aucun middleware CSRF sur l'API.
+            \App\Http\Middleware\EnTetesSecurite::class,
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
             \App\Http\Middleware\EnsureAccountActive::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,

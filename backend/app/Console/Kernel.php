@@ -12,7 +12,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        // Supprime les jetons de connexion expirés depuis plus de 24 h (nécessite
+        // la tâche cron `php artisan schedule:run` en production, voir README §10).
+        $schedule->command('sanctum:prune-expired --hours=24')->daily();
     }
 
     /**
