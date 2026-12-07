@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from './contexts';
-import api, { getToken, setToken } from '../lib/api';
+import api, { getToken, marquerSessionExpiree, setToken } from '../lib/api';
 
 
 export function AuthProvider({ children }) {
@@ -42,6 +42,7 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.post('/login', { email, password });
       setToken(data.data.token);
+      marquerSessionExpiree(false);
       setUser(data.data.user);
       setAnneeActive(data.data.annee_active ?? null);
       return data.data;

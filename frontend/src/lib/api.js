@@ -18,6 +18,14 @@ export const setToken = (token) => {
   else localStorage.removeItem(TOKEN_KEY);
 };
 
+/** « Votre session a expiré » : affiché par la page de connexion jusqu'à la prochaine connexion réussie. */
+const CLE_SESSION_EXPIREE = 'examnote_session_expiree';
+export const sessionExpiree = () => sessionStorage.getItem(CLE_SESSION_EXPIREE) === '1';
+export const marquerSessionExpiree = (valeur) => {
+  if (valeur) sessionStorage.setItem(CLE_SESSION_EXPIREE, '1');
+  else sessionStorage.removeItem(CLE_SESSION_EXPIREE);
+};
+
 api.interceptors.request.use((config) => {
   const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -30,10 +38,12 @@ api.interceptors.response.use(
     const status = error.response?.status;
     if (status === 401 && !error.config?.url?.includes('/login')) {
       // Un jeton refusé = session expirée (8 h) ou fermée ailleurs (mot de passe changé).
-      const sessionPerdue = Boolean(getToken());
+      // Mémorisé hors de l'URL : la redirection de React Router vers /connexion
+      // peut devancer celle-ci, et le message doit s'afficher dans les deux cas.
+      if (getToken()) marquerSessionExpiree(true);
       setToken(null);
       if (window.location.pathname !== '/connexion') {
-        window.location.assign(sessionPerdue ? '/connexion?session=expiree' : '/connexion');
+        window.location.assign('/connexion');
       }
     }
     error.messageApi = error.response?.data?.message || error.message || 'Une erreur est survenue.';

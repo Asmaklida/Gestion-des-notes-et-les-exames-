@@ -31,8 +31,14 @@ test.describe('Authentification et accès', () => {
     // Jeton refusé par l'API, comme après 8 h ou un changement de mot de passe ailleurs.
     await page.evaluate(() => localStorage.setItem('examflow_token', '999|jeton-expire'));
     await page.reload();
-    await expect(page).toHaveURL(/\/connexion\?session=expiree$/);
-    await expect(page.getByRole('status').filter({ hasText: 'Votre session a expiré' })).toBeVisible();
+    await expect(page).toHaveURL(/\/connexion$/);
+    const message = page.getByRole('status').filter({ hasText: 'Votre session a expiré' });
+    await expect(message).toBeVisible();
+
+    // Le message disparaît une fois reconnecté.
+    await connecterRole(page, 'enseignant');
+    await page.goto('/connexion');
+    await expect(message).toHaveCount(0);
   });
 
   test('une page protégée renvoie vers la connexion sans session', async ({ page }) => {

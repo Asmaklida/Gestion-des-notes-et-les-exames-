@@ -1,7 +1,8 @@
 /* eslint-disable react/no-unescaped-entities -- French labels use apostrophes in JSX. */
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { sessionExpiree } from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import estAgadirPhoto from '../assets/est-agadir.jpg';
@@ -10,8 +11,7 @@ export default function Login() {
   const { login } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const sessionExpiree = params.get('session') === 'expiree';
+  const [sessionPerdue] = useState(sessionExpiree);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -54,7 +54,7 @@ export default function Login() {
           <h2 className="text-3xl font-extrabold tracking-tight text-[#10244a] sm:text-4xl">Connectez-vous</h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-500">Entrez vos identifiants pour accéder à votre espace.</p>
 
-          {sessionExpiree && (
+          {sessionPerdue && (
             <p role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
               Votre session a expiré ou a été fermée. Reconnectez-vous pour continuer.
             </p>
