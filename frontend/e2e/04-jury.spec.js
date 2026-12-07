@@ -16,7 +16,10 @@ test.describe('Jury : délibération', () => {
 
     // 2. Validation des décisions.
     await page.getByRole('link', { name: 'Validation des décisions' }).click();
-    await choisirOption(page.getByLabel('Session'), /Gestion des Entreprises/);
+    await expect(page).toHaveURL(/\/jury\/validation$/);
+    // Libellé exact : « Session » ne doit pas désigner « Session à préparer »
+    // de la page précédente, encore affichée pendant la transition.
+    await choisirOption(page.getByRole('combobox', { name: 'Session', exact: true }), /Gestion des Entreprises/);
     const lignes = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Modifier la décision' }) });
     await expect(lignes.first()).toBeVisible();
 
