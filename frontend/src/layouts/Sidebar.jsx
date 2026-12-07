@@ -41,7 +41,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
         {items.map((item, index) => item.section ? (
-          !collapsed && <p key={index} className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{item.section}</p>
+          !collapsed && <p key={index} className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.section}</p>
         ) : (
           <NavLink
             key={item.to}
@@ -57,7 +57,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       </nav>
 
       {!collapsed && anneeActive && (
-        <div className="border-t border-slate-800/50 px-5 py-4 text-[11px] text-slate-500">
+        <div className="border-t border-slate-800/50 px-5 py-4 text-[11px] text-slate-400">
           Année universitaire {anneeActive}
         </div>
       )}

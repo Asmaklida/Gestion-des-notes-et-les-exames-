@@ -184,7 +184,7 @@ export function Button({ children, variant = 'primary', className = '', ...props
   const variants = {
     primary: 'bg-indigo-600 text-white hover:bg-indigo-700',
     secondary: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-    success: 'bg-emerald-600 text-white hover:bg-emerald-700',
+    success: 'bg-emerald-700 text-white hover:bg-emerald-800',
     danger: 'bg-red-600 text-white hover:bg-red-700',
     ghost: 'text-indigo-600 hover:bg-indigo-50',
   };

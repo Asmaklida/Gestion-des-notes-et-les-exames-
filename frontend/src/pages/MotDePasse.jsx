@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, Mail } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import api from '../lib/api';
 
@@ -10,6 +11,7 @@ const premiere = (valeur) => (Array.isArray(valeur) ? valeur[0] : valeur);
 
 /** Cadre commun aux deux pages : même allure que le formulaire de connexion. */
 function Cadre({ titre, sousTitre, children }) {
+  useTitrePage(titre);
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-card sm:p-10">

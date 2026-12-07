@@ -32,7 +32,8 @@ export function PieChartCard({ data = [], nameKey = 'decision', valueKey = 'tota
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
         <Pie data={data} dataKey={valueKey} nameKey={nameKey} cx="50%" cy="50%" outerRadius={85} label={(entry) => `${entry[nameKey]}: ${entry[valueKey]}`} labelLine={false}>
-          {data.map((_, i) => <Cell key={i} fill={COULEURS[i % COULEURS.length]} />)}
+          {/* Chaque secteur est une image pour les lecteurs d'écran : il porte sa valeur. */}
+          {data.map((d, i) => <Cell key={i} fill={COULEURS[i % COULEURS.length]} aria-label={`${d[nameKey]} : ${d[valueKey]}`} />)}
         </Pie>
         <Tooltip contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />

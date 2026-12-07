@@ -175,7 +175,7 @@ export function RelevePage() {
             <p><span className="text-slate-500">Mention :</span> <strong>{data.mention}</strong></p>
             <p><span className="text-slate-500">Décision du jury :</span> <strong>{data.decision_finale ? libelle(data.decision_finale) : 'En attente'}</strong></p>
           </div>
-          <p className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
+          <p className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
             <FileText className="mr-1 inline h-3.5 w-3.5" /> Document officiel généré automatiquement — toute modification manuelle est sans valeur.
           </p>
         </div>

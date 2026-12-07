@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import { ETABLISSEMENT } from '../lib/etablissement';
 import { libelle } from '../lib/format';
@@ -19,6 +20,7 @@ export default function MainLayout() {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  useTitrePage(titreDepuisUrl(location.pathname));
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,7 +60,7 @@ export default function MainLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{libelle(user?.role)}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{libelle(user?.role)}</p>
               <h1 className="text-base font-semibold text-slate-900 sm:text-lg">{titreDepuisUrl(location.pathname)}</h1>
             </div>
           </div>
@@ -109,7 +111,7 @@ export default function MainLayout() {
           </div>
         </main>
 
-        <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400">
+        <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-500">
           ExamNote · {ETABLISSEMENT.court}{anneeActive && ` · Année universitaire ${anneeActive}`}
         </footer>
       </div>

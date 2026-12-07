@@ -279,13 +279,13 @@ export function PublicationPage() {
                 <StatusBadge value={s.statut} />
               </div>
               <div className="mt-4 space-y-2 text-sm text-slate-600">
-                <p><span className="text-slate-400">Date :</span> {formatDate(s.date_deliberation)}</p>
-                <p><span className="text-slate-400">Décisions :</span> {s.deliberations_count ?? '—'}</p>
-                <p><span className="text-slate-400">Jurys :</span> {s.membres?.length || 0}</p>
+                <p><span className="text-slate-500">Date :</span> {formatDate(s.date_deliberation)}</p>
+                <p><span className="text-slate-500">Décisions :</span> {s.deliberations_count ?? '—'}</p>
+                <p><span className="text-slate-500">Jurys :</span> {s.membres?.length || 0}</p>
               </div>
               <div className="mt-5 border-t border-slate-100 pt-4">
                 {s.statut === 'publie' ? (
-                  <p className="text-sm text-emerald-600"><CheckCircle2 className="mr-1 inline h-4 w-4" /> Publiée le {formatDate(s.published_at)}</p>
+                  <p className="text-sm text-emerald-700"><CheckCircle2 className="mr-1 inline h-4 w-4" /> Publiée le {formatDate(s.published_at)}</p>
                 ) : (
                   <Button variant="success" onClick={() => setConfirmation(s)} disabled={envoi}><Send className="h-4 w-4" /> Publier</Button>
                 )}
