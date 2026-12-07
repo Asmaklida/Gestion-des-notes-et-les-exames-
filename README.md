@@ -7,7 +7,8 @@ Le projet est composé de :
 - `backend/` : API REST Laravel 10 + Sanctum, MySQL/MariaDB, Eloquent, Form Requests, Policies, services métier, exports PDF et Excel ;
 - `frontend/` : application React 18 (Vite), Tailwind CSS, React Router, Axios, Lucide, Recharts, Context API ;
 - `docs/` : cahier des charges, architecture, base de données, API, guide utilisateur et règles académiques ;
-- `TASKS.md` : suivi des neuf phases de réalisation.
+- `TASKS.md` : historique des neuf phases de réalisation initiales ;
+- `ISSUES.md` : travaux restants et points de sécurité à traiter.
 
 Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux de bord, graphiques, relevés et procès-verbaux sont calculés à partir de la base de données**.
 
@@ -17,9 +18,9 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 
 | Couche | Technologie | Version |
 | --- | --- | --- |
-| Backend | PHP / Laravel | 8.1 / Laravel 10.50 |
+| Backend | PHP / Laravel | PHP ≥ 8.1 (testé en 8.2) / Laravel 10 |
 | Authentification | Laravel Sanctum (Bearer token) | ^3.3 |
-| Base de données | MySQL / MariaDB | testé sur MariaDB 10.4 |
+| Base de données | MySQL / MariaDB | testé sur MySQL 8.0 |
 | Frontend | React / Vite | 18.3 / Vite 5.4 |
 | Styles | Tailwind CSS | 3.4 |
 | Graphiques | Recharts | 2.13 |
@@ -27,73 +28,95 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 | Tests frontend | Vitest + Testing Library | 2.1 |
 | Exports | maatwebsite/excel + dompdf | ^3.1 / ^2.2 |
 
-> Laravel 10 a été retenu volontairement : le PHP local est en 8.1, alors que Laravel 11 exige PHP 8.2.
-
 ---
 
 ## 2. Prérequis
 
-- PHP ≥ 8.1 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom` ;
+- PHP ≥ 8.1 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom` (XAMPP convient) ;
 - Composer 2 ;
 - Node.js ≥ 18 et npm ;
-- MySQL ou MariaDB ;
-- Extension PHP `gd` recommandée pour DomPDF. Elle est absente de l’installation locale : l’installation des dépendances utilise donc `--ignore-platform-req=ext-gd`. En production, installez `gd` et retirez cet ajustement.
+- MySQL 8 ou MariaDB ;
+- Extension PHP `gd` recommandée pour DomPDF. Si elle est absente, ajoutez `--ignore-platform-req=ext-gd` à `composer install` (contournement local uniquement, voir §10).
 
 ---
 
 ## 3. Installation locale
 
-### 3.1 Backend
+Les commandes ci-dessous sont pour PowerShell ; elles fonctionnent aussi dans un terminal Unix en remplaçant `copy` par `cp`.
+
+### 3.1 Base de données
+
+Créez une base pour l’application, une base jetable pour les tests et un utilisateur dédié (n’utilisez pas `root` pour l’application). Choisissez votre propre mot de passe à la place de `MotDePasseLocal1` :
+
+```sql
+CREATE DATABASE examnote CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE examnote_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'examnote'@'localhost' IDENTIFIED BY 'MotDePasseLocal1';
+CREATE USER 'examnote'@'127.0.0.1' IDENTIFIED BY 'MotDePasseLocal1';
+GRANT ALL PRIVILEGES ON examnote.* TO 'examnote'@'localhost', 'examnote'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON examnote_test.* TO 'examnote'@'localhost', 'examnote'@'127.0.0.1';
+```
+
+Exécutez-les avec un compte administrateur MySQL, par exemple `mysql -u root -p`.
+
+### 3.2 Backend
 
 ```powershell
 cd backend
-composer install --ignore-platform-req=ext-gd
-cp .env.example .env
+composer install
+copy .env.example .env
 php artisan key:generate
-php artisan migrate:fresh --seed --force
-php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-L’API est alors disponible sur `http://127.0.0.1:8000/api`.
-
-**Base isolée utilisée pendant le développement :** port `3308`, base `examflow`, utilisateur `root`, mot de passe `Demo@1234`. Cette instance est distincte de l’instance XAMPP existante sur le port `3307`, qui n’a pas été modifiée. Si vous utilisez votre propre MySQL, adaptez `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `backend/.env`.
-
-Pour démarrer l’instance isolée sur cette machine, la lancer comme **tâche planifiée Windows** afin qu’elle survive à la fermeture du terminal :
+Dans `backend/.env`, renseignez `DB_PASSWORD` (et `DB_PORT` si votre serveur n’écoute pas sur 3306), puis :
 
 ```powershell
-$name = 'ExamNote-MySQL-3308'
-$a = New-ScheduledTaskAction -Execute 'C:\xampp\mysql\bin\mysqld.exe' -Argument '--defaults-file=C:\Users\esta\AppData\Local\Temp\opencode\examflow-mysql\my.ini --basedir=C:/xampp/mysql --port=3308' -WorkingDirectory 'C:\Users\esta\AppData\Local\Temp\opencode\examflow-mysql'
-Register-ScheduledTask -TaskName $name -Action $a -Force | Out-Null
-Start-ScheduledTask -TaskName $name
+php artisan migrate --seed
+php artisan serve
 ```
 
-Un simple `mysqld.exe ... --port=3308` lancé depuis un terminal reste attaché à la session et s’arrête avec elle. La même approche est utilisée sur cette machine pour `ExamNote-Backend-8000` (`php.exe artisan serve --host=127.0.0.1 --port=8000`) et `ExamNote-Frontend-5173` (`node.exe node_modules/vite/bin/vite.js --host 127.0.0.1`) : les trois tâches planifiées démarrent automatiquement les services et restent actives après la fermeture du terminal.
+L’API est disponible sur `http://127.0.0.1:8000/api`.
 
-### 3.2 Frontend
+> `migrate --seed` remplit une base vide. Pour tout réinitialiser, `php artisan migrate:fresh --seed` **efface toutes les données** : ne l’utilisez jamais sur une base contenant des données à conserver.
+
+### 3.3 Frontend
+
+Dans un second terminal :
 
 ```powershell
 cd frontend
 npm install
-cp .env.example .env
+copy .env.example .env
 npm run dev
 ```
 
-L’interface est disponible sur `http://localhost:5173`. La variable `VITE_API_URL` du frontend doit pointer vers `http://localhost:8000/api`.
+L’interface est disponible sur `http://localhost:5173`. La variable `VITE_API_URL` de `frontend/.env` doit pointer vers l’API (par défaut `http://localhost:8000/api`).
 
-### 3.3 Données de démonstration
+### 3.4 Si les ports par défaut sont occupés
 
-Le seeder crée 49 comptes (1 administrateur, 5 enseignants, 3 jurys, 40 étudiants), 3 filières, 12 modules, 2 semestres, l’année 2026-2027, 25 examens, 169 notes, 3 sessions de délibération et 28 délibérations. Une session est publiée afin de pouvoir consulter immédiatement un relevé étudiant.
+Si un autre projet utilise déjà le port 8000 ou 5173, lancez les serveurs sur d’autres ports et indiquez au frontend où trouver l’API :
 
-La page de connexion (« Welcome Back ») affiche ces quatre rôles ; un clic préremplit l’identifiant et le mot de passe, puis le formulaire s’adapte au rôle choisi.
+```powershell
+# backend
+php artisan serve --port=8001
+# frontend/.env : VITE_API_URL=http://localhost:8001/api  (redémarrez Vite après modification)
+npm run dev -- --port 5188
+```
 
-| Rôle affiché | Description | E-mail | Mot de passe |
-| --- | --- | --- | --- |
-| Admin | Gestion complète du système. | `admin@example.com` | `Demo@1234` |
-| Enseignant | Gestion des examens et saisie des notes. | `enseignant@example.com` | `Demo@1234` |
-| Jury | Consultation et validation des résultats. | `jury@example.com` | `Demo@1234` |
-| Étudiant (Student) | Consultation des notes, examens et résultats. | `etudiant@example.com` | `Demo@1234` |
+### 3.5 Comptes de démonstration
 
-> Ces comptes sont réservés au développement local. Le mot de passe de démonstration ne doit jamais être déployé en production. Il n’existe aucun formulaire d’inscription publique : les comptes sont créés par l’administrateur.
+Le seeder crée 49 comptes (1 administrateur, 5 enseignants, 3 jurys, 40 étudiants), 3 filières, 12 modules, 2 semestres, l’année 2026-2027, 25 examens, des notes, 3 sessions de délibération et 28 délibérations. Une session est publiée afin de pouvoir consulter immédiatement un relevé étudiant.
+
+La page de connexion demande seulement un e-mail et un mot de passe : le rôle est déterminé automatiquement après la connexion.
+
+| Rôle | E-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@example.com` | `Demo@1234` |
+| Enseignant | `enseignant@example.com` | `Demo@1234` |
+| Jury | `jury@example.com` | `Demo@1234` |
+| Étudiant | `etudiant@example.com` | `Demo@1234` |
+
+> Ces comptes sont réservés au développement local et ne doivent jamais exister en production. Il n’existe pas d’inscription publique : l’administrateur crée les comptes et doit leur attribuer un mot de passe (8 caractères minimum, lettres et chiffres). Un utilisateur qui a oublié son mot de passe s’adresse à l’administration, qui peut le réinitialiser depuis la fiche du compte.
 
 ---
 
@@ -118,7 +141,7 @@ Le contrôle d’accès est appliqué **deux fois** : `ProtectedRoute` et la con
 
 - Les notes sont comprises entre **0 et 20** ; une absence est enregistrée explicitement (`absence = true`, `valeur = null`) et compte 0/20 une fois validée.
 - Une moyenne n’est calculée que si **toutes les notes exigées sont validées**. Sinon, le résultat est `incomplet` et la moyenne vaut `null` — jamais zéro.
-- Une note de rattrapage validée **remplace** la note normale du même module ; elle ne s’ajoute pas (pas de double comptage).
+- Le rattrapage ne concerne que les étudiants qui y ont une note : on retient la **meilleure** des deux notes (configurable), une absence au rattrapage conserve la note normale, et il n’y a jamais de double comptage.
 - Décisions proposées : `admis` ≥ 10, `rattrapage` ≥ 8, `ajourne` < 8, avec règle de module obligatoire à 5.
 - Mentions : ≥ 16 Très bien, ≥ 14 Bien, ≥ 12 Assez bien, ≥ 10 Passable.
 - Toute décision modifiée par le jury doit être justifiée. Les résultats incomplets ne peuvent pas être validés.
@@ -131,9 +154,12 @@ Toutes ces valeurs sont centralisées dans `backend/config/academique.php`.
 ## 6. Commandes utiles
 
 ```powershell
-# Backend : tests
+# Backend : tests rapides (SQLite en mémoire, aucune base à préparer)
 cd backend
 php artisan test
+
+# Backend : même suite sur MySQL (base examnote_test, vidée à chaque test)
+php artisan test -c phpunit.mysql.xml
 
 # Frontend : tests, lint, build
 cd frontend
@@ -188,7 +214,9 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 
 ## 10. Notes de déploiement
 
-- Générez une nouvelle `APP_KEY` et désactivez `APP_DEBUG` en production.
-- Remplacez tous les mots de passe de démonstration.
-- Installez l’extension `gd` et réactivez les vérifications de sécurité Composer (`config.policy.advisories.block` est désactivé localement pour contourner un advisory bloquant l’installation ; ce choix doit être revu en production).
-- Configurez `SANCTUM_STATEFUL_DOMAINS`, HTTPS, CORS et une politique de sauvegardes de la base.
+- Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`.
+- Ne lancez pas le seeder de démonstration : créez le premier administrateur manuellement, avec un mot de passe unique.
+- Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
+- Installez l’extension `gd` et réactivez les vérifications de sécurité Composer (`config.policy.advisories.block` est désactivé dans `composer.json` pour contourner un advisory bloquant ; ce choix doit être revu).
+- Configurez HTTPS, restreignez CORS (`allowed_origins` vaut `*` dans `config/cors.php`), et mettez en place des sauvegardes de la base.
+- Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).
