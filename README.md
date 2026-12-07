@@ -1,5 +1,7 @@
 # ExamNote — Exam & Grade Management System
 
+[![Tests](https://github.com/Asmaklida/Gestion-des-notes-et-les-exames-/actions/workflows/tests.yml/badge.svg)](https://github.com/Asmaklida/Gestion-des-notes-et-les-exames-/actions/workflows/tests.yml)
+
 Application complete de gestion des examens, des notes, des moyennes et des délibérations, avec une interface **entièrement en français** et une API Laravel sécurisée.
 
 Le projet est composé de :
@@ -173,6 +175,8 @@ npm run test:e2e                  # ou npm run test:e2e:ui pour les suivre à l'
 ```
 
 Les tests de bout en bout démarrent eux-mêmes une API (port 8099) et un frontend (port 5199) dédiés, sur une base SQLite jetable (`backend/database/e2e.sqlite`) recréée avec les données de démonstration à chaque lancement : **votre base MySQL n’est jamais touchée**, et les serveurs de développement peuvent rester ouverts. Ils parcourent les quatre rôles : connexion et droits d’accès, CRUD administrateur, saisie et validation des notes, délibération, publication refusée tant que tout n’est pas validé, téléchargement du relevé, affichage mobile. En cas d’échec, `npx playwright show-report` affiche captures et traces.
+
+Ces vérifications tournent aussi automatiquement sur GitHub (`.github/workflows/tests.yml`) à chaque push sur `master` et sur chaque pull request : tests backend sur SQLite et sur MySQL 8.0, `composer audit`, lint, tests et build du frontend, puis tests de bout en bout. En cas d’échec Playwright, le rapport (captures, traces) est téléchargeable depuis la page de l’exécution.
 
 Le jeu de tests couvre l’authentification, le verrouillage des comptes, les rôles, les CRUD, la pagination, les tableaux de bord par rôle, les notes (bornes 0–20, absence, brouillon/validation, format de liste renvoyé à la saisie), les calculs de moyennes, le rattrapage, les délibérations, la publication figée, les accès étudiants et les exports.
 
