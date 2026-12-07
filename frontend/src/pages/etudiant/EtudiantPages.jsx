@@ -140,12 +140,16 @@ export function RelevePage() {
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
 
+  // Le téléchargement a besoin de l’identifiant étudiant (chargé via /me) :
+  // tant qu’il n’est pas arrivé, les boutons restent inactifs.
+  const telechargeable = Boolean(data?.disponible && profil?.etudiant_id);
+
   return (
     <>
       <PageHeader title="Relevé de notes" subtitle="Document officiel généré à partir de vos résultats publiés."
         actions={<>
-          <Button onClick={() => telecharger('pdf')} disabled={!data?.disponible}><FileDown className="h-4 w-4" /> PDF</Button>
-          <Button variant="secondary" onClick={() => telecharger('xlsx')} disabled={!data?.disponible}><Download className="h-4 w-4" /> Excel</Button>
+          <Button onClick={() => telecharger('pdf')} disabled={!telechargeable}><FileDown className="h-4 w-4" /> PDF</Button>
+          <Button variant="secondary" onClick={() => telecharger('xlsx')} disabled={!telechargeable}><Download className="h-4 w-4" /> Excel</Button>
         </>} />
       {!data?.disponible ? <ResultatIndisponible message={data?.message} /> : (
         <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 shadow-card">

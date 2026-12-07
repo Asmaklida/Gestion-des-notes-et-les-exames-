@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyRound, Save, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -6,15 +6,30 @@ import api from '../lib/api';
 import { formatDate, libelle } from '../lib/format';
 import { Button, FormInput, PageHeader } from '../components/Ui';
 
+/** Le téléphone est stocké sur la fiche étudiant ou enseignant : les autres rôles n'en ont pas. */
+const ROLES_AVEC_TELEPHONE = ['etudiant', 'enseignant'];
+
 export default function Profil() {
   const { user } = useAuth();
   const toast = useToast();
+  const avecTelephone = ROLES_AVEC_TELEPHONE.includes(user?.role);
   const [form, setForm] = useState({
     nom: user?.nom || '', prenom: user?.prenom || '', email: user?.email || '',
     telephone: '', password: '', password_confirmation: '',
   });
   const [erreurs, setErreurs] = useState({});
   const [envoi, setEnvoi] = useState(false);
+
+  // Le téléphone enregistré n'est pas dans la session : on le charge, sinon le
+  // champ s'afficherait vide alors qu'un numéro existe.
+  useEffect(() => {
+    if (!avecTelephone) return undefined;
+    let actif = true;
+    api.get('/profile')
+      .then(({ data }) => { if (actif) setForm((f) => ({ ...f, telephone: data.data.telephone || '' })); })
+      .catch(() => {});
+    return () => { actif = false; };
+  }, [avecTelephone]);
 
   const changer = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -66,7 +81,9 @@ export default function Profil() {
             <FormInput label="Nom" name="nom" value={form.nom} onChange={changer} error={erreurs.nom?.[0]} required />
             <FormInput label="Prénom" name="prenom" value={form.prenom} onChange={changer} error={erreurs.prenom?.[0]} required />
             <FormInput label="Adresse e-mail" name="email" type="email" value={form.email} onChange={changer} error={erreurs.email?.[0]} required />
-            <FormInput label="Téléphone" name="telephone" value={form.telephone} onChange={changer} error={erreurs.telephone?.[0]} placeholder="06xxxxxxxx" />
+            {avecTelephone && (
+              <FormInput label="Téléphone" name="telephone" value={form.telephone} onChange={changer} error={erreurs.telephone?.[0]} placeholder="06xxxxxxxx" />
+            )}
           </div>
 
           <div className="border-t border-slate-100 pt-5">

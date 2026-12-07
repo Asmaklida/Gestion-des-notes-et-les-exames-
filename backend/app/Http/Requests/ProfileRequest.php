@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Validation\Rules\Password;
+
 class ProfileRequest extends ApiFormRequest
 {
     public function rules(): array
@@ -12,7 +14,8 @@ class ProfileRequest extends ApiFormRequest
             'nom' => ['sometimes', 'required', 'string', 'max:100'],
             'prenom' => ['sometimes', 'required', 'string', 'max:100'],
             'email' => ['sometimes', 'required', 'email', 'max:255', 'unique:users,email,'.$userId.',id'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            // Même exigence que pour les comptes créés par l'administrateur.
+            'password' => ['nullable', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'telephone' => ['nullable', 'string', 'max:30'],
         ];
     }

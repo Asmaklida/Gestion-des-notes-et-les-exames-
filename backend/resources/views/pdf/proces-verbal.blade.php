@@ -13,12 +13,20 @@
         th, td { border: 1px solid #d1d5db; padding: 5px; text-align: left; }
         th { background: #eef2ff; color: #312e81; }
         .stats td { border: none; font-weight: bold; padding: 5px 15px 5px 0; }
-        .signatures { margin-top: 35px; width: 100%; }
-        .signatures td { width: 33%; text-align: center; border: none; height: 70px; vertical-align: top; }
-        .footer { margin-top: 20px; font-size: 9px; color: #6b7280; }
+        @page { margin: 32px 36px 44px 36px; }
+        .signatures { margin-top: 25px; width: 100%; page-break-inside: avoid; }
+        .signatures td { width: 33%; text-align: center; border: none; height: 60px; vertical-align: top; }
+        .footer { position: fixed; bottom: -28px; left: 0; right: 0; font-size: 9px; color: #6b7280; }
     </style>
 </head>
 <body>
+{{-- Pied de page fixe : placé en tête du corps pour que DomPDF le répète sur chaque
+     page ; il ne prend plus de place dans le flux, donc ne crée plus de page vide. --}}
+<div class="footer">
+    Session {{ mb_strtolower(config('academique.libelles_statut_session.'.$session->statut, $session->statut)) }}
+    — généré le {{ now()->format('d/m/Y à H:i') }} par ExamNote.
+</div>
+
 <div class="header">
     <h1>Institut Supérieur d'Informatique et de Management</h1>
     <p>Procès-verbal de délibération — {{ $session->anneeUniversitaire->libelle }}</p>
@@ -81,6 +89,5 @@
     </tr>
 </table>
 
-<span class="footer">Statut de la session : {{ $session->statut }} — généré le {{ now()->format('d/m/Y à H:i') }} par ExamNote.</span>
 </body>
 </html>

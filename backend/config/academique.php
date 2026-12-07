@@ -51,4 +51,12 @@ return [
         'session_valide' => 'valide',
         'session_publie' => 'publie',
     ],
+
+    // Libellés affichés dans les documents (PDF, Excel) pour le statut d'une session.
+    'libelles_statut_session' => [
+        'brouillon' => 'Brouillon',
+        'en_cours' => 'En cours',
+        'valide' => 'Validée',
+        'publie' => 'Publiée',
+    ],
 ];

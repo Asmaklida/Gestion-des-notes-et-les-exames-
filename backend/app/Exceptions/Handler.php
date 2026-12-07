@@ -37,10 +37,19 @@ class Handler extends ExceptionHandler
         }
 
         if ($e instanceof ValidationException) {
+            // Le message principal est la première erreur réelle : c'est lui que
+            // l'interface affiche, et il doit dire POURQUOI l'action est refusée
+            // (note manquante, décisions non validées…), pas seulement qu'elle l'est.
+            $erreurs = $e->errors();
+            $premiere = collect($erreurs)->flatten()->first();
+            $autres = collect($erreurs)->flatten()->count() - 1;
+
             return ApiResponse::error(
-                'Les données saisies sont invalides.',
+                $premiere
+                    ? $premiere.($autres > 0 ? " (et {$autres} autre(s) erreur(s))" : '')
+                    : 'Les données saisies sont invalides.',
                 422,
-                $e->errors()
+                $erreurs
             );
         }
 

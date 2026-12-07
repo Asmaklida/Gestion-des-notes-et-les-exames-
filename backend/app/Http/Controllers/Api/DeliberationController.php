@@ -70,7 +70,7 @@ class DeliberationController extends Controller
             $request->user()
         );
 
-        return ApiResponse::success(new DeliberationResource($deliberation), 'Décision mise à jour avec succès.');
+        return ApiResponse::success($this->ressource($deliberation), 'Décision mise à jour avec succès.');
     }
 
     public function valider(int $id, Request $request)
@@ -79,7 +79,7 @@ class DeliberationController extends Controller
         $this->authorize('modifier', $deliberation);
         $deliberation = $this->deliberations->valider($deliberation, $request->user());
 
-        return ApiResponse::success(new DeliberationResource($deliberation), 'Décision validée avec succès.');
+        return ApiResponse::success($this->ressource($deliberation), 'Décision validée avec succès.');
     }
 
     public function rouvrir(int $id)
@@ -88,6 +88,15 @@ class DeliberationController extends Controller
         $this->authorize('modifier', $deliberation);
         $deliberation = $this->deliberations->rouvrir($deliberation);
 
-        return ApiResponse::success(new DeliberationResource($deliberation), 'Décision rouverte pour modification.');
+        return ApiResponse::success($this->ressource($deliberation), 'Décision rouverte pour modification.');
+    }
+
+    /**
+     * Les écrans remplacent la ligne modifiée par cette réponse : elle doit donc
+     * contenir l'étudiant, comme la liste, sinon matricule et nom disparaissent.
+     */
+    private function ressource(Deliberation $deliberation): DeliberationResource
+    {
+        return new DeliberationResource($deliberation->load('etudiant.user'));
     }
 }

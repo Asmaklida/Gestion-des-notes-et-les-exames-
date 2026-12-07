@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { COMPTES, connecterRole, seConnecter } from './outils';
+
+test.describe('Authentification et accès', () => {
+  for (const [role, compte] of Object.entries(COMPTES)) {
+    test(`${role} : connexion puis arrivée sur son tableau de bord`, async ({ page }) => {
+      await seConnecter(page, compte.email);
+      await expect(page).toHaveURL(new RegExp(`${compte.accueil}$`));
+      await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
+      await expect(page.getByText(compte.email)).toBeVisible();
+    });
+  }
+
+  test('un mauvais mot de passe est refusé avec un message clair', async ({ page }) => {
+    await seConnecter(page, COMPTES.administrateur.email, 'mauvais-mot-de-passe');
+    await expect(page.locator('#email-error')).toHaveText('Les identifiants fournis sont incorrects.');
+    await expect(page).toHaveURL(/\/connexion$/);
+  });
+
+  test('la page de connexion explique la procédure en cas d’oubli', async ({ page }) => {
+    await page.goto('/connexion');
+    await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
+    await expect(page.getByText(/administration : elle peut le réinitialiser/)).toBeVisible();
+  });
+
+  test('une page protégée renvoie vers la connexion sans session', async ({ page }) => {
+    await page.goto('/admin/etudiants');
+    await expect(page).toHaveURL(/\/connexion$/);
+  });
+
+  test('un étudiant ne peut pas ouvrir une page administrateur', async ({ page }) => {
+    await connecterRole(page, 'etudiant');
+    await page.goto('/admin/etudiants');
+    await expect(page).toHaveURL(/\/403$/);
+    await expect(page.getByRole('heading', { name: 'Accès refusé' })).toBeVisible();
+  });
+
+  test('la déconnexion ferme réellement la session', async ({ page }) => {
+    await connecterRole(page, 'jury');
+    await page.getByRole('button').filter({ hasText: COMPTES.jury.email }).click();
+    await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
+    await expect(page).toHaveURL(/\/connexion$/);
+
+    await page.goto('/jury/dashboard');
+    await expect(page).toHaveURL(/\/connexion$/);
+  });
+});

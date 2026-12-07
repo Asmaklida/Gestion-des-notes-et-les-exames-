@@ -166,7 +166,13 @@ cd frontend
 npm test
 npm run lint
 npm run build
+
+# Tests de bout en bout dans un vrai navigateur (Playwright)
+npx playwright install chromium   # une seule fois
+npm run test:e2e                  # ou npm run test:e2e:ui pour les suivre à l'écran
 ```
+
+Les tests de bout en bout démarrent eux-mêmes une API (port 8099) et un frontend (port 5199) dédiés, sur une base SQLite jetable (`backend/database/e2e.sqlite`) recréée avec les données de démonstration à chaque lancement : **votre base MySQL n’est jamais touchée**, et les serveurs de développement peuvent rester ouverts. Ils parcourent les quatre rôles : connexion et droits d’accès, CRUD administrateur, saisie et validation des notes, délibération, publication refusée tant que tout n’est pas validé, téléchargement du relevé, affichage mobile. En cas d’échec, `npx playwright show-report` affiche captures et traces.
 
 Le jeu de tests couvre l’authentification, le verrouillage des comptes, les rôles, les CRUD, la pagination, les tableaux de bord par rôle, les notes (bornes 0–20, absence, brouillon/validation, format de liste renvoyé à la saisie), les calculs de moyennes, le rattrapage, les délibérations, la publication figée, les accès étudiants et les exports.
 
@@ -183,7 +189,7 @@ Toutes les réponses suivent le même contrat :
 En cas d’erreur :
 
 ```json
-{ "success": false, "message": "Les données saisies sont invalides.", "errors": { "email": ["..."] } }
+{ "success": false, "message": "La valeur de adresse email est déjà utilisée.", "errors": { "email": ["La valeur de adresse email est déjà utilisée."] } }
 ```
 
 Les listes paginées exposent `data.data`, `data.current_page`, `data.last_page`, `data.per_page` et `data.total`. L’authentification se fait avec l’en-tête `Authorization: Bearer <token>` obtenu via `POST /api/login`. La route de connexion est limitée à 5 tentatives par minute (`throttle:5,1`).

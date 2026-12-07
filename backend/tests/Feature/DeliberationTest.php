@@ -62,7 +62,30 @@ class DeliberationTest extends TestCase
         $this->withToken($this->connexion('jury@example.com'))
             ->putJson('/api/deliberations/'.$deliberation->id, ['decision_finale' => $autre])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('justification');
+            ->assertJsonValidationErrors('justification')
+            // Le message principal dit pourquoi, au lieu d'un « données invalides » générique.
+            ->assertJsonPath('message', 'Une justification est obligatoire pour modifier la décision proposée.');
+    }
+
+    public function test_la_decision_modifiee_est_renvoyee_avec_son_etudiant(): void
+    {
+        $deliberation = Deliberation::with('etudiant')
+            ->whereHas('session', fn ($q) => $q->where('statut', 'en_cours'))
+            ->whereNull('validated_at')
+            ->whereNotNull('decision_proposee')
+            ->where('decision_proposee', '!=', 'incomplet')
+            ->firstOrFail();
+        $autre = $deliberation->decision_proposee === 'admis' ? 'ajourne' : 'admis';
+
+        // L'écran remplace la ligne par la réponse : matricule et nom doivent y être.
+        $this->withToken($this->connexion('jury@example.com'))
+            ->putJson('/api/deliberations/'.$deliberation->id, [
+                'decision_finale' => $autre,
+                'justification' => 'Décision revue en séance.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.matricule', $deliberation->etudiant->matricule)
+            ->assertJsonPath('data.nom_complet', $deliberation->etudiant->nom_complet);
     }
 
     public function test_une_session_publiee_est_figee(): void
