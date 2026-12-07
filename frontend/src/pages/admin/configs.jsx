@@ -10,6 +10,13 @@ const nomPrenom = (ligne) => (
 
 const statutCompte = (ligne) => <StatusBadge value={ligne.is_active ? 'actif' : 'inactif'} />;
 
+/** Obligatoire à la création (aucun mot de passe par défaut), facultatif en modification. */
+const CHAMP_MOT_DE_PASSE = {
+  name: 'password', label: 'Mot de passe', type: 'password', requisCreation: true,
+  placeholder: '8 caractères min., lettres et chiffres',
+  placeholderEdition: 'Laissez vide pour ne pas le changer',
+};
+
 export const ETUDIANTS = {
   endpoint: '/etudiants', titre: 'Étudiants', titreSingulier: 'étudiant', description: 'Gérez les inscriptions et les comptes étudiants.',
   nouveauLibelle: 'Nouvel étudiant', searchPlaceholder: 'Matricule, nom, e-mail…',
@@ -24,7 +31,7 @@ export const ETUDIANTS = {
     { name: 'prenom', label: 'Prénom', required: true },
     { name: 'email', label: 'E-mail', type: 'email', required: true },
     { name: 'matricule', label: 'Matricule', required: true, placeholder: 'ENF-2026-001' },
-    { name: 'password', label: 'Mot de passe', type: 'password', placeholder: 'Laissez vide pour Demo@1234' },
+    CHAMP_MOT_DE_PASSE,
     { name: 'date_naissance', label: 'Date de naissance', type: 'date' },
     { name: 'telephone', label: 'Téléphone' },
     { name: 'filiere_id', label: 'Filière', type: 'select', endpoint: '/filieres' },
@@ -48,7 +55,7 @@ export const ENSEIGNANTS = {
     { name: 'nom', label: 'Nom', required: true },
     { name: 'prenom', label: 'Prénom', required: true },
     { name: 'email', label: 'E-mail', type: 'email', required: true },
-    { name: 'password', label: 'Mot de passe', type: 'password', placeholder: 'Laissez vide pour Demo@1234' },
+    CHAMP_MOT_DE_PASSE,
     { name: 'specialite', label: 'Spécialité', plein: true },
     { name: 'telephone', label: 'Téléphone' },
   ],
@@ -66,7 +73,7 @@ export const JURYS = {
     { name: 'nom', label: 'Nom', required: true },
     { name: 'prenom', label: 'Prénom', required: true },
     { name: 'email', label: 'E-mail', type: 'email', required: true },
-    { name: 'password', label: 'Mot de passe', type: 'password', placeholder: 'Laissez vide pour Demo@1234' },
+    CHAMP_MOT_DE_PASSE,
   ],
 };
 
@@ -83,7 +90,7 @@ export const UTILISATEURS = {
     { name: 'nom', label: 'Nom', required: true },
     { name: 'prenom', label: 'Prénom', required: true },
     { name: 'email', label: 'E-mail', type: 'email', required: true },
-    { name: 'password', label: 'Mot de passe', type: 'password' },
+    CHAMP_MOT_DE_PASSE,
     { name: 'role', label: 'Rôle', type: 'select', static: true, required: true, options: [
       { value: 'administrateur', label: 'Administrateur' }, { value: 'enseignant', label: 'Enseignant' },
       { value: 'jury', label: 'Jury' }, { value: 'etudiant', label: 'Étudiant' },

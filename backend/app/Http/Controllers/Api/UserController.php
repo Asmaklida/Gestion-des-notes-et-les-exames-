@@ -38,7 +38,7 @@ class UserController extends Controller
             'nom' => $donnees['nom'],
             'prenom' => $donnees['prenom'],
             'email' => $donnees['email'],
-            'password' => Hash::make($donnees['password'] ?? 'Demo@1234'),
+            'password' => Hash::make($donnees['password']),
             'role' => $donnees['role'],
             'is_active' => $donnees['is_active'] ?? true,
         ]);

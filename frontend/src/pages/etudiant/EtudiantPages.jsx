@@ -5,7 +5,7 @@ import {
 import { AreaChartCard, BarChartCard } from '../../components/Charts';
 import { ErrorState, LoadingSpinner } from '../../components/Feedback';
 import { Button, DataTable, FilterSelect, PageHeader, StatCard, StatusBadge } from '../../components/Ui';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection } from '../../hooks/useApi';
 import { downloadFile } from '../../lib/api';
 import { formatDate, formatNote, libelle } from '../../lib/format';

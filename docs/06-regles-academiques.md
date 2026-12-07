@@ -49,12 +49,13 @@ Les moyennes affichées et stockées dans les snapshots sont arrondies à 2 déc
 
 ## 3. Rattrapage et absence de double comptage
 
-`academique.rattrapage.remplace_note_normale = true` :
+`academique.rattrapage.politique` (variable d’environnement `RATTRAPAGE_POLITIQUE`, défaut `meilleure_note`) :
 
-- dès qu’un examen de rattrapage est **programmé** pour un type donné, la session normale de ce type est écartée ;
-- si le rattrapage a une note validée, c’est elle qui est utilisée ;
-- si le rattrapage est programmé mais non encore saisi, le résultat reste **incomplet** : on ne retombe pas sur l’ancienne note normale ;
-- la note de rattrapage **remplace** donc la note normale au lieu de s’y ajouter : aucun double comptage.
+- le rattrapage ne concerne que les étudiants qui ont une **note saisie** à l’examen de rattrapage ; les autres conservent leur note normale (ils ne deviennent pas « incomplets ») ;
+- une note de rattrapage saisie mais **non validée** rend le module incomplet ;
+- une **absence** au rattrapage conserve la note normale : l’enseignant peut donc marquer « absent » les étudiants non concernés sans les pénaliser ;
+- `meilleure_note` : on retient la meilleure des deux notes ; `remplace` : la note de rattrapage remplace la note normale, même si elle est plus faible ;
+- le rattrapage prend le coefficient de l’épreuve normale du même type et ne s’y ajoute jamais : aucun double comptage.
 
 ## 4. Seuils, mentions et décisions
 

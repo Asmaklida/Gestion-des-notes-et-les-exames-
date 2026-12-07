@@ -10,7 +10,7 @@ class JuryRequest extends ApiFormRequest
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', $this->uniqueOuIgnore('users', 'email')],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => $this->regleMotDePasse(),
         ];
 
         if (! $this->estCreation()) {

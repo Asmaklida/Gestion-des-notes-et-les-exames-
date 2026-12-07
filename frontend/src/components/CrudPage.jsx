@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Download, Pencil, Plus, Power, Save, Trash2 } from 'lucide-react';
 import api, { downloadFile } from '../lib/api';
 import { useDebounced, useCollection } from '../hooks/useApi';
-import { useToast } from '../context/ToastContext';
+import { useToast } from '../hooks/useToast';
 import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageHeader, Pagination, SearchInput, SelectInput, StatusBadge } from './Ui';
 
 function libelleOption(option, champ) {
@@ -194,7 +194,9 @@ export default function CrudPage({ config }) {
         <form id="formulaire-crud" onSubmit={enregistrer} className={`grid gap-4 ${config.colonnesFormulaire || 'sm:grid-cols-2'}`}>
           {(config.champs || []).map((champ) => {
             const erreur = erreurs[champ.name]?.[0];
-            const commun = { label: champ.label, name: champ.name, error: erreur, required: champ.required };
+            const enEdition = Boolean(modal?.ligne);
+            // `requisCreation` : obligatoire à la création seulement (ex. mot de passe).
+            const commun = { label: champ.label, name: champ.name, error: erreur, required: champ.required || (champ.requisCreation && !enEdition) };
             if (champ.type === 'select') {
               return (
                 <SelectInput
@@ -234,7 +236,7 @@ export default function CrudPage({ config }) {
                 step={champ.step}
                 min={champ.min}
                 max={champ.max}
-                placeholder={champ.placeholder}
+                placeholder={enEdition && champ.placeholderEdition ? champ.placeholderEdition : champ.placeholder}
                 value={form[champ.name] ?? ''}
                 onChange={(e) => setForm({ ...form, [champ.name]: e.target.value })}
               />

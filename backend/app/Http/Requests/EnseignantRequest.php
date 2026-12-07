@@ -11,7 +11,7 @@ class EnseignantRequest extends ApiFormRequest
         $regles = [
             'specialite' => ['nullable', 'string', 'max:150'],
             'telephone' => ['nullable', 'string', 'max:30'],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => $this->regleMotDePasse(),
         ];
 
         if ($this->estCreation()) {

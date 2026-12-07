@@ -45,52 +45,99 @@ class CalculMoyenneService
         $sommePonderee = 0.0;
         $sommeCoefficients = 0.0;
 
-        // On traite chaque type d'examen séparément afin que la session de
-        // rattrapage remplace la session normale sans jamais la doubler.
+        // Chaque type d'examen est traité séparément : la session de rattrapage
+        // se substitue à la session normale du même type, sans double comptage.
         foreach ($examens->groupBy('type') as $examensDuType) {
-            foreach ($this->examensPrisEnCompte($examensDuType, $notes) as $examen) {
-                $note = $notes->get($examen->id);
+            $partie = $this->partieDuType($examensDuType, $notes);
 
-                if (! $note || $note->statut !== 'valide') {
-                    return null; // Note manquante ou non validée : résultat incomplet.
-                }
-
-                if ($note->absence && ! config('academique.notes.absence_compte_zero', true)) {
-                    continue;
-                }
-
-                $valeur = $note->absence ? 0.0 : (float) $note->valeur;
-
-                $sommePonderee += $valeur * (float) $examen->coefficient;
-                $sommeCoefficients += (float) $examen->coefficient;
+            if ($partie === null) {
+                return null; // Note manquante ou non validée : résultat incomplet.
             }
+            if ($partie['valeur'] === null) {
+                continue; // Rien à compter (ex. absence non comptée).
+            }
+
+            $sommePonderee += $partie['valeur'] * $partie['coefficient'];
+            $sommeCoefficients += $partie['coefficient'];
         }
 
         return $sommeCoefficients > 0 ? $sommePonderee / $sommeCoefficients : null;
     }
 
     /**
-     * Politique de rattrapage centralisée : une note de rattrapage validée
-     * remplace la note normale du même type d'examen.
+     * Note retenue pour un type d'examen, selon la politique de rattrapage.
+     *
+     * Un étudiant n'a passé le rattrapage que si une note y est saisie pour lui :
+     * ceux qui n'en ont pas gardent leur note normale (ils ne deviennent pas
+     * « incomplets » parce qu'un rattrapage existe pour d'autres). Une absence
+     * au rattrapage ne fait jamais baisser la note normale.
+     *
+     * @return array{valeur: ?float, coefficient: float}|null null = incomplet
      */
-    private function examensPrisEnCompte($examensDuType, $notes)
+    private function partieDuType($examensDuType, $notes): ?array
     {
-        $remplace = config('academique.rattrapage.remplace_note_normale', true);
-        $rattrapages = $examensDuType->where('session', 'rattrapage');
+        $normales = $examensDuType->where('session', 'normale');
+        $rattrapagesPasses = $examensDuType->where('session', 'rattrapage')
+            ->filter(fn (Examen $examen) => $notes->has($examen->id));
 
-        if ($remplace && $rattrapages->isNotEmpty()) {
-            $valides = $rattrapages->filter(function ($examen) use ($notes) {
-                $note = $notes->get($examen->id);
+        $normale = $this->moyenneExamens($normales, $notes);
 
-                return $note && $note->statut === 'valide';
-            });
-
-            // Si la session de rattrapage est programmée mais non encore
-            // saisie, le résultat reste incomplet (on ne retombe pas sur l'ancienne note).
-            return $valides->isNotEmpty() ? $valides : $examensDuType->where('session', 'rattrapage');
+        if ($rattrapagesPasses->isEmpty()) {
+            return $normale;
         }
 
-        return $examensDuType->where('session', 'normale');
+        $rattrapage = $this->moyenneExamens($rattrapagesPasses, $notes);
+        if ($rattrapage === null) {
+            return null; // Rattrapage saisi mais pas encore validé.
+        }
+
+        $valeurRattrapage = $rattrapage['valeur'];
+        $estAbsentAuRattrapage = $rattrapagesPasses->every(fn (Examen $e) => $notes->get($e->id)->absence);
+
+        if ($valeurRattrapage === null || $estAbsentAuRattrapage) {
+            return $normale; // Absent au rattrapage : la note normale reste acquise.
+        }
+
+        $valeurNormale = $normale['valeur'] ?? null;
+        $valeur = match (config('academique.rattrapage.politique', 'meilleure_note')) {
+            'remplace' => $valeurRattrapage,
+            default => max($valeurRattrapage, $valeurNormale ?? $valeurRattrapage),
+        };
+
+        // Le rattrapage garde le poids de l'épreuve normale qu'il remplace.
+        $coefficient = $normales->isNotEmpty()
+            ? (float) $normales->sum('coefficient')
+            : $rattrapage['coefficient'];
+
+        return ['valeur' => $valeur, 'coefficient' => $coefficient];
+    }
+
+    /**
+     * Moyenne pondérée d'un ensemble d'examens.
+     *
+     * @return array{valeur: ?float, coefficient: float}|null null = une note manque ou n'est pas validée
+     */
+    private function moyenneExamens($examens, $notes): ?array
+    {
+        $somme = 0.0;
+        $coefficients = 0.0;
+
+        foreach ($examens as $examen) {
+            $note = $notes->get($examen->id);
+
+            if (! $note || $note->statut !== 'valide') {
+                return null;
+            }
+            if ($note->absence && ! config('academique.notes.absence_compte_zero', true)) {
+                continue;
+            }
+
+            $coefficient = (float) $examen->coefficient;
+            $somme += ($note->absence ? 0.0 : (float) $note->valeur) * $coefficient;
+            $coefficients += $coefficient;
+        }
+
+        return ['valeur' => $coefficients > 0 ? $somme / $coefficients : null, 'coefficient' => $coefficients];
     }
 
     /** Détail des moyennes de tous les modules d'un semestre. */

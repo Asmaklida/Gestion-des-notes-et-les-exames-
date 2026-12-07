@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyRound, Save, ShieldCheck, UserRound } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import api from '../lib/api';
 import { formatDate, libelle } from '../lib/format';
 import { Button, FormInput, PageHeader } from '../components/Ui';

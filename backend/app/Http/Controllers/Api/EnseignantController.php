@@ -45,7 +45,7 @@ class EnseignantController extends Controller
                 'nom' => $donnees['nom'],
                 'prenom' => $donnees['prenom'],
                 'email' => $donnees['email'],
-                'password' => Hash::make($donnees['password'] ?? 'Demo@1234'),
+                'password' => Hash::make($donnees['password']),
                 'role' => 'enseignant',
                 'is_active' => true,
             ]);

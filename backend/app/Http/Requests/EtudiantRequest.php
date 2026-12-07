@@ -16,13 +16,13 @@ class EtudiantRequest extends ApiFormRequest
             'filiere_id' => ['sometimes', 'nullable', 'exists:filieres,id'],
             'semestre_id' => ['sometimes', 'nullable', 'exists:semestres,id'],
             'annee_universitaire_id' => ['sometimes', 'nullable', 'exists:annees_universitaires,id'],
+            'password' => $this->regleMotDePasse(),
         ];
 
         if ($this->estCreation()) {
             $regles = array_merge($regles, [
                 'email' => ['required', 'email', 'max:255', $this->uniqueOuIgnore('users', 'email')],
                 'matricule' => ['required', 'string', 'max:30', $this->uniqueOuIgnore('etudiants', 'matricule')],
-                'password' => ['nullable', 'string', 'min:8'],
             ]);
         } else {
             // L'e-mail appartient à la table users : on ignore l'utilisateur lié,
@@ -32,7 +32,6 @@ class EtudiantRequest extends ApiFormRequest
             $regles = array_merge($regles, [
                 'email' => ['sometimes', 'required', 'email', 'max:255', $this->uniqueOuIgnore('users', 'email', $etudiant?->user_id ?? 0)],
                 'matricule' => ['sometimes', 'required', 'string', 'max:30', $this->uniqueOuIgnore('etudiants', 'matricule', $etudiant?->id ?? 0)],
-                'password' => ['nullable', 'string', 'min:8'],
             ]);
         }
 

@@ -29,7 +29,7 @@ class JuryController extends Controller
             'nom' => $donnees['nom'],
             'prenom' => $donnees['prenom'],
             'email' => $donnees['email'],
-            'password' => Hash::make($donnees['password'] ?? 'Demo@1234'),
+            'password' => Hash::make($donnees['password']),
             'role' => 'jury',
             'is_active' => true,
         ]);

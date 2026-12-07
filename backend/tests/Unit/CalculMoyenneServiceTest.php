@@ -49,24 +49,106 @@ class CalculMoyenneServiceTest extends TestCase
         $this->assertSame('ajourne', $this->service->decisionProposee(7, $moduleEchoue));
     }
 
-    public function test_une_note_de_rattrapage_validee_remplace_la_note_normale(): void
+    public function test_une_meilleure_note_de_rattrapage_remplace_la_note_normale(): void
+    {
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 6, devoir: 9);
+        $this->noteRattrapage($etudiant, $module, ['valeur' => 18]);
+
+        // Le rattrapage remplace l'examen normal (coef. 2) mais pas le devoir (coef. 1).
+        $this->assertEqualsWithDelta((9 * 1 + 18 * 2) / 3, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+    }
+
+    public function test_un_rattrapage_plus_faible_ne_fait_pas_baisser_la_note(): void
+    {
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 9, devoir: 9);
+        $this->noteRattrapage($etudiant, $module, ['valeur' => 4]);
+
+        $this->assertEqualsWithDelta(9.0, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+    }
+
+    public function test_la_politique_remplace_retient_la_note_de_rattrapage_meme_plus_faible(): void
+    {
+        config(['academique.rattrapage.politique' => 'remplace']);
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 9, devoir: 9);
+        $this->noteRattrapage($etudiant, $module, ['valeur' => 4]);
+
+        $this->assertEqualsWithDelta((9 * 1 + 4 * 2) / 3, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+    }
+
+    public function test_un_etudiant_sans_note_de_rattrapage_garde_sa_note_normale(): void
+    {
+        // Régression : l'existence d'un rattrapage rendait « incomplets » les
+        // étudiants qui avaient déjà validé le module et ne l'ont pas passé.
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 15, devoir: 12);
+
+        $this->assertEqualsWithDelta((12 * 1 + 15 * 2) / 3, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+    }
+
+    public function test_une_absence_au_rattrapage_conserve_la_note_normale(): void
+    {
+        // Régression : l'enseignant marque « absent » les étudiants non concernés ;
+        // cette absence (0/20) écrasait leur note normale.
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 15, devoir: 12);
+        $this->noteRattrapage($etudiant, $module, ['valeur' => null, 'absence' => true]);
+
+        $this->assertEqualsWithDelta((12 * 1 + 15 * 2) / 3, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+    }
+
+    public function test_un_rattrapage_saisi_mais_non_valide_rend_le_module_incomplet(): void
+    {
+        [$etudiant, $module, $annee] = $this->scenarioRattrapage(normale: 6, devoir: 9);
+        $this->noteRattrapage($etudiant, $module, ['valeur' => 14, 'statut' => 'brouillon', 'validated_at' => null, 'validated_by' => null]);
+
+        $this->assertNull($this->service->moyenneModule($etudiant, $module, $annee));
+    }
+
+    /**
+     * Module M101 de l'étudiant de démonstration : devoir (coef. 1) et examen
+     * normal (coef. 2) validés, examen de rattrapage passé et sans note.
+     */
+    private function scenarioRattrapage(float $normale, float $devoir): array
     {
         $etudiant = Etudiant::whereHas('user', fn ($q) => $q->where('email', 'etudiant@example.com'))->firstOrFail();
         $module = Module::where('code', 'M101')->firstOrFail();
         $annee = AnneeUniversitaire::where('is_active', true)->firstOrFail();
-        $examenRattrapage = Examen::whereHas('affectation', fn ($q) => $q->where('module_id', $module->id))
+        $examens = Examen::whereHas('affectation', fn ($q) => $q->where('module_id', $module->id))->get();
+
+        $rattrapage = $examens->where('session', 'rattrapage')->firstOrFail();
+        $examenNormal = $examens->where('session', 'normale')->where('type', $rattrapage->type)->firstOrFail();
+        $examenDevoir = $examens->where('session', 'normale')->where('type', 'devoir')->firstOrFail();
+
+        // On isole le scénario : seuls ces trois examens, tous passés. Les notes
+        // des autres examens sont supprimées d'abord (clé étrangère RESTRICT).
+        $autres = $examens->pluck('id')->diff([$rattrapage->id, $examenNormal->id, $examenDevoir->id]);
+        Note::whereIn('examen_id', $autres)->delete();
+        Examen::whereIn('id', $autres)->delete();
+        Examen::whereIn('id', [$rattrapage->id, $examenNormal->id, $examenDevoir->id])
+            ->update(['statut' => 'termine', 'date_examen' => now()->subDay()]);
+        $examenNormal->update(['coefficient' => 2]);
+        $examenDevoir->update(['coefficient' => 1]);
+        Note::where('etudiant_id', $etudiant->id)->where('examen_id', $rattrapage->id)->delete();
+
+        $this->noteValidee($etudiant, $examenNormal, ['valeur' => $normale]);
+        $this->noteValidee($etudiant, $examenDevoir, ['valeur' => $devoir]);
+
+        return [$etudiant, $module, $annee];
+    }
+
+    private function noteRattrapage(Etudiant $etudiant, Module $module, array $attributs): void
+    {
+        $rattrapage = Examen::whereHas('affectation', fn ($q) => $q->where('module_id', $module->id))
             ->where('session', 'rattrapage')->firstOrFail();
 
-        Note::where('etudiant_id', $etudiant->id)->where('examen_id', $examenRattrapage->id)
-            ->update(['valeur' => 18, 'absence' => false, 'statut' => 'valide']);
+        $this->noteValidee($etudiant, $rattrapage, $attributs);
+    }
 
-        // Le rattrapage remplace l'examen normal (coef. 2) mais pas le devoir (coef. 1).
-        $devoir = Examen::whereHas('affectation', fn ($q) => $q->where('module_id', $module->id))
-            ->where('type', 'devoir')->where('statut', 'termine')->firstOrFail();
-        $noteDevoir = Note::where('etudiant_id', $etudiant->id)->where('examen_id', $devoir->id)->firstOrFail();
-        $attendu = ((float) $noteDevoir->valeur * 1 + 18.0 * 2) / 3;
+    private function noteValidee(Etudiant $etudiant, Examen $examen, array $attributs): void
+    {
+        $admin = User::where('role', 'administrateur')->firstOrFail();
 
-        $this->assertEqualsWithDelta($attendu, $this->service->moyenneModule($etudiant, $module, $annee), 0.01);
+        Note::updateOrCreate(['etudiant_id' => $etudiant->id, 'examen_id' => $examen->id], $attributs + [
+            'absence' => false, 'statut' => 'valide', 'validated_by' => $admin->id, 'validated_at' => now(),
+        ]);
     }
 
     public function test_une_note_manquante_rend_le_semestre_incomplet(): void

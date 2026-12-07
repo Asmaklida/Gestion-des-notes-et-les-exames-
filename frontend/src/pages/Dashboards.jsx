@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { AreaChartCard, BarChartCard, PieChartCard, ProgressionList } from '../components/Charts';
 import { EmptyState, ErrorState, SkeletonLoader } from '../components/Feedback';
 import { PageHeader, StatCard, StatusBadge } from '../components/Ui';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useApi } from '../hooks/useApi';
 import { formatDate, formatNote, formatPct, libelle } from '../lib/format';
 

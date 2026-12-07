@@ -84,6 +84,58 @@ class CrudAdminTest extends TestCase
         $this->assertCount(5, $reponse->json('data.data'));
     }
 
+    /** Les quatre chemins de création de compte et leurs données minimales. */
+    public static function cheminsDeCreation(): array
+    {
+        return [
+            'utilisateur' => ['/api/utilisateurs', ['role' => 'administrateur']],
+            'etudiant' => ['/api/etudiants', ['matricule' => 'TEST-0001']],
+            'enseignant' => ['/api/enseignants', []],
+            'jury' => ['/api/jurys', []],
+        ];
+    }
+
+    /** @dataProvider cheminsDeCreation */
+    public function test_la_creation_dun_compte_exige_un_mot_de_passe(string $url, array $extra): void
+    {
+        $email = 'nouveau.compte@example.com';
+        $donnees = ['nom' => 'Test', 'prenom' => 'Compte', 'email' => $email] + $extra;
+        $token = $this->connexionAdmin();
+
+        // Sans mot de passe : refusé (plus de mot de passe par défaut partagé).
+        $this->withToken($token)->postJson($url, $donnees)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+
+        // Mot de passe trop faible : refusé.
+        $this->withToken($token)->postJson($url, $donnees + ['password' => 'motdepasse'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+
+        $this->assertDatabaseMissing('users', ['email' => $email]);
+
+        // Mot de passe conforme : créé, et utilisable pour se connecter.
+        $this->withToken($token)->postJson($url, $donnees + ['password' => 'Initial2026'])
+            ->assertCreated();
+
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/login', ['email' => $email, 'password' => 'Initial2026'])->assertOk();
+        $this->postJson('/api/login', ['email' => $email, 'password' => 'Demo@1234'])->assertUnprocessable();
+    }
+
+    public function test_la_modification_dun_compte_ne_demande_pas_de_mot_de_passe(): void
+    {
+        $user = User::where('email', 'enseignant@example.com')->firstOrFail();
+
+        $this->withToken($this->connexionAdmin())
+            ->putJson('/api/utilisateurs/'.$user->id, [
+                'nom' => 'Renommé', 'prenom' => $user->prenom, 'email' => $user->email, 'role' => $user->role,
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'nom' => 'Renommé']);
+    }
+
     private function connexionAdmin(): string
     {
         return $this->postJson('/api/login', ['email' => 'admin@example.com', 'password' => 'Demo@1234'])

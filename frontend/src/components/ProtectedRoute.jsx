@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { LoadingSpinner } from './Feedback';
 
 /** Contrôle d'accès frontend : complément (jamais un remplacement) des middlewares API. */

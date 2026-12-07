@@ -12,7 +12,7 @@ class UserRequest extends ApiFormRequest
             'email' => ['required', 'email', 'max:255', $this->uniqueOuIgnore('users', 'email')],
             'role' => ['required', 'in:administrateur,enseignant,jury,etudiant'],
             'is_active' => ['sometimes', 'boolean'],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => $this->regleMotDePasse(),
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 /** Base commune : messages de validation et libellés en français. */
 abstract class ApiFormRequest extends FormRequest
@@ -33,6 +34,8 @@ abstract class ApiFormRequest extends FormRequest
             'after' => 'Le champ :attribute doit être postérieur à :date.',
             'distinct' => 'Les valeurs de :attribute doivent être uniques.',
             'mimes' => 'Le fichier :attribute doit être au format :values.',
+            'password.letters' => 'Le mot de passe doit contenir au moins une lettre.',
+            'password.numbers' => 'Le mot de passe doit contenir au moins un chiffre.',
         ];
     }
 
@@ -77,6 +80,19 @@ abstract class ApiFormRequest extends FormRequest
     protected function estCreation(): bool
     {
         return $this->isMethod('post');
+    }
+
+    /**
+     * Mot de passe d'un compte géré par l'administrateur : obligatoire à la
+     * création (aucun mot de passe par défaut partagé), facultatif en modification.
+     */
+    protected function regleMotDePasse(): array
+    {
+        return [
+            $this->estCreation() ? 'required' : 'nullable',
+            'string',
+            Password::min(8)->letters()->numbers(),
+        ];
     }
 
     /**

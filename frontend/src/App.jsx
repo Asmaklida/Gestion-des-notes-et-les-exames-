@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
-import { useAuth } from './context/AuthContext';
+import { useAuth } from './hooks/useAuth';
 import MainLayout from './layouts/MainLayout';
 import { Forbidden, NotFound } from './pages/Erreurs';
 import Login from './pages/Login';

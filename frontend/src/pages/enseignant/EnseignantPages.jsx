@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { BarChartCard, ProgressionList } from '../../components/Charts';
 import { EmptyState, ErrorState, LoadingSpinner, SkeletonLoader } from '../../components/Feedback';
 import { Button, DataTable, FilterSelect, PageHeader, SearchInput, SelectInput, StatCard, StatusBadge } from '../../components/Ui';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection, useDebounced } from '../../hooks/useApi';
 import api from '../../lib/api';
 import { formatDate, formatNote, libelle } from '../../lib/format';

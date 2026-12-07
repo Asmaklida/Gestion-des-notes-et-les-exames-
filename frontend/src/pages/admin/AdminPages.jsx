@@ -5,7 +5,7 @@ import {
 import CrudPage from '../../components/CrudPage';
 import { EmptyState, ErrorState, LoadingSpinner } from '../../components/Feedback';
 import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageHeader, Pagination, SearchInput, SelectInput, StatusBadge, StatCard } from '../../components/Ui';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import { useCollection } from '../../hooks/useApi';
 import api, { downloadFile } from '../../lib/api';
 import { formatDate, formatNote, libelle } from '../../lib/format';

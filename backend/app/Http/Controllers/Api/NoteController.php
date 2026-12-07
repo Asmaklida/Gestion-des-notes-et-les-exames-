@@ -129,10 +129,11 @@ class NoteController extends Controller
                     ]
                 );
 
-                if ($validation) {
-                    $this->resultats->recalculerApresNote($note, $this->deliberations);
-                }
-                $modifiees[] = $note->id;
+                $modifiees[] = $note;
+            }
+
+            if ($validation) {
+                $this->resultats->recalculerApresNotes($modifiees, $this->deliberations);
             }
         });
 
@@ -232,9 +233,9 @@ class NoteController extends Controller
                     'validated_at' => now(),
                     'validated_by' => $request->user()->id,
                 ]);
-                $this->resultats->recalculerApresNote($note, $this->deliberations);
                 $count++;
             }
+            $this->resultats->recalculerApresNotes($notes, $this->deliberations);
         });
 
         return ApiResponse::success(['count' => $count], $count.' note(s) validée(s) avec succès.');

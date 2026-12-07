@@ -154,19 +154,40 @@ class ResultatService
      */
     public function recalculerApresNote(Note $note, ?DeliberationService $deliberations = null): void
     {
-        $etudiant = $note->etudiant;
-        $inscriptions = $etudiant->inscriptions;
+        $this->recalculerApresNotes([$note], $deliberations);
+    }
 
+    /**
+     * Version en lot : chaque session concernée n'est recalculée qu'une fois,
+     * quel que soit le nombre de notes modifiées (au lieu d'une fois par note).
+     */
+    public function recalculerApresNotes(iterable $notes, ?DeliberationService $deliberations = null): void
+    {
+        if (! $deliberations) {
+            return;
+        }
+
+        $etudiantIds = collect($notes)->pluck('etudiant_id')->unique()->values();
+        if ($etudiantIds->isEmpty()) {
+            return;
+        }
+
+        $inscriptions = Inscription::whereIn('etudiant_id', $etudiantIds)
+            ->get(['filiere_id', 'semestre_id', 'annee_universitaire_id'])
+            ->unique(fn ($i) => $i->filiere_id.'-'.$i->semestre_id.'-'.$i->annee_universitaire_id);
+
+        $sessions = collect();
         foreach ($inscriptions as $inscription) {
-            $sessions = SessionDeliberation::where('filiere_id', $inscription->filiere_id)
+            SessionDeliberation::where('filiere_id', $inscription->filiere_id)
                 ->where('semestre_id', $inscription->semestre_id)
                 ->where('annee_universitaire_id', $inscription->annee_universitaire_id)
                 ->whereNull('published_at')
-                ->get();
+                ->get()
+                ->each(fn ($session) => $sessions->put($session->id, $session));
+        }
 
-            foreach ($sessions as $session) {
-                $deliberations?->preparerSession($session);
-            }
+        foreach ($sessions as $session) {
+            $deliberations->preparerSession($session);
         }
     }
 }

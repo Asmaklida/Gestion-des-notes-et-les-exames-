@@ -28,9 +28,12 @@ return [
     ],
 
     'rattrapage' => [
-        // Une note de rattrapage validée remplace la note normale du même
-        // module et du même type d'examen (elle ne s'ajoute jamais).
-        'remplace_note_normale' => true,
+        // Le rattrapage ne concerne que les étudiants ayant une note saisie à
+        // cet examen ; il ne s'ajoute jamais à la note normale (pas de double comptage).
+        //  - 'meilleure_note' : on retient la meilleure des deux notes (défaut) ;
+        //  - 'remplace'       : la note de rattrapage remplace la note normale.
+        // Dans les deux cas, une absence au rattrapage conserve la note normale.
+        'politique' => env('RATTRAPAGE_POLITIQUE', 'meilleure_note'),
     ],
 
     'decisions' => [

@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProtectedRoute from '../components/ProtectedRoute';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }));
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }));
 
 function rendre(roles) {
   return render(
