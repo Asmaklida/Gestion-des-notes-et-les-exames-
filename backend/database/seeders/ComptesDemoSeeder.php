@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 
 class ComptesDemoSeeder extends SeederDemo
 {
-    private const MOT_DE_PASSE = 'Demo@1234';
+    public const MOT_DE_PASSE = 'Demo@1234';
 
     public function run(): void
     {
