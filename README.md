@@ -4,7 +4,7 @@ Application complete de gestion des examens, des notes, des moyennes et des dél
 
 Le projet est composé de :
 
-- `backend/` : API REST Laravel 10 + Sanctum, MySQL/MariaDB, Eloquent, Form Requests, Policies, services métier, exports PDF et Excel ;
+- `backend/` : API REST Laravel 12 + Sanctum, MySQL/MariaDB, Eloquent, Form Requests, Policies, services métier, exports PDF et Excel ;
 - `frontend/` : application React 18 (Vite), Tailwind CSS, React Router, Axios, Lucide, Recharts, Context API ;
 - `docs/` : cahier des charges, architecture, base de données, API, guide utilisateur et règles académiques ;
 - `TASKS.md` : historique des neuf phases de réalisation initiales ;
@@ -18,13 +18,13 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 
 | Couche | Technologie | Version |
 | --- | --- | --- |
-| Backend | PHP / Laravel | PHP ≥ 8.1 (testé en 8.2) / Laravel 10 |
-| Authentification | Laravel Sanctum (Bearer token) | ^3.3 |
+| Backend | PHP / Laravel | PHP ≥ 8.2 / Laravel 12 |
+| Authentification | Laravel Sanctum (Bearer token) | ^4.0 |
 | Base de données | MySQL / MariaDB | testé sur MySQL 8.0 |
 | Frontend | React / Vite | 18.3 / Vite 5.4 |
 | Styles | Tailwind CSS | 3.4 |
 | Graphiques | Recharts | 2.13 |
-| Tests backend | PHPUnit (via `artisan test`) | 10 |
+| Tests backend | PHPUnit (via `artisan test`) | 11 |
 | Tests frontend | Vitest + Testing Library | 2.1 |
 | Exports | maatwebsite/excel + dompdf | ^3.1 / ^2.2 |
 
@@ -32,7 +32,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 
 ## 2. Prérequis
 
-- PHP ≥ 8.1 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom` (XAMPP convient) ;
+- PHP ≥ 8.2 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom` (XAMPP convient) ;
 - Composer 2 ;
 - Node.js ≥ 18 et npm ;
 - MySQL 8 ou MariaDB ;
@@ -217,6 +217,6 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 - Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`.
 - Lancez `php artisan migrate --force` (sans `--seed`), puis créez le premier administrateur avec `php artisan examnote:creer-admin` (le mot de passe est saisi de façon masquée). Les seeders de démonstration refusent de s’exécuter hors des environnements `local` et `testing`, même avec `--force` ; un serveur de démonstration peut les autoriser avec `DEMO_SEED_AUTORISE=true`, jamais en production.
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
-- **Laravel 10 ne reçoit plus de correctifs de sécurité** : `composer audit` signale des vulnérabilités corrigées uniquement dans Laravel 12/13. Une montée de version est nécessaire avant toute mise en production (voir [`ISSUES.md`](ISSUES.md)). En attendant, Composer refuse les mises à jour de dépendances ; `composer install` depuis `composer.lock` fonctionne normalement.
+- Lancez `composer audit` avant chaque déploiement et gardez Laravel à jour : une version de Laravel n’est maintenue côté sécurité que pendant une durée limitée.
 - Configurez HTTPS, restreignez CORS (`allowed_origins` vaut `*` dans `config/cors.php`), et mettez en place des sauvegardes de la base.
 - Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).

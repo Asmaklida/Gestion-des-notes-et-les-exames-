@@ -6,6 +6,7 @@ use App\Models\Filiere;
 use App\Models\Module;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CrudAdminTest extends TestCase
@@ -95,7 +96,7 @@ class CrudAdminTest extends TestCase
         ];
     }
 
-    /** @dataProvider cheminsDeCreation */
+    #[DataProvider('cheminsDeCreation')]
     public function test_la_creation_dun_compte_exige_un_mot_de_passe(string $url, array $extra): void
     {
         $email = 'nouveau.compte@example.com';

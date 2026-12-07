@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     U[Utilisateur] --> F[Frontend React<br/>Vite + Tailwind]
-    F -->|Axios + Bearer token| A[API Laravel 10]
+    F -->|Axios + Bearer token| A[API Laravel 12]
     A --> M[Middlewares<br/>auth:sanctum / role / actif]
     M --> C[Contrôleurs API]
     C --> R[Form Requests + Resources]

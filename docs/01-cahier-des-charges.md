@@ -36,7 +36,7 @@ ExamNote remplace la gestion manuelle des examens (feuilles de notes, calculs de
 
 | Domaine | Exigence |
 | --- | --- |
-| API | REST, JSON normalisé, Laravel 10, Sanctum, Form Requests, Resources |
+| API | REST, JSON normalisé, Laravel 12, Sanctum, Form Requests, Resources |
 | Frontend | React/Vite/JSX, Tailwind, React Router, Axios, Lucide, Recharts, Context API |
 | Données | MySQL/MariaDB, migrations, contraintes d’unicité, seeders français |
 | Sécurité | JWT-like Bearer tokens Sanctum, rôles backend et frontend, comptes désactivables, pas d’inscription publique |
