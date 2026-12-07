@@ -5,6 +5,22 @@ import { useDebounced, useCollection } from '../hooks/useApi';
 import { useToast } from '../hooks/useToast';
 import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageHeader, Pagination, SearchInput, SelectInput, StatusBadge } from './Ui';
 
+/**
+ * Ce que désigne une ligne, pour nommer ses boutons : « Modifier Inès Idrissi »
+ * plutôt que quinze « Modifier » identiques pour un lecteur d'écran.
+ */
+function decrireLigne(ligne, config) {
+  const texte = config.decrireLigne?.(ligne)
+    || ligne.nom_complet
+    || [ligne.prenom, ligne.nom].filter(Boolean).join(' ')
+    || ligne.libelle
+    || ligne.code
+    || '';
+  return String(texte).trim();
+}
+
+const nommer = (action, ligne, config) => [action, decrireLigne(ligne, config)].filter(Boolean).join(' ');
+
 function libelleOption(option, champ) {
   if (typeof champ.optionLabel === 'function') return champ.optionLabel(option);
   const cle = champ.optionLabel || 'nom';
@@ -159,18 +175,18 @@ export default function CrudPage({ config }) {
               <>
                 {config.extraActions?.(ligne, reload)}
                 {config.toggleActive && (
-                  <button type="button" onClick={() => basculer(ligne)} title={ligne.is_active ? 'Désactiver' : 'Activer'} aria-label={ligne.is_active ? 'Désactiver' : 'Activer'} className="rounded-lg p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600">
+                  <button type="button" onClick={() => basculer(ligne)} title={ligne.is_active ? 'Désactiver' : 'Activer'} aria-label={nommer(ligne.is_active ? 'Désactiver' : 'Activer', ligne, config)} className="rounded-lg p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600">
                     <Power className="h-4 w-4" />
                   </button>
                 )}
                 {config.activer && !ligne.is_active && (
-                  <button type="button" onClick={() => activer(ligne)} title="Activer" aria-label="Activer" className="rounded-lg p-2 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"><Power className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => activer(ligne)} title="Activer" aria-label={nommer('Activer', ligne, config)} className="rounded-lg p-2 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"><Power className="h-4 w-4" /></button>
                 )}
                 {config.allowEdit !== false && (
-                  <button type="button" onClick={() => ouvrir(ligne)} title="Modifier" aria-label="Modifier" className="rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => ouvrir(ligne)} title="Modifier" aria-label={nommer('Modifier', ligne, config)} className="rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-4 w-4" /></button>
                 )}
                 {config.allowDelete !== false && (
-                  <button type="button" onClick={() => setASupprimer(ligne)} title="Supprimer" aria-label="Supprimer" className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setASupprimer(ligne)} title="Supprimer" aria-label={nommer('Supprimer', ligne, config)} className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                 )}
               </>
             )}

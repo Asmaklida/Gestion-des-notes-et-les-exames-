@@ -231,6 +231,7 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 - [Guide utilisateur](docs/05-guide-utilisateur.md)
 - [Règles académiques et calculs](docs/06-regles-academiques.md)
 - [Mise en production pas à pas](docs/07-deploiement.md)
+- [Test avec un lecteur d’écran (NVDA), 15 minutes](docs/08-test-lecteur-ecran.md)
 
 ---
 

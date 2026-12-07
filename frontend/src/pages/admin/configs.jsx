@@ -169,6 +169,7 @@ export const MODULES = {
 export const AFFECTATIONS = {
   endpoint: '/affectations', titre: 'Affectations', titreSingulier: 'affectation', description: 'Affectez un enseignant à un module pour une année.',
   nouveauLibelle: 'Nouvelle affectation', searchPlaceholder: 'Module ou enseignant…',
+  decrireLigne: (l) => `${l.module?.nom || l.module || ''} — ${l.enseignant || ''}`,
   colonnes: [
     { key: 'module', label: 'Module', render: (l) => (<div><p className="font-medium text-slate-800">{l.module?.nom || l.module}</p><p className="text-xs text-slate-500">{l.module?.code}</p></div>) },
     { key: 'enseignant', label: 'Enseignant' },
@@ -184,6 +185,7 @@ export const AFFECTATIONS = {
 export const EXAMENS = {
   endpoint: '/examens', titre: 'Examens', titreSingulier: 'examen', description: 'Planifiez les devoirs, examens et sessions de rattrapage.',
   nouveauLibelle: 'Nouvel examen', searchPlaceholder: 'Module, salle…',
+  decrireLigne: (l) => `${l.module || 'examen'} du ${formatDate(l.date_examen)}`,
   colonnes: [
     { key: 'module', label: 'Module' },
     { key: 'date_examen', label: 'Date', render: (l) => formatDate(l.date_examen) },

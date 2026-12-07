@@ -15,6 +15,9 @@ const PAGES = [
 ];
 
 async function analyser(page) {
+  // Contrastes mesurés sur l'état final : pas pendant l'apparition en fondu
+  // (180 ms) des pages, où le texte est encore à moitié transparent.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -105,4 +108,46 @@ test.describe('Accessibilité : espaces connectés', () => {
       expect(resultats).toEqual({});
     });
   }
+});
+
+test.describe('Accessibilité : fenêtres et boutons de liste', () => {
+  test('une fenêtre prend le focus, le garde, se ferme par Échap et le rend', async ({ page }) => {
+    await connecterRole(page, 'administrateur');
+    await page.getByRole('link', { name: 'Filières' }).click();
+
+    // Les boutons d'une ligne disent sur quoi ils agissent.
+    const modifier = page.getByRole('button', { name: 'Modifier Développement Digital', exact: true });
+    await expect(modifier).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Supprimer Développement Digital', exact: true })).toBeVisible();
+
+    // Ouverture au clavier : le focus entre dans le premier champ.
+    const nouvelle = page.getByRole('button', { name: 'Nouvelle filière' });
+    await nouvelle.focus();
+    await page.keyboard.press('Enter');
+    const fenetre = page.getByRole('dialog', { name: 'Nouvelle filière' });
+    await expect(fenetre.getByLabel('Nom')).toBeFocused();
+
+    // Tab ne sort jamais de la fenêtre.
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      expect(await fenetre.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press('Shift+Tab');
+    expect(await fenetre.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+
+    // Échap ferme, et le focus revient au bouton qui l'avait ouverte.
+    await page.keyboard.press('Escape');
+    await expect(fenetre).toBeHidden();
+    await expect(nouvelle).toBeFocused();
+
+    // Confirmation de suppression : le focus va sur « Annuler », le choix sans risque.
+    const supprimer = page.getByRole('button', { name: 'Supprimer Développement Digital', exact: true });
+    await supprimer.focus();
+    await page.keyboard.press('Enter');
+    const confirmation = page.getByRole('dialog', { name: 'Confirmer la suppression' });
+    await expect(confirmation.getByRole('button', { name: 'Annuler' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(confirmation).toBeHidden();
+    await expect(supprimer).toBeFocused();
+  });
 });
