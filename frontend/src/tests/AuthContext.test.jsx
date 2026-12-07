@@ -8,6 +8,7 @@ vi.mock('../lib/api', () => ({
   default: { get: vi.fn(), post: vi.fn() },
   getToken: vi.fn(() => 'ancien-token'),
   setToken: vi.fn(),
+  marquerSessionExpiree: vi.fn(),
 }));
 
 function Consommateur() {
