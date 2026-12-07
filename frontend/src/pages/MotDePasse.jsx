@@ -121,8 +121,12 @@ export function ReinitialiserMotDePasse() {
         </div>
       )}
       <form onSubmit={soumettre} className="mt-8 space-y-5" noValidate>
+        {/* Identifiant caché : sans lui, le navigateur prend le premier champ pour
+            l'identifiant et y remplit l'adresse e-mail enregistrée. Il permet aussi
+            d'associer le nouveau mot de passe au bon compte. */}
+        <input type="email" name="username" autoComplete="username" value={email} readOnly hidden aria-hidden="true" tabIndex={-1} />
         <div>
-          <label htmlFor="password" className="mb-2 block text-sm font-semibold text-slate-700">Nouveau mot de passe</label>
+          <label htmlFor="password"className="mb-2 block text-sm font-semibold text-slate-700">Nouveau mot de passe</label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input id="password" type={visible ? 'text' : 'password'} autoComplete="new-password" required value={form.password}
