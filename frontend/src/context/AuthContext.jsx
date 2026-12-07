@@ -5,6 +5,7 @@ import api, { getToken, setToken } from '../lib/api';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [anneeActive, setAnneeActive] = useState(null);
   const [loading, setLoading] = useState(true);
   // Incrémenté à chaque changement de session : permet d'ignorer une réponse
   // de /me arrivée après une connexion/déconnexion plus récente.
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
       const { data } = await api.get('/me');
       if (version !== sessionVersion.current) return;
       setUser(data.data.user);
+      setAnneeActive(data.data.annee_active ?? null);
     } catch {
       if (version !== sessionVersion.current) return;
       setToken(null);
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
       const { data } = await api.post('/login', { email, password });
       setToken(data.data.token);
       setUser(data.data.user);
+      setAnneeActive(data.data.annee_active ?? null);
       return data.data;
     } finally {
       // La vérification initiale peut avoir été invalidée avant de terminer :
@@ -59,12 +62,13 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user,
+    anneeActive,
     loading,
     login,
     logout,
     est: (...roles) => Boolean(user && roles.includes(user.role)),
     estAuthentifie: Boolean(user),
-  }), [user, loading, login, logout]);
+  }), [user, anneeActive, loading, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

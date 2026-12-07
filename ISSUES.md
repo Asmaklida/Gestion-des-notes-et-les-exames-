@@ -32,11 +32,12 @@ Last reviewed: 2026-12-06. This list separates confirmed findings from work that
 - [x] **Profile password strength.** The profile form accepted any 8-character password; it now has the same rule as account creation (letters + digits).
 - [x] **Student transcript download race.** The PDF/Excel buttons were clickable before the student id had loaded, sending a request for no student. They now wait until the transcript is available.
 - [x] **Deliberation report PDF.** The footer line overflowed onto an otherwise blank second page, and showed the raw status "publie". The footer is now a fixed page footer reading "Session publiée"; reports for all seeded sessions fit on one page.
+- [x] **Hardcoded school year.** Sidebar and footer always showed "2026-2027"; login and `/me` now return the active year from the database, and nothing is shown if no year is active. (The admin dashboard hint "Inscrits pour 2026-2027" was also wrong: the figure counts students of all years.) After an admin activates another year, other open sessions show it on their next page load.
 - [x] **Grade-validation performance.** Validating N grades re-prepared each deliberation session N times; it now re-prepares each affected session once per batch.
 
 ## Current verified baseline
 
-- Backend: 66 tests passed (249 assertions) on both SQLite in-memory and MySQL 8.0 (2026-12-07).
-- Frontend: 18 unit tests passed; 21 end-to-end browser tests passed; production build passed; lint 0 errors, 0 warnings (2026-12-07).
+- Backend: 67 tests passed (252 assertions) on both SQLite in-memory and MySQL 8.0 (2026-12-07).
+- Frontend: 18 unit tests passed; 22 end-to-end browser tests passed; production build passed; lint 0 errors, 0 warnings (2026-12-07).
 - Live local API: all four demo roles could log in, fetch `/me` and `/dashboard`, and log out. A read-only sweep of 29 main list/data endpoints returned HTTP 200.
 - **Not yet verified:** every admin CRUD page and list filter in the browser, and deployment security. Passing tests do not close the items above.

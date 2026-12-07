@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Models\AnneeUniversitaire;
 use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
             'redirect' => $this->redirectPour($user->role),
+            'annee_active' => $this->anneeActive(),
         ], 'Connexion réussie.');
     }
 
@@ -53,9 +55,16 @@ class AuthController extends Controller
         return ApiResponse::success([
             'user' => new UserResource($user),
             'redirect' => $this->redirectPour($user->role),
+            'annee_active' => $this->anneeActive(),
             'etudiant_id' => $user->etudiant?->id,
             'enseignant_id' => $user->enseignant?->id,
         ]);
+    }
+
+    /** Libellé de l'année universitaire active (affiché dans la navigation), ou null. */
+    private function anneeActive(): ?string
+    {
+        return AnneeUniversitaire::where('is_active', true)->value('libelle');
     }
 
     private function redirectPour(string $role): string

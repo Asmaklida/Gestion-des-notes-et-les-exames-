@@ -43,7 +43,7 @@ export function AdminDashboard() {
         actions={<LienAction to="/admin/sessions" icon={Gavel}>Délibérations</LienAction>}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Étudiants" value={stats.etudiants} icon={GraduationCap} hint="Inscrits pour 2026-2027" />
+        <StatCard label="Étudiants" value={stats.etudiants} icon={GraduationCap} hint="Toutes années confondues" />
         <StatCard label="Enseignants" value={stats.enseignants} icon={Users} tone="blue" />
         <StatCard label="Examens à venir" value={stats.examens_programmes} icon={CalendarClock} tone="amber" />
         <StatCard label="Taux de réussite" value={stats.taux_reussite !== undefined ? `${stats.taux_reussite} %` : '—'} icon={TrendingUp} tone="green" hint="Sessions publiées" />

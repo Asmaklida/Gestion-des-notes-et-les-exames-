@@ -14,7 +14,7 @@ const ICONS = {
 };
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
-  const { user } = useAuth();
+  const { user, anneeActive } = useAuth();
   const items = NAVIGATION[user?.role] || [];
 
   const contenu = (
@@ -56,9 +56,9 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         ))}
       </nav>
 
-      {!collapsed && (
+      {!collapsed && anneeActive && (
         <div className="border-t border-slate-800/50 px-5 py-4 text-[11px] text-slate-500">
-          Année universitaire 2026-2027
+          Année universitaire {anneeActive}
         </div>
       )}
     </>

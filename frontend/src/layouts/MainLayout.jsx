@@ -15,7 +15,7 @@ function titreDepuisUrl(pathname) {
 }
 
 export default function MainLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, anneeActive } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -110,7 +110,7 @@ export default function MainLayout() {
         </main>
 
         <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400">
-          ExamNote · {ETABLISSEMENT.court} · Année universitaire 2026-2027
+          ExamNote · {ETABLISSEMENT.court}{anneeActive && ` · Année universitaire ${anneeActive}`}
         </footer>
       </div>
     </div>

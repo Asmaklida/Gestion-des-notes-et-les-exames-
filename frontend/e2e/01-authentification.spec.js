@@ -11,6 +11,15 @@ test.describe('Authentification et accès', () => {
     });
   }
 
+  test('l’année universitaire affichée vient de la base, même après rechargement', async ({ page }) => {
+    await connecterRole(page, 'enseignant');
+    // Barre latérale et pied de page : année active du seeder, plus de valeur figée.
+    await expect(page.getByText('Année universitaire 2026-2027', { exact: true })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toContainText('ExamNote · EST Agadir · Année universitaire 2026-2027');
+    await page.reload(); // chemin /me
+    await expect(page.getByText('Année universitaire 2026-2027', { exact: true })).toBeVisible();
+  });
+
   test('un mauvais mot de passe est refusé avec un message clair', async ({ page }) => {
     await seConnecter(page, COMPTES.administrateur.email, 'mauvais-mot-de-passe');
     await expect(page.locator('#email-error')).toHaveText('Les identifiants fournis sont incorrects.');

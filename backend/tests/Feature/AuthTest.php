@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AnneeUniversitaire;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -27,7 +28,24 @@ class AuthTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.user.role', 'administrateur')
             ->assertJsonPath('data.redirect', '/admin/dashboard')
-            ->assertJsonStructure(['data' => ['token', 'user']]);
+            ->assertJsonStructure(['data' => ['token', 'user']])
+            ->assertJsonPath('data.annee_active', '2026-2027');
+    }
+
+    public function test_l_annee_active_suit_la_base_et_non_une_valeur_figee(): void
+    {
+        $token = $this->postJson('/api/login', ['email' => 'etudiant@example.com', 'password' => 'Demo@1234'])
+            ->json('data.token');
+
+        AnneeUniversitaire::query()->update(['is_active' => false]);
+        AnneeUniversitaire::create([
+            'libelle' => '2027-2028', 'date_debut' => '2027-09-01', 'date_fin' => '2028-07-31', 'is_active' => true,
+        ]);
+        $this->withToken($token)->getJson('/api/me')->assertJsonPath('data.annee_active', '2027-2028');
+
+        // Aucune année active : rien n'est affiché plutôt qu'une année inventée.
+        AnneeUniversitaire::query()->update(['is_active' => false]);
+        $this->withToken($token)->getJson('/api/me')->assertJsonPath('data.annee_active', null);
     }
 
     public function test_les_identifiants_incorrects_sont_refuses(): void
