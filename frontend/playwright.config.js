@@ -41,6 +41,9 @@ const ENV_API = {
   MAIL_LOG_CHANNEL: 'courriels',
   MAIL_LOG_PATH: JOURNAL_COURRIELS,
   FRONTEND_URL: `http://127.0.0.1:${PORT_WEB}`,
+  // Explicite : sinon la valeur du .env de développement s'appliquerait et
+  // l'API refuserait le frontend de test.
+  CORS_ALLOWED_ORIGINS: `http://127.0.0.1:${PORT_WEB}`,
 };
 
 export default defineConfig({

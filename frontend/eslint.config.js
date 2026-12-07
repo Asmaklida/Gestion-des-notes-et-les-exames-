@@ -8,7 +8,7 @@ export default [
   { ignores: ['dist', 'playwright-report', 'test-results'] },
   {
     // Tests de bout en bout et configuration Playwright : exécutés par Node.
-    files: ['e2e/**/*.js', 'playwright.config.js'],
+    files: ['e2e/**/*.js', 'playwright.config.js', 'vite.config.js'],
     languageOptions: { globals: globals.node },
   },
   {

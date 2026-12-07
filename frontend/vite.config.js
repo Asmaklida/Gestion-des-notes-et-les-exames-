@@ -1,8 +1,40 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+/**
+ * Content-Security-Policy des builds de production : le navigateur n'exécute que
+ * les scripts d'ExamNote et n'envoie de requêtes qu'à l'API configurée. Un script
+ * injecté ne pourrait donc pas expédier le jeton de connexion ailleurs.
+ * (Pas en développement : le serveur Vite a besoin de scripts en ligne.)
+ * frame-ancestors ne fonctionne pas dans une balise <meta> : à ajouter en en-tête
+ * sur l'hébergement (README §10).
+ */
+function contentSecurityPolicy(mode) {
+  return {
+    name: 'examnote-csp',
+    apply: 'build',
+    transformIndexHtml() {
+      const env = loadEnv(mode, process.cwd(), 'VITE_');
+      const api = new URL(env.VITE_API_URL || 'http://localhost:8000/api').origin;
+      const politique = [
+        "default-src 'self'",
+        "script-src 'self'",
+        // Recharts et les composants positionnent des éléments par attribut style.
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: blob:",
+        `connect-src 'self' ${api}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ');
+      return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: politique }, injectTo: 'head-prepend' }];
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), contentSecurityPolicy(mode)],
   server: {
     port: 5173,
   },
@@ -30,4 +62,4 @@ export default defineConfig({
     include: ['src/**/*.test.{js,jsx}'],
     css: true,
   },
-});
+}));

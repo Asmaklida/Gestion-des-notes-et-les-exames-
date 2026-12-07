@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class User extends Authenticatable
 {
@@ -24,6 +25,27 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        // Un mot de passe changé (profil, administrateur, « mot de passe oublié »)
+        // ou un compte désactivé ferme toutes les sessions ouvertes : celui qui
+        // aurait utilisé un mot de passe divulgué est déconnecté. Seule la session
+        // de l'utilisateur qui change lui-même son mot de passe est conservée.
+        static::updated(function (User $user) {
+            $desactive = $user->wasChanged('is_active') && ! $user->is_active;
+            if (! $user->wasChanged('password') && ! $desactive) {
+                return;
+            }
+
+            $jetons = $user->tokens();
+            $courant = request()->user()?->is($user) ? request()->user()->currentAccessToken() : null;
+            if (! $desactive && $courant instanceof PersonalAccessToken) {
+                $jetons->whereKeyNot($courant->getKey());
+            }
+            $jetons->delete();
+        });
+    }
 
     /** E-mail « mot de passe oublié » en français, avec un lien vers le frontend. */
     public function sendPasswordResetNotification($token): void

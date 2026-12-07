@@ -46,7 +46,10 @@ return [
     |
     */
 
-    'expiration' => null,
+    // ExamNote : une connexion dure 8 heures (une journée de saisie), puis il
+    // faut se reconnecter. Un jeton volé sur un poste partagé ne sert pas le
+    // lendemain. Les jetons expirés sont purgés chaque jour (Console\Kernel).
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 480),
 
     /*
     |--------------------------------------------------------------------------

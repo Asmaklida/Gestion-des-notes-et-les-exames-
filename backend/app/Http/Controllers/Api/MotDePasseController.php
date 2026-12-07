@@ -43,9 +43,8 @@ class MotDePasseController extends Controller
         $statut = Password::broker()->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $motDePasse) {
+                // Le modèle User ferme alors toutes les sessions ouvertes.
                 $user->forceFill(['password' => Hash::make($motDePasse)])->save();
-                // Toutes les sessions ouvertes (peut-être par quelqu'un d'autre) sont fermées.
-                $user->tokens()->delete();
             }
         );
 

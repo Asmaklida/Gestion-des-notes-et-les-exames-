@@ -231,5 +231,8 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 - Lancez `php artisan migrate --force` (sans `--seed`), puis créez le premier administrateur avec `php artisan examnote:creer-admin` (le mot de passe est saisi de façon masquée). Les seeders de démonstration refusent de s’exécuter hors des environnements `local` et `testing`, même avec `--force` ; un serveur de démonstration peut les autoriser avec `DEMO_SEED_AUTORISE=true`, jamais en production.
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
 - Lancez `composer audit` avant chaque déploiement et gardez Laravel à jour : une version de Laravel n’est maintenue côté sécurité que pendant une durée limitée.
-- Configurez HTTPS, restreignez CORS (`allowed_origins` vaut `*` dans `config/cors.php`), et mettez en place des sauvegardes de la base.
+- Servez le frontend et l’API en HTTPS et mettez en place des sauvegardes de la base.
+- **Sessions** : une connexion dure 8 heures (`SANCTUM_EXPIRATION`, en minutes). Tout changement de mot de passe (profil, administrateur, « mot de passe oublié ») et toute désactivation de compte ferment les autres sessions. Ajoutez la tâche cron `* * * * * php /chemin/vers/backend/artisan schedule:run` : elle purge chaque jour les jetons expirés.
+- **CORS** : seule l’adresse `FRONTEND_URL` (ou la liste `CORS_ALLOWED_ORIGINS`) peut appeler l’API depuis un navigateur.
+- **En-têtes de sécurité** : l’API envoie les siens. Le build du frontend contient une Content-Security-Policy (scripts du site uniquement, requêtes vers `VITE_API_URL` uniquement) : définissez `VITE_API_URL` **avant** `npm run build`. Sur le serveur qui sert le frontend, ajoutez l’en-tête `Content-Security-Policy: frame-ancestors 'none'` (qu’une balise `<meta>` ne peut pas porter) et `X-Content-Type-Options: nosniff`.
 - Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).
