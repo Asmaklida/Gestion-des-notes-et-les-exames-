@@ -8,10 +8,17 @@ sont des exemples : remplacez-les partout par les vôtres.
 
 | Élément | Version | Remarque |
 |---|---|---|
-| PHP | 8.2 ou plus | extensions : mbstring, pdo_mysql, gd, zip, xml, fileinfo, openssl, curl |
+| PHP | 8.2 ou plus, **en PHP-FPM** | extensions : mbstring, pdo_mysql, gd, zip, xml, fileinfo, openssl, curl |
 | Composer | 2 | |
 | MySQL / MariaDB | MySQL 8, MariaDB 10.6+ | |
-| Serveur web | Apache 2.4 (mod_rewrite, mod_headers) ou Nginx | |
+| Serveur web | Apache 2.4 (mod_rewrite, mod_headers, mod_proxy_fcgi) ou Nginx | |
+
+**PHP-FPM est nécessaire**, aussi avec Apache (`proxy_fcgi`, pas `mod_php`) :
+l'e-mail « mot de passe oublié » part *après* la réponse, ce que seul FPM
+permet. Sans FPM, l'utilisateur attend que le serveur d'e-mail accepte le
+message (20 s ou plus avec Gmail), et la durée de réponse révélerait quelles
+adresses ont un compte. Avec Apache : `a2enmod proxy_fcgi setenvif` puis
+`a2enconf php8.2-fpm`.
 | Node.js | 22.12 ou plus | seulement pour construire le frontend, pas forcément sur le serveur |
 | Certificat HTTPS | pour les deux adresses | Let's Encrypt (certbot) convient |
 | Compte e-mail d'envoi | | Gmail avec mot de passe d'application, ou serveur de l'établissement |

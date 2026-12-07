@@ -65,6 +65,17 @@ class Handler extends ExceptionHandler
             return ApiResponse::error('Ressource introuvable.', 404);
         }
 
+        if ($e instanceof HttpExceptionInterface && $e->getStatusCode() === 429) {
+            // Limite de tentatives (connexion, mot de passe oublié…) : message
+            // français et délai réel, au lieu de « Too Many Attempts. ».
+            $secondes = (int) ($e->getHeaders()['Retry-After'] ?? 60);
+
+            return ApiResponse::error(
+                'Trop de tentatives. Réessayez dans '.max(1, $secondes).' seconde'.($secondes > 1 ? 's' : '').'.',
+                429
+            )->withHeaders($e->getHeaders());
+        }
+
         if ($e instanceof HttpExceptionInterface) {
             $message = match ($e->getStatusCode()) {
                 401 => 'Authentification requise.',

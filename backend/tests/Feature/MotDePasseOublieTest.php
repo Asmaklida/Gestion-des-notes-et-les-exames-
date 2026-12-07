@@ -126,7 +126,10 @@ class MotDePasseOublieTest extends TestCase
         for ($i = 0; $i < 3; $i++) {
             $this->postJson('/api/mot-de-passe/oublie', ['email' => 'jury@example.com'])->assertOk();
         }
-        $this->postJson('/api/mot-de-passe/oublie', ['email' => 'jury@example.com'])->assertStatus(429);
+        $refus = $this->postJson('/api/mot-de-passe/oublie', ['email' => 'jury@example.com'])->assertStatus(429);
+        // Message en français avec le délai réel (et non « Too Many Attempts. »).
+        $this->assertMatchesRegularExpression('/^Trop de tentatives\. Réessayez dans \d+ secondes?\.$/u', $refus->json('message'));
+        $this->assertNotNull($refus->headers->get('Retry-After'));
 
         // Et un seul e-mail par minute pour un même compte, malgré trois demandes.
         Notification::assertSentTimes(ReinitialisationMotDePasse::class, 1);

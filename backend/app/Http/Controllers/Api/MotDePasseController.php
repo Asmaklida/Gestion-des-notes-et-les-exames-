@@ -31,15 +31,22 @@ class MotDePasseController extends Controller
 
         // Un compte désactivé ne reçoit pas de lien : il ne pourrait pas se connecter.
         if (User::where('email', $email)->where('is_active', true)->exists()) {
-            try {
-                // Le résultat (envoyé, limité…) n'est volontairement pas communiqué.
-                Password::broker()->sendResetLink(['email' => $email]);
-            } catch (TransportExceptionInterface $erreur) {
-                // Serveur d'e-mail injoignable ou identifiants refusés : consigné pour
-                // l'administrateur (storage/logs), sans changer la réponse, qui sinon
-                // révélerait que l'adresse a un compte.
-                report($erreur);
-            }
+            // Envoi APRÈS la réponse : le serveur SMTP peut mettre 20 s ou plus à
+            // accepter le message. Sinon l'utilisateur attendrait, la requête
+            // risquerait le délai maximal de PHP, et la durée de réponse
+            // révélerait quelles adresses ont un compte. Effectif sous PHP-FPM
+            // (fastcgi_finish_request ferme la connexion avant l'envoi) ; le
+            // serveur de développement (artisan serve) attend encore la fin.
+            app()->terminating(function () use ($email) {
+                try {
+                    // Le résultat (envoyé, limité…) n'est volontairement pas communiqué.
+                    Password::broker()->sendResetLink(['email' => $email]);
+                } catch (TransportExceptionInterface $erreur) {
+                    // Serveur d'e-mail injoignable ou identifiants refusés : consigné
+                    // pour l'administrateur (storage/logs).
+                    report($erreur);
+                }
+            });
         }
 
         // Même réponse dans tous les cas : la page ne révèle pas quels e-mails ont un compte.
