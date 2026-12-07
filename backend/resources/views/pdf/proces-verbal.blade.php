@@ -28,7 +28,7 @@
 </div>
 
 <div class="header">
-    <h1>Institut Supérieur d'Informatique et de Management</h1>
+    <h1>{{ config('app.etablissement') }}</h1>
     <p>Procès-verbal de délibération — {{ $session->anneeUniversitaire->libelle }}</p>
 </div>
 

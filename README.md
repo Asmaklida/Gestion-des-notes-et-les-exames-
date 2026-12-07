@@ -220,7 +220,7 @@ Ces documents sont produits à la volée par `ReleveExport`, `ProcesVerbalExport
 
 ## 10. Notes de déploiement
 
-- Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`.
+- Générez une nouvelle `APP_KEY`, mettez `APP_ENV=production` et `APP_DEBUG=false`. Le nom imprimé en tête des PDF vient de `ETABLISSEMENT_NOM` (par défaut « École Supérieure de Technologie d’Agadir ») ; celui de l’interface est dans `frontend/src/lib/etablissement.js`.
 - Lancez `php artisan migrate --force` (sans `--seed`), puis créez le premier administrateur avec `php artisan examnote:creer-admin` (le mot de passe est saisi de façon masquée). Les seeders de démonstration refusent de s’exécuter hors des environnements `local` et `testing`, même avec `--force` ; un serveur de démonstration peut les autoriser avec `DEMO_SEED_AUTORISE=true`, jamais en production.
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
 - Lancez `composer audit` avant chaque déploiement et gardez Laravel à jour : une version de Laravel n’est maintenue côté sécurité que pendant une durée limitée.

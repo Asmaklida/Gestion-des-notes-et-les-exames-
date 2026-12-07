@@ -3,6 +3,7 @@ import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-r
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { ETABLISSEMENT } from '../lib/etablissement';
 import { libelle } from '../lib/format';
 import Sidebar from './Sidebar';
 import { LIBELLES_ROUTES } from './config';
@@ -109,7 +110,7 @@ export default function MainLayout() {
         </main>
 
         <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400">
-          ExamNote · Institut Supérieur d’Informatique et de Management · Année universitaire 2026-2027
+          ExamNote · {ETABLISSEMENT.court} · Année universitaire 2026-2027
         </footer>
       </div>
     </div>

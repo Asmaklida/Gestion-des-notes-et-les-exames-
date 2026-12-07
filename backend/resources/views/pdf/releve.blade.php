@@ -20,7 +20,7 @@
 </head>
 <body>
 <div class="header">
-    <h1>Institut Supérieur d'Informatique et de Management</h1>
+    <h1>{{ config('app.etablissement') }}</h1>
     <p>Relevé de notes — {{ $resultat['inscription']['annee_universitaire'] ?? '' }}</p>
     <p>Document généré par ExamNote le {{ now()->format('d/m/Y à H:i') }}</p>
 </div>

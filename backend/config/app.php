@@ -51,6 +51,9 @@ return [
     */
     'demo_seed_autorise' => (bool) env('DEMO_SEED_AUTORISE', false),
 
+    // Nom officiel de l'établissement, en tête des relevés et procès-verbaux PDF.
+    'etablissement' => env('ETABLISSEMENT_NOM', "École Supérieure de Technologie d'Agadir"),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

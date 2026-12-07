@@ -8,6 +8,7 @@ import { Button, DataTable, FilterSelect, PageHeader, StatCard, StatusBadge } fr
 import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection } from '../../hooks/useApi';
 import { downloadFile } from '../../lib/api';
+import { ETABLISSEMENT } from '../../lib/etablissement';
 import { formatDate, formatNote, libelle } from '../../lib/format';
 
 function ResultatIndisponible({ message }) {
@@ -154,7 +155,7 @@ export function RelevePage() {
       {!data?.disponible ? <ResultatIndisponible message={data?.message} /> : (
         <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 shadow-card">
           <div className="border-b-2 border-indigo-900 pb-5 text-center">
-            <p className="text-sm uppercase tracking-wide text-slate-500">Institut Supérieur d’Informatique et de Management</p>
+            <p className="text-sm uppercase tracking-wide text-slate-500">{ETABLISSEMENT.nom}</p>
             <h2 className="mt-2 text-xl font-semibold text-indigo-900">Relevé de notes</h2>
             <p className="text-sm text-slate-500">{data.inscription?.annee_universitaire} · {data.inscription?.semestre}</p>
           </div>
