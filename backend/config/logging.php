@@ -65,6 +65,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // E-mails « envoyés » avec MAIL_MAILER=log (développement) : à part du
+        // journal principal, pour retrouver facilement un lien de réinitialisation.
+        'courriels' => [
+            'driver' => 'single',
+            'path' => env('MAIL_LOG_PATH', storage_path('logs/courriels.log')),
+            'level' => 'debug',
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

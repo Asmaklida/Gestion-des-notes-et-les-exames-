@@ -18,6 +18,8 @@ const ici = path.dirname(fileURLToPath(import.meta.url));
 const backend = path.resolve(ici, '../backend');
 const PORT_API = 8099;
 const PORT_WEB = 5199;
+// E-mails « envoyés » par l'API de test (MAIL_MAILER=log) : lus par les tests.
+export const JOURNAL_COURRIELS = path.join(backend, 'storage', 'logs', 'e2e-courriels.log');
 
 const ENV_API = {
   APP_ENV: 'e2e',
@@ -35,6 +37,10 @@ const ENV_API = {
   // Les seeders de démo refusent tout environnement autre que local/testing
   // sans cette autorisation explicite.
   DEMO_SEED_AUTORISE: 'true',
+  MAIL_MAILER: 'log',
+  MAIL_LOG_CHANNEL: 'courriels',
+  MAIL_LOG_PATH: JOURNAL_COURRIELS,
+  FRONTEND_URL: `http://127.0.0.1:${PORT_WEB}`,
 };
 
 export default defineConfig({
@@ -59,7 +65,7 @@ export default defineConfig({
     {
       // Base vierge + données de démo, puis serveur PHP (même routeur qu'`artisan serve`).
       command: [
-        'php -r "file_put_contents(\'../database/e2e.sqlite\', \'\');"',
+        'php -r "file_put_contents(\'../database/e2e.sqlite\', \'\'); @unlink(\'../storage/logs/e2e-courriels.log\');"',
         'php ../artisan migrate:fresh --seed --force',
         // `php -S` traite une requête à la fois : sans OPcache (désactivé par défaut
         // en CLI, notamment avec XAMPP) chaque appel coûte 1 à 2 s et une page qui

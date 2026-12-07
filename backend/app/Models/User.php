@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ReinitialisationMotDePasse;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,6 +24,12 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'is_active' => 'boolean',
     ];
+
+    /** E-mail « mot de passe oublié » en français, avec un lien vers le frontend. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify((new ReinitialisationMotDePasse($token))->locale('fr'));
+    }
 
     public function getNomCompletAttribute(): string
     {

@@ -26,12 +26,6 @@ test.describe('Authentification et accès', () => {
     await expect(page).toHaveURL(/\/connexion$/);
   });
 
-  test('la page de connexion explique la procédure en cas d’oubli', async ({ page }) => {
-    await page.goto('/connexion');
-    await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
-    await expect(page.getByText(/administration : elle peut le réinitialiser/)).toBeVisible();
-  });
-
   test('une page protégée renvoie vers la connexion sans session', async ({ page }) => {
     await page.goto('/admin/etudiants');
     await expect(page).toHaveURL(/\/connexion$/);

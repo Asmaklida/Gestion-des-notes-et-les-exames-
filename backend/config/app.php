@@ -54,6 +54,9 @@ return [
     // Nom officiel de l'établissement, en tête des relevés et procès-verbaux PDF.
     'etablissement' => env('ETABLISSEMENT_NOM', "École Supérieure de Technologie d'Agadir"),
 
+    // Adresse du frontend React : les liens envoyés par e-mail (mot de passe oublié) y mènent.
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

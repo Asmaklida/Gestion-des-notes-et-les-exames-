@@ -74,6 +74,7 @@ abstract class ApiFormRequest extends FormRequest
             'decision_finale' => 'décision finale',
             'justification' => 'justification',
             'notes' => 'notes',
+            'token' => 'lien de réinitialisation',
         ];
     }
 

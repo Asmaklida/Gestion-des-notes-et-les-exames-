@@ -9,6 +9,8 @@
 
 Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe. **Déconnexion** supprime le token d’accès.
 
+**Mot de passe oublié ?** Sur la page de connexion, cliquez sur ce lien et indiquez votre adresse e-mail. Vous recevez un e-mail avec un lien valable 60 minutes, utilisable une seule fois, qui permet de choisir un nouveau mot de passe (8 caractères minimum, lettres et chiffres). Le changement ferme toutes vos sessions ouvertes. Si rien n’arrive, vérifiez vos courriers indésirables ; l’administration peut aussi réinitialiser votre mot de passe depuis la fiche de votre compte.
+
 ## 2. Administrateur
 
 ### 2.1 Paramétrage académique
