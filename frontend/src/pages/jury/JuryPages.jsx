@@ -237,7 +237,7 @@ export function ValidationPage() {
             { value: 'admis', label: 'Admis' }, { value: 'rattrapage', label: 'Rattrapage' }, { value: 'ajourne', label: 'Ajourné' },
           ]} />
           {form.decision_finale !== edition?.decision_proposee && (
-            <FormInput label="Justification (obligatoire en cas d’écart)" name="justification" value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} required plein />
+            <FormInput label="Justification (obligatoire en cas d’écart)" name="justification" value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} required className="sm:col-span-2" />
           )}
         </form>
       </Modal>

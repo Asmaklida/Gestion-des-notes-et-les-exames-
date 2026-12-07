@@ -13,6 +13,7 @@ class AffectationController extends CrudController
     protected string $resourceClass = AffectationResource::class;
     protected array $relations = ['enseignant.user', 'module.filiere', 'module.semestre', 'anneeUniversitaire'];
     protected array $blockingRelations = ['examens'];
+    protected array $searchable = ['module.nom', 'module.code', 'enseignant.user.nom', 'enseignant.user.prenom'];
     protected array $sortables = ['id', 'created_at'];
 
     public function destroy(int $id)

@@ -12,7 +12,7 @@ test.describe('Administrateur', () => {
 
     // Création
     await page.getByRole('button', { name: 'Nouvelle filière' }).click();
-    const fenetre = page.getByRole('dialog', { name: 'Nouveau filière' });
+    const fenetre = page.getByRole('dialog', { name: 'Nouvelle filière' });
     await fenetre.getByLabel('Nom').fill('Intelligence artificielle');
     await fenetre.getByLabel('Code').fill('IA');
     await fenetre.getByRole('button', { name: 'Enregistrer' }).click();
@@ -47,7 +47,7 @@ test.describe('Administrateur', () => {
   test('un compte étudiant exige un mot de passe solide, puis permet de se connecter', async ({ page }) => {
     await page.getByRole('link', { name: 'Étudiants' }).click();
     await page.getByRole('button', { name: 'Nouvel étudiant' }).click();
-    const fenetre = page.getByRole('dialog', { name: 'Nouveau étudiant' });
+    const fenetre = page.getByRole('dialog', { name: 'Nouvel étudiant' });
 
     // Plus de mot de passe par défaut : le champ est obligatoire à la création.
     const motDePasse = fenetre.getByLabel('Mot de passe');

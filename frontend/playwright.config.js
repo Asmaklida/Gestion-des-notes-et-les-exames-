@@ -87,7 +87,9 @@ export default defineConfig({
       stderr: 'ignore',
     },
     {
-      command: `npx vite --host 127.0.0.1 --port ${PORT_WEB} --strictPort`,
+      // --bypass-lock : Vite 8 refuse un 2e serveur du même projet ; celui-ci a son
+      // propre port et sa propre API, il peut tourner à côté du serveur de dev.
+      command: `npx vite --host 127.0.0.1 --port ${PORT_WEB} --strictPort --bypass-lock`,
       cwd: ici,
       env: { VITE_API_URL: `http://127.0.0.1:${PORT_API}/api` },
       url: `http://127.0.0.1:${PORT_WEB}`,

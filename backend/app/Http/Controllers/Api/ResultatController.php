@@ -31,6 +31,9 @@ class ResultatController extends Controller
     {
         $query = Deliberation::with(['session.filiere', 'session.semestre', 'session.anneeUniversitaire', 'etudiant.user']);
 
+        if ($request->filled('session_deliberation_id')) {
+            $query->where('session_deliberation_id', $request->integer('session_deliberation_id'));
+        }
         if ($request->filled('filiere_id')) {
             $query->whereHas('session', fn ($q) => $q->where('filiere_id', $request->integer('filiere_id')));
         }
@@ -48,7 +51,7 @@ class ResultatController extends Controller
         }
 
         return ApiResponse::paginate(
-            $this->liste($request, $query, [], ['id', 'moyenne_generale']),
+            $this->liste($request, $query, ['etudiant.matricule', 'etudiant.user.nom', 'etudiant.user.prenom'], ['id', 'moyenne_generale']),
             DeliberationResource::class
         );
     }

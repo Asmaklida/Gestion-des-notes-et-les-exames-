@@ -182,7 +182,8 @@ export default function CrudPage({ config }) {
       <Modal
         open={Boolean(modal)}
         onClose={() => setModal(null)}
-        title={modal?.ligne ? `Modifier ${config.titreSingulier || 'l’enregistrement'}` : `Nouveau ${config.titreSingulier || 'enregistrement'}`}
+        // « Nouvelle filière », « Nouvel examen »… : le libellé du bouton est déjà accordé.
+        title={modal?.ligne ? `Modifier ${config.titreSingulier || 'l’enregistrement'}` : (config.nouveauLibelle || `Nouveau ${config.titreSingulier || 'enregistrement'}`)}
         size={config.modalSize || 'lg'}
         footer={
           <>
