@@ -51,3 +51,9 @@ export const queryString = (params) => {
   const str = search.toString();
   return str ? `?${str}` : '';
 };
+
+/** « Devoir », « Examen · rattrapage »… : distingue les épreuves d'un même module. */
+export const libelleEpreuve = (note) => [
+  note?.type_examen ? libelle(note.type_examen) : null,
+  note?.session_examen === 'rattrapage' ? 'rattrapage' : null,
+].filter(Boolean).join(' · ');

@@ -27,7 +27,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
             </div>
             <div>
               <p className="text-base font-semibold tracking-tight text-white">ExamNote</p>
-              <p className="text-[10px] uppercase tracking-wider text-slate-400">Exam &amp; Grade Management</p>
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">Examens &amp; notes</p>
             </div>
           </div>
         )}

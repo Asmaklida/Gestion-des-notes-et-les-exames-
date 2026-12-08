@@ -31,12 +31,13 @@ export function PieChartCard({ data = [], nameKey = 'decision', valueKey = 'tota
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
-        <Pie data={data} dataKey={valueKey} nameKey={nameKey} cx="50%" cy="50%" outerRadius={85} label={(entry) => `${entry[nameKey]}: ${entry[valueKey]}`} labelLine={false}>
+        <Pie data={data} dataKey={valueKey} nameKey={nameKey} cx="50%" cy="50%" outerRadius={85}>
           {/* Chaque secteur est une image pour les lecteurs d'écran : il porte sa valeur. */}
           {data.map((d, i) => <Cell key={i} fill={COULEURS[i % COULEURS.length]} aria-label={`${d[nameKey]} : ${d[valueKey]}`} />)}
         </Pie>
         <Tooltip contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }} />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        {/* Valeurs dans la légende : les étiquettes autour du disque débordaient de la carte. */}
+        <Legend wrapperStyle={{ fontSize: 12 }} formatter={(nom, entree) => `${nom} : ${entree.payload[valueKey]}`} />
       </PieChart>
     </ResponsiveContainer>
   );
