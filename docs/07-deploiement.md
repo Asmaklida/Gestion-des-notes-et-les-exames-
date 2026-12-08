@@ -66,6 +66,7 @@ Laissez `DEMO_SEED_AUTORISE=false`. Puis :
 
 ```bash
 php artisan migrate --force          # jamais --seed : pas de comptes de démonstration
+php artisan storage:link             # photos de profil (public/storage → storage/app/public)
 php artisan examnote:creer-admin     # premier administrateur, mot de passe saisi masqué
 php artisan config:cache             # à relancer après chaque modification de .env
 php artisan route:cache

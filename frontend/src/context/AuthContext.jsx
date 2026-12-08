@@ -67,6 +67,8 @@ export function AuthProvider({ children }) {
     loading,
     login,
     logout,
+    // Profil modifié (nom, photo…) : met à jour l'utilisateur affiché partout.
+    majUtilisateur: setUser,
     est: (...roles) => Boolean(user && roles.includes(user.role)),
     estAuthentifie: Boolean(user),
   }), [user, anneeActive, loading, login, logout]);

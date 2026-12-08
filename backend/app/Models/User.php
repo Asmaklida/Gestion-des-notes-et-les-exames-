@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -45,6 +46,21 @@ class User extends Authenticatable
             }
             $jetons->delete();
         });
+
+        // Compte supprimé : sa photo de profil ne reste pas sur le disque.
+        static::deleted(function (User $user) {
+            if ($user->photo) {
+                Storage::disk('public')->delete($user->photo);
+            }
+        });
+    }
+
+    /** Adresse publique de la photo de profil, ou null (l'interface affiche les initiales). */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        // asset() reprend l'adresse de la requête : correcte même si le port
+        // de développement diffère d'APP_URL.
+        return $this->photo ? asset('storage/'.$this->photo) : null;
     }
 
     /** E-mail « mot de passe oublié » en français, avec un lien vers le frontend. */

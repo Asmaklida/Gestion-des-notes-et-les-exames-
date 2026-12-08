@@ -39,6 +39,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
+    // Photo de profil : 10 envois par minute au plus (traitement d'image côté serveur).
+    Route::post('/profile/photo', [ProfileController::class, 'photo'])->middleware('throttle:10,1');
+    Route::delete('/profile/photo', [ProfileController::class, 'supprimerPhoto']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
     // Cloche : notifications de l'utilisateur connecté (tous les rôles).

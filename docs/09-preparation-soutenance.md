@@ -71,6 +71,13 @@ Côté serveur, jamais seulement dans l'interface :
 - « Mot de passe oublié » envoie un vrai e-mail, et la réponse est la même que l'adresse existe ou non, pour ne pas révéler les comptes.
 - Des en-têtes de sécurité sont ajoutés à chaque réponse de l'API.
 
+**L'envoi de photo de profil est-il sûr ?**
+Oui, sur quatre points :
+- Le serveur n'accepte que des images JPG, PNG ou WebP de 2 Mo au plus, et 10 envois par minute.
+- L'image n'est jamais gardée telle quelle : elle est redessinée en JPEG 320 × 320. Cela supprime les métadonnées (position GPS d'un téléphone) et tout code caché dans le fichier.
+- Le fichier reçoit un nom aléatoire de 40 caractères.
+- L'ancienne photo est effacée quand on la remplace ou quand le compte est supprimé.
+
 **Peut-on s'inscrire soi-même ?**
 Non : l'administrateur crée les comptes, ce qui est le fonctionnement normal d'un établissement.
 

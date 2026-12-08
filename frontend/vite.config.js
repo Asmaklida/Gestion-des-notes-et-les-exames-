@@ -22,7 +22,8 @@ function contentSecurityPolicy(mode) {
         // Recharts et les composants positionnent des éléments par attribut style.
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: blob:",
+        // Photos de profil servies par l'API.
+        `img-src 'self' data: blob: ${api}`,
         `connect-src 'self' ${api}`,
         "object-src 'none'",
         "base-uri 'self'",
