@@ -50,4 +50,25 @@ test.describe('Étudiant', () => {
     await expect(page.getByRole('button', { name: 'PDF' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Excel' })).toBeDisabled();
   });
+
+  test('la cloche signale la publication des résultats', async ({ page }) => {
+    await connecterRole(page, 'etudiant');
+
+    // Base de test commune : un essai précédent a pu déjà tout marquer comme lu.
+    const cloche = page.getByRole('button', { name: /^Notifications, / });
+    await expect(cloche).toBeVisible();
+    await cloche.click();
+    await expect(cloche).toHaveAttribute('aria-expanded', 'true');
+
+    const panneau = page.getByRole('region', { name: 'Notifications' });
+    await panneau.getByRole('button', { name: /Résultats publiés/ }).first().click();
+    await expect(page).toHaveURL(/\/etudiant\/resultats$/);
+    await expect(page.getByText('Moyenne générale')).toBeVisible();
+
+    // Une fois tout marqué comme lu, le compteur disparaît.
+    await page.getByRole('button', { name: /^Notifications/ }).click();
+    const toutLire = panneau.getByRole('button', { name: 'Tout marquer comme lu' });
+    if (await toutLire.isVisible()) await toutLire.click();
+    await expect(page.getByRole('button', { name: 'Notifications, aucune non lue' })).toBeVisible();
+  });
 });

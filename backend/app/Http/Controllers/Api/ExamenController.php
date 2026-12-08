@@ -10,6 +10,7 @@ use App\Http\Resources\ExamenResource;
 use App\Models\Etudiant;
 use App\Models\Examen;
 use App\Models\Note;
+use App\Services\NotificationService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -130,6 +131,7 @@ class ExamenController extends Controller
     {
         $donnees = app(ExamenRequest::class)->validated();
         $examen = Examen::create($donnees);
+        app(NotificationService::class)->examenProgramme($examen);
 
         return ApiResponse::success(
             new ExamenResource($examen->load('affectation.module.filiere')),
