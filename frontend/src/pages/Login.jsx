@@ -4,6 +4,7 @@ import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, ShieldCheck 
 import { Link, useNavigate } from 'react-router-dom';
 import { sessionExpiree } from '../lib/api';
 import { useAuth } from '../hooks/useAuth';
+import { useFocusErreur } from '../hooks/useFocusErreur';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import estAgadirPhoto from '../assets/est-agadir.jpg';
@@ -19,6 +20,7 @@ export default function Login() {
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const formulaire = useFocusErreur(errors);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -62,7 +64,7 @@ export default function Login() {
             </p>
           )}
 
-          <form onSubmit={submit} className="mt-9 space-y-5" noValidate>
+          <form ref={formulaire} onSubmit={submit} className="mt-9 space-y-5" noValidate>
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-700">Adresse e-mail</label>
               <div className="relative"><Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nom@universite.fr" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} className={`w-full rounded-xl border bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${errors.email ? 'border-red-400 focus:ring-red-100' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'}`} /></div>

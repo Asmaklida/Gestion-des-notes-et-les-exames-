@@ -46,9 +46,9 @@ Astuce : si NVDA parle trop, `Ctrl` le coupe sans rien casser.
 | 1.2 | `Tab` jusqu'au premier champ | « Adresse e-mail, modifier, obligatoire » | |
 | 1.3 | `Tab` | « Mot de passe, modifier protégé, obligatoire » | |
 | 1.4 | `Tab` | « Afficher le mot de passe, bouton » | |
-| 1.5 | Laisser les champs vides, aller sur **Se connecter**, `Entrée` | Les erreurs sont annoncées, ou le sont quand on revient sur chaque champ (« … obligatoire ») | |
-| 1.6 | Saisir `admin@example.com` et un **mauvais** mot de passe, valider | Le message d'erreur est lu sans bouger le focus | |
-| 1.7 | Saisir le bon mot de passe `Demo@1234`, valider | « Bienvenue Système ! » ou équivalent, puis le titre de la nouvelle page | |
+| 1.5 | Laisser les champs vides, aller sur **Se connecter**, `Entrée` | Le focus revient sur « Adresse e-mail », annoncé « invalide » avec « Le champ adresse email est obligatoire. » | |
+| 1.6 | Saisir `admin@example.com` et un **mauvais** mot de passe, valider | « Les identifiants fournis sont incorrects. » est lu, focus sur « Adresse e-mail » | |
+| 1.7 | Saisir le bon mot de passe `Demo@1234`, valider | « Tableau de bord, titre niveau 1 » (le focus est sur le titre), et « Bienvenue Système ! » | |
 
 ## 2. Se repérer dans l'espace administrateur (2 minutes)
 
@@ -57,7 +57,7 @@ Astuce : si NVDA parle trop, `Ctrl` le coupe sans rien casser.
 | 2.1 | `Insert` + `T` | « Tableau de bord — ExamNote » | |
 | 2.2 | `D` plusieurs fois | « Navigation principale, navigation », puis « principal » (contenu) | |
 | 2.3 | `1` | Le titre de la page (« Tableau de bord ») | |
-| 2.4 | Dans la navigation, `Tab` jusqu'à **Étudiants**, `Entrée` | Le nouveau titre de page est annoncé : « Étudiants — ExamNote » ou « Étudiants, titre niveau 1 » | |
+| 2.4 | Dans la navigation, `Tab` jusqu'à **Étudiants**, `Entrée` | « Étudiants, titre niveau 1 » : le focus passe sur le titre de la nouvelle page | |
 
 ## 3. Une liste : les étudiants (3 minutes)
 
@@ -67,8 +67,8 @@ Astuce : si NVDA parle trop, `Ctrl` le coupe sans rien casser.
 | 3.2 | `F` | « Statut, liste déroulante, Statut » | |
 | 3.3 | `T` puis `Ctrl+Alt+→` / `↓` | Les en-têtes de colonnes (« Matricule », « Étudiant »…) sont lus avec chaque cellule | |
 | 3.4 | `B` sur une ligne | « Modifier *prénom nom*, bouton » : le bouton dit **sur quel étudiant** il agit | |
-| 3.5 | Taper un nom dans la recherche (ex. `Zerhouni`) | Le tableau se met à jour ; en le relisant on n'y trouve que les correspondances | |
-| 3.6 | Aller sur **Page suivante** | « Page suivante, bouton » ; le texte « … page 2 sur 3 » change après l'appui | |
+| 3.5 | Taper un nom dans la recherche (ex. `Zerhouni`) | « 2 enregistrement(s) » est annoncé ; le tableau ne contient que les correspondances | |
+| 3.6 | Aller sur **Page suivante**, `Entrée` | « 40 résultat(s) — page 2 sur 3 » est annoncé | |
 
 ## 4. Une fenêtre : créer puis supprimer (3 minutes)
 
@@ -101,7 +101,7 @@ Déconnecté, sur `/connexion` :
 | # | Action | NVDA doit dire (environ) | OK / noté |
 |---|---|---|---|
 | 6.1 | **Mot de passe oublié ?**, `Entrée` | Le titre de la page et « Adresse e-mail, modifier » | |
-| 6.2 | Saisir une adresse, valider | Le message « Si un compte actif correspond… » est lu automatiquement | |
+| 6.2 | Saisir une adresse, valider | Le focus passe sur le message « Si un compte actif correspond… », lu aussitôt | |
 
 ## Après le test
 

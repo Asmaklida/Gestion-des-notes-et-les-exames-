@@ -28,6 +28,24 @@ export default function MainLayout() {
 
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
+  // Changement de page annoncé aux lecteurs d'écran : le focus va sur le titre
+  // de la nouvelle page (qui peut n'apparaître qu'après chargement). On ne le
+  // déplace que s'il est sur la page elle-même ou dans le menu, jamais s'il est
+  // déjà dans un champ de la nouvelle page.
+  useEffect(() => {
+    let essais = 0;
+    let minuteur;
+    const viser = () => {
+      const actif = document.activeElement;
+      if (actif && actif !== document.body && !actif.closest('aside, nav, header')) return;
+      const titre = document.querySelector('main h1');
+      if (titre) titre.focus({ preventScroll: true });
+      else if (essais++ < 40) minuteur = setTimeout(viser, 50);
+    };
+    minuteur = setTimeout(viser, 0);
+    return () => clearTimeout(minuteur);
+  }, [location.pathname]);
+
   useEffect(() => {
     const fermer = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false);
@@ -61,7 +79,7 @@ export default function MainLayout() {
             </button>
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{libelle(user?.role)}</p>
-              <h1 className="text-base font-semibold text-slate-900 sm:text-lg">{titreDepuisUrl(location.pathname)}</h1>
+              <p className="text-base font-semibold text-slate-900 sm:text-lg">{titreDepuisUrl(location.pathname)}</p>
             </div>
           </div>
 

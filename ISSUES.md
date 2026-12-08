@@ -27,6 +27,8 @@ Last reviewed: 2026-12-06. This list separates confirmed findings from work that
 
 ## Fixed 2026-12-07 (not previously listed)
 
+- [x] **Silent changes for screen-reader users** (found by an automated run of the NVDA checklist). After a refused login or password-reset request the focus was lost; it now goes to the first invalid field, which carries its error message. After login and on every page change nothing was announced; the focus now moves to the new page's title. Search results and page changes in lists were silent; the record count and "page N sur M" are now announced. Every page had two level-1 headings (top bar and page); the top bar is no longer a heading. The password-reset confirmation now receives the focus. Checked by 2 new browser tests; the NVDA checklist expectations are updated. A real listening test with NVDA is still needed.
+
 - [x] **Anonymous grade errors.** A grade outside 0–20 gave "Une note doit être comprise entre 0 et 20." without saying which student, so with 40 rows the teacher had to hunt for it. The message now names the student, the box is outlined in red with the reason under it (also read by screen readers), and the cursor jumps to it. Comment boxes now have a label. Browser test extended.
 
 - [x] **Dialogs ignored the keyboard.** Opening a dialog (create, edit, delete confirmation) left the focus on the page behind it, so a screen-reader user heard nothing. Tab could leave the dialog, Escape did nothing, and closing it lost the place. The focus now moves into the dialog (first field, or "Annuler" for a confirmation), stays inside, Escape closes it, and the focus returns to the button that opened it. Browser test added.
