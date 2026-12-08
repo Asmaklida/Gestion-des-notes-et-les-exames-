@@ -68,20 +68,23 @@ Les moyennes affichées et stockées dans les snapshots sont arrondies à 2 déc
 | Bien | moyenne ≥ **14** |
 | Assez bien | moyenne ≥ **12** |
 | Passable | moyenne ≥ **10** |
-| Aucune mention | moyenne < 10 ou incomplète |
+| Aucune mention | moyenne < 10, incomplète, ou décision autre qu’« Admis » |
 
 `decisionProposee()` applique les règles dans cet ordre :
 
 1. moyenne `null` → `incomplet` ;
 2. un module complet dont la moyenne est inférieure à 5 interdit l’admission : la décision devient `rattrapage` si la moyenne générale est ≥ 8, sinon `ajourne` ;
-3. sinon, seuils généraux 10 / 8 / 0.
+3. sinon, seuils généraux 10 / 8 / 0 ;
+4. si l’étudiant a déjà une note validée à une épreuve de rattrapage du semestre, `rattrapage` devient `ajourne` : il n’existe pas de seconde session de rattrapage.
 
-Exemple : moyenne générale 11,20 avec un module à 4,80 → **Rattrapage**, pas Admis.
+Exemple : moyenne générale 11,20 avec un module à 4,80 → **Rattrapage**, pas Admis, et donc **aucune mention**.
+
+La mention suit la décision **finale** : si le jury admet un étudiant proposé en rattrapage, la mention correspondant à sa moyenne s’affiche (écran, espace étudiant, procès-verbal).
 
 ## 5. Délibérations
 
 1. **Préparation** : `preparerSession()` sélectionne les étudiants inscrits pour la filière, le semestre et l’année de la session, calcule leurs données, puis crée ou met à jour une délibération avec une proposition et un snapshot. La session passe de `brouillon` à `en_cours`.
-2. **Décision finale** : le jury reprend la proposition par défaut. Toute modification doit être accompagnée d’une **justification obligatoire** ; elle est conservée dans la délibération et dans le snapshot.
+2. **Décision finale** : le jury reprend la proposition par défaut. Toute modification doit être accompagnée d’une **justification obligatoire** ; elle est conservée dans la délibération et dans le snapshot. Une décision modifiée par le jury n’est pas écrasée par un recalcul ultérieur (par exemple quand une note est validée après coup), sauf si le résultat redevient incomplet.
 3. **Validation** : une décision incomplète ou sans décision finale est refusée. La validation enregistre `validated_at`, `validated_by` et complète le snapshot avec `decision_finale`, `justification`, `valide_par` et `valide_le`. Les résultats incomplets sont ignorés par la validation en lot.
 4. **Publication** : refusée s’il reste une décision non validée. Elle figée chaque snapshot (`publie_le`, `decision_publiee`), pose `statut = publie`, `published_at` et `publie_par`.
 
