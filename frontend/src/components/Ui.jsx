@@ -54,6 +54,15 @@ function useCompteur(cible) {
   return anime ? valeur : cible;
 }
 
+/** Photo de profil, ou initiales sur fond coloré si l'utilisateur n'en a pas. */
+export function Avatar({ user, className = 'h-8 w-8 rounded-lg text-xs' }) {
+  const initiales = `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase() || 'EX';
+  if (user?.photo_url) {
+    return <img src={user.photo_url} alt="" className={`shrink-0 object-cover ${className}`} />;
+  }
+  return <span aria-hidden="true" className={`flex shrink-0 items-center justify-center bg-indigo-600 font-semibold text-white ${className}`}>{initiales}</span>;
+}
+
 export function StatCard({ label, value, icon: Icon, hint, tone = 'indigo' }) {
   const affiche = useCompteur(value);
   const tones = {

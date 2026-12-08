@@ -3,6 +3,7 @@ import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-r
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Cloche from '../components/Cloche';
 import { LoadingSpinner } from '../components/Feedback';
+import { Avatar } from '../components/Ui';
 import { useAuth } from '../hooks/useAuth';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
@@ -62,7 +63,6 @@ export default function MainLayout() {
     navigate('/connexion', { replace: true });
   };
 
-  const initials = `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase() || 'EX';
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -98,7 +98,7 @@ export default function MainLayout() {
                 aria-haspopup="menu"
                 className="flex items-center gap-2 rounded-xl border border-slate-200 px-2 py-1.5 text-left transition hover:bg-slate-50"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-semibold text-white">{initials}</span>
+                <Avatar user={user} />
                 <span className="hidden text-sm sm:block">
                   <span className="block font-medium text-slate-800">{user?.prenom} {user?.nom}</span>
                   <span className="block text-[11px] text-slate-500">{user?.email}</span>

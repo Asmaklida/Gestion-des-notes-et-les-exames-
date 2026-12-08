@@ -70,6 +70,8 @@ export default defineConfig({
       command: [
         'php -r "file_put_contents(\'../database/e2e.sqlite\', \'\'); @unlink(\'../storage/logs/e2e-courriels.log\');"',
         'php ../artisan migrate:fresh --seed --force',
+        // Lien public/storage : sert les photos de profil envoyées.
+        'php ../artisan storage:link',
         // `php -S` traite une requête à la fois : sans OPcache (désactivé par défaut
         // en CLI, notamment avec XAMPP) chaque appel coûte 1 à 2 s et une page qui
         // en lance huit fait dépasser les délais. Activé ici seulement ; si

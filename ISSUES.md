@@ -73,7 +73,7 @@ Originally reviewed: 2026-12-06. This list separates confirmed findings from wor
 
 ## Current verified baseline
 
-- Backend: 99 tests passed on SQLite (2026-12-08): the 89 of 2026-12-07 (also on MySQL 8.0), plus 5 notification tests and 5 pre-demo regression tests.
-- Frontend: 18 unit tests passed; 50 end-to-end browser tests: 49 passed on 2026-12-07, plus the bell test (2026-12-08) (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
+- Backend: 103 tests (2026-12-08): the 89 of 2026-12-07 (also on MySQL 8.0), plus 5 notification, 5 pre-demo regression and 4 profile-photo tests.
+- Frontend: 18 unit tests passed; 51 end-to-end browser tests: 49 passed on 2026-12-07, plus the bell and profile-photo tests (2026-12-08) (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
 - Live local API: all four demo roles could log in, fetch `/me` and `/dashboard`, and log out. A read-only sweep of 29 main list/data endpoints returned HTTP 200.
 - **Not yet verified:** deployment on a real server (follow docs/07-deploiement.md, then run `examnote:verifier-production`). Passing tests do not close the items above.

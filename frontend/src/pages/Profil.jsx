@@ -1,16 +1,90 @@
-import { useEffect, useState } from 'react';
-import { KeyRound, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, KeyRound, Loader2, Save, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import api from '../lib/api';
 import { formatDate, libelle } from '../lib/format';
-import { Button, FormInput, PageHeader } from '../components/Ui';
+import { Avatar, Button, FormInput, PageHeader } from '../components/Ui';
 
 /** Le téléphone est stocké sur la fiche étudiant ou enseignant : les autres rôles n'en ont pas. */
 const ROLES_AVEC_TELEPHONE = ['etudiant', 'enseignant'];
 
+const TYPES_PHOTO = ['image/jpeg', 'image/png', 'image/webp'];
+const TAILLE_MAX_PHOTO = 2 * 1024 * 1024;
+
+/**
+ * Photo de profil : envoi, remplacement et suppression. Les règles sont vérifiées
+ * ici pour une réponse immédiate, puis à nouveau par le serveur (qui réencode l'image).
+ */
+function PhotoProfil() {
+  const { user, majUtilisateur } = useAuth();
+  const toast = useToast();
+  const champ = useRef(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState('');
+
+  const choisir = async (event) => {
+    const fichier = event.target.files?.[0];
+    event.target.value = ''; // permet de rechoisir le même fichier après une erreur
+    if (!fichier) return;
+    if (!TYPES_PHOTO.includes(fichier.type)) { setErreur('Formats acceptés : JPG, PNG ou WebP.'); return; }
+    if (fichier.size > TAILLE_MAX_PHOTO) { setErreur('L’image ne doit pas dépasser 2 Mo.'); return; }
+
+    setErreur('');
+    setEnvoi(true);
+    try {
+      const donnees = new FormData();
+      donnees.append('photo', fichier);
+      // Type multipart explicite : le client API envoie du JSON par défaut.
+      const { data } = await api.post('/profile/photo', donnees, { headers: { 'Content-Type': 'multipart/form-data' } });
+      majUtilisateur(data.data);
+      toast.success('Photo de profil mise à jour.');
+    } catch (e) {
+      setErreur(e.errorsApi?.photo?.[0] || e.messageApi || 'Envoi impossible.');
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const supprimer = async () => {
+    setEnvoi(true);
+    try {
+      const { data } = await api.delete('/profile/photo');
+      majUtilisateur(data.data);
+      toast.success('Photo de profil supprimée.');
+    } catch (e) {
+      toast.error(e.messageApi);
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="relative mx-auto h-24 w-24">
+        <Avatar user={user} className="h-24 w-24 rounded-full text-2xl ring-4 ring-indigo-50" />
+        {envoi && <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/70"><Loader2 className="h-6 w-6 animate-spin text-indigo-600" /></span>}
+      </div>
+      <input ref={champ} id="champ-photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Photo de profil" onChange={choisir} aria-describedby="aide-photo" />
+      <div className="mt-3 flex justify-center gap-2">
+        <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => champ.current?.click()} disabled={envoi}>
+          <Camera className="h-3.5 w-3.5" /> {user?.photo_url ? 'Changer la photo' : 'Ajouter une photo'}
+        </Button>
+        {user?.photo_url && (
+          <Button variant="ghost" className="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50" onClick={supprimer} disabled={envoi}>
+            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+          </Button>
+        )}
+      </div>
+      <p id="aide-photo" className={`mt-2 text-xs ${erreur ? 'text-red-600' : 'text-slate-500'}`} role={erreur ? 'alert' : undefined}>
+        {erreur || 'JPG, PNG ou WebP, 2 Mo au plus. Recadrée au carré.'}
+      </p>
+    </div>
+  );
+}
+
 export default function Profil() {
-  const { user } = useAuth();
+  const { user, majUtilisateur } = useAuth();
   const toast = useToast();
   const avecTelephone = ROLES_AVEC_TELEPHONE.includes(user?.role);
   const [form, setForm] = useState({
@@ -39,7 +113,8 @@ export default function Profil() {
     setEnvoi(true);
     try {
       const donnees = Object.fromEntries(Object.entries(form).filter(([, v]) => v !== ''));
-      await api.put('/profile', donnees);
+      const { data } = await api.put('/profile', donnees);
+      majUtilisateur(data.data);
       toast.success('Profil mis à jour avec succès.');
       setForm((f) => ({ ...f, password: '', password_confirmation: '' }));
     } catch (error) {
@@ -56,9 +131,7 @@ export default function Profil() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-card">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-xl font-semibold text-indigo-700">
-              {`${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`}
-            </div>
+            <PhotoProfil />
             <h2 className="mt-3 text-lg font-semibold text-slate-900">{user?.nom_complet}</h2>
             <p className="text-sm text-slate-500">{user?.email}</p>
             <span className="mt-3 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">{libelle(user?.role)}</span>

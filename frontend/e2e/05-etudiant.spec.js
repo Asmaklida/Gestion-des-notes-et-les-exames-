@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { connecterRole, notifications, seConnecter } from './outils';
 
@@ -70,5 +71,29 @@ test.describe('Étudiant', () => {
     const toutLire = panneau.getByRole('button', { name: 'Tout marquer comme lu' });
     if (await toutLire.isVisible()) await toutLire.click();
     await expect(page.getByRole('button', { name: 'Notifications, aucune non lue' })).toBeVisible();
+  });
+
+  test('ajoute, voit puis supprime sa photo de profil', async ({ page }) => {
+    await connecterRole(page, 'etudiant');
+    await page.goto('/profil');
+    await expect(page.getByRole('heading', { name: 'Mon profil' })).toBeVisible();
+
+    // Un fichier qui n'est pas une image est refusé avant l'envoi.
+    await page.getByLabel('Photo de profil').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('pas une image') });
+    await expect(page.getByRole('alert')).toHaveText('Formats acceptés : JPG, PNG ou WebP.');
+
+    // Une vraie image : la photo remplace les initiales, jusque dans la barre du haut.
+    await page.getByLabel('Photo de profil').setInputFiles(fileURLToPath(new URL('../src/assets/est-agadir.webp', import.meta.url)));
+    await expect(notifications(page)).toContainText('Photo de profil mise à jour.');
+    const photoBarre = page.locator('header img');
+    await expect(photoBarre).toHaveAttribute('src', /\/storage\/photos\/\w+\.jpg$/);
+    // L'image est réellement servie (lien public/storage en place).
+    await expect.poll(() => photoBarre.evaluate((img) => img.naturalWidth)).toBe(320);
+    await expect(page.getByRole('button', { name: 'Changer la photo' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(notifications(page)).toContainText('Photo de profil supprimée.');
+    await expect(page.locator('header img')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ajouter une photo' })).toBeVisible();
   });
 });
