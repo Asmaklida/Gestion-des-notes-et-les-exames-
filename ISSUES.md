@@ -1,6 +1,8 @@
 # ExamNote — fixes and verification backlog
 
-Last reviewed: 2026-12-06. This list separates confirmed findings from work that still needs testing. It is not a claim that every screen or button has been exercised.
+Last reviewed: 2026-12-08 — **version 1.0 finished.** Nothing below blocks the project. Optional later work: deploy to a server (docs/07-deploiement.md), a sharper EST Agadir photo if the school provides one, an NVDA listening test (the checklist was already run automatically).
+
+Originally reviewed: 2026-12-06. This list separates confirmed findings from work that still needs testing. It is not a claim that every screen or button has been exercised.
 
 ## P0 — Fix before real users or deployment
 
@@ -58,6 +60,6 @@ Last reviewed: 2026-12-06. This list separates confirmed findings from work that
 ## Current verified baseline
 
 - Backend: 89 tests passed on both SQLite in-memory and MySQL 8.0 (2026-12-07).
-- Frontend: 18 unit tests passed; 47 end-to-end browser tests passed (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
+- Frontend: 18 unit tests passed; 49 end-to-end browser tests passed (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
 - Live local API: all four demo roles could log in, fetch `/me` and `/dashboard`, and log out. A read-only sweep of 29 main list/data endpoints returned HTTP 200.
 - **Not yet verified:** deployment on a real server (follow docs/07-deploiement.md, then run `examnote:verifier-production`). Passing tests do not close the items above.
