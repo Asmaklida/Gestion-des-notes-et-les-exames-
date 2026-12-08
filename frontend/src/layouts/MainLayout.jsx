@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, ShieldCheck, User } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Cloche from '../components/Cloche';
 import { LoadingSpinner } from '../components/Feedback';
@@ -113,9 +113,6 @@ export default function MainLayout() {
                   </div>
                   <Link to="/profil" role="menuitem" className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
                     <User className="h-4 w-4" /> Mon profil
-                  </Link>
-                  <Link to="/profil" role="menuitem" className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
-                    <Settings className="h-4 w-4" /> Paramètres du compte
                   </Link>
                   <button type="button" role="menuitem" onClick={deconnexion} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
                     <LogOut className="h-4 w-4" /> Se déconnecter
