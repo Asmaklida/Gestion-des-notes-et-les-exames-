@@ -14,6 +14,25 @@ Le projet est composé de :
 
 Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux de bord, graphiques, relevés et procès-verbaux sont calculés à partir de la base de données**.
 
+## État du projet — version 1.0 (décembre 2026)
+
+**Terminé et vérifié :**
+
+- les quatre espaces (administration, enseignant, jury, étudiant), avec saisie et validation des notes, rattrapage, délibération, publication, relevés et procès-verbaux en PDF et Excel ;
+- la sécurité : mots de passe solides, sessions de 8 heures, limitation des tentatives, en-têtes de sécurité, aucun compte de démonstration possible en production ;
+- « mot de passe oublié » avec envoi réel d’e-mails, essayé de bout en bout avec Gmail ;
+- l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;
+- les tests, relancés automatiquement sur GitHub à chaque modification :
+  - 89 tests backend, sur SQLite et sur MySQL 8 ;
+  - 18 tests unitaires frontend et 49 tests de bout en bout dans un vrai navigateur ;
+  - 0 vulnérabilité connue dans les dépendances (`composer audit`, `npm audit`).
+
+**Pour plus tard, facultatif :**
+
+- la mise en ligne sur un serveur, en suivant [docs/07-deploiement.md](docs/07-deploiement.md) ;
+- une photo de l’EST Agadir en meilleure résolution, si l’établissement en fournit une ;
+- un essai d’écoute avec NVDA ([docs/08-test-lecteur-ecran.md](docs/08-test-lecteur-ecran.md)) : le parcours a déjà été vérifié automatiquement.
+
 ---
 
 ## 1. Stack et versions
