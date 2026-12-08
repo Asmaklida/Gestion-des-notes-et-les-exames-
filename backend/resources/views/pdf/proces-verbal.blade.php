@@ -60,7 +60,7 @@
             <td>{{ $deliberation->moyenne_generale !== null ? number_format($deliberation->moyenne_generale, 2) : 'Résultat incomplet' }}</td>
             <td>
                 @php
-                    $mention = app(\App\Services\CalculMoyenneService::class)->mention($deliberation->moyenne_generale);
+                    $mention = app(\App\Services\CalculMoyenneService::class)->mention($deliberation->moyenne_generale, $deliberation->decision_finale ?? $deliberation->decision_proposee);
                 @endphp
                 {{ $mention }}
             </td>

@@ -22,7 +22,7 @@ class DeliberationResource extends JsonResource
                 'semestre' => $this->session->relationLoaded('semestre') ? ['nom' => $this->session->semestre?->nom] : null,
             ]),
             'moyenne_generale' => $this->moyenne_generale === null ? null : round($this->moyenne_generale, 2),
-            'mention' => app(\App\Services\CalculMoyenneService::class)->mention($this->moyenne_generale),
+            'mention' => app(\App\Services\CalculMoyenneService::class)->mention($this->moyenne_generale, $this->decision_finale ?? $this->decision_proposee),
             'decision_proposee' => $this->decision_proposee,
             'decision_finale' => $this->decision_finale,
             'observation' => $this->observation,

@@ -24,7 +24,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - une cloche de notifications dans la barre du haut : résultats publiés (étudiants), nouvel examen programmé (étudiants inscrits), notes validées (jury de la session) ;
 - l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;
 - les tests, relancés automatiquement sur GitHub à chaque modification :
-  - 96 tests backend, sur SQLite et sur MySQL 8 ;
+  - 99 tests backend, sur SQLite et sur MySQL 8 ;
   - 18 tests unitaires frontend et 50 tests de bout en bout dans un vrai navigateur ;
   - 0 vulnérabilité connue dans les dépendances (`composer audit`, `npm audit`).
 
@@ -174,9 +174,9 @@ Le contrôle d’accès est appliqué **deux fois** : `ProtectedRoute` et la con
 - Les notes sont comprises entre **0 et 20** ; une absence est enregistrée explicitement (`absence = true`, `valeur = null`) et compte 0/20 une fois validée.
 - Une moyenne n’est calculée que si **toutes les notes exigées sont validées**. Sinon, le résultat est `incomplet` et la moyenne vaut `null` — jamais zéro.
 - Le rattrapage ne concerne que les étudiants qui y ont une note : on retient la **meilleure** des deux notes (configurable), une absence au rattrapage conserve la note normale, et il n’y a jamais de double comptage.
-- Décisions proposées : `admis` ≥ 10, `rattrapage` ≥ 8, `ajourne` < 8, avec règle de module obligatoire à 5.
-- Mentions : ≥ 16 Très bien, ≥ 14 Bien, ≥ 12 Assez bien, ≥ 10 Passable.
-- Toute décision modifiée par le jury doit être justifiée. Les résultats incomplets ne peuvent pas être validés.
+- Décisions proposées : `admis` ≥ 10, `rattrapage` ≥ 8, `ajourne` < 8, avec règle de module obligatoire à 5. Un étudiant qui a déjà passé le rattrapage ne se voit jamais proposer un second rattrapage : il est `admis` ou `ajourne`.
+- Mentions : ≥ 16 Très bien, ≥ 14 Bien, ≥ 12 Assez bien, ≥ 10 Passable — uniquement pour une décision « Admis ».
+- Toute décision modifiée par le jury doit être justifiée, et elle n’est pas écrasée par un recalcul ultérieur (par exemple après la validation d’une note). Les résultats incomplets ne peuvent pas être validés.
 - Après publication, une session est **figée** : préparation, modification et publication sont refusées. Une décision validée ne peut être rouverte que par l’administrateur et uniquement avant publication.
 
 Toutes ces valeurs sont centralisées dans `backend/config/academique.php`.

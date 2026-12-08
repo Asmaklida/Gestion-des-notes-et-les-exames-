@@ -64,12 +64,16 @@ Originally reviewed: 2026-12-06. This list separates confirmed findings from wor
   - Pie chart labels overflowed the card (values now in the legend); teacher chart labels were cut off (module codes now).
   - Teacher grade history and student dashboard now show the exam type (devoir, examen, rattrapage), so two grades in one module no longer look like duplicates.
   - Missing "Statistiques" page title; English sidebar tagline replaced by "Examens & notes".
+- [x] **Deliberation logic review (2026-12-08).** Three gaps found, each proven by a failing test first:
+  - A decision changed and justified by the jury (not yet validated) was reset to the proposed one when a later grade validation recalculated the session. It is now kept.
+  - A student who had already taken the rattrapage could be proposed "Rattrapage" again. They are now proposed "Ajourné" (or "Admis").
+  - A mention ("Assez bien"…) could appear next to a "Rattrapage" or "Ajourné" decision. Mentions now follow the final decision, on screen, in the student view and in the PDF minutes.
 - [x] **In-app notifications (2026-12-08).** A bell in the top bar lists each user's notifications: results published (students of the session), new exam scheduled (enrolled students), grades validated (jury members of the unpublished session). Read state is per user; another user's notification returns 404.
 - [x] **Grade-validation performance.** Validating N grades re-prepared each deliberation session N times; it now re-prepares each affected session once per batch.
 
 ## Current verified baseline
 
-- Backend: 96 tests: 89 passed on both SQLite in-memory and MySQL 8.0 (2026-12-07), plus 5 notification tests and 2 pre-demo regression tests (2026-12-08).
+- Backend: 99 tests passed on SQLite (2026-12-08): the 89 of 2026-12-07 (also on MySQL 8.0), plus 5 notification tests and 5 pre-demo regression tests.
 - Frontend: 18 unit tests passed; 50 end-to-end browser tests: 49 passed on 2026-12-07, plus the bell test (2026-12-08) (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
 - Live local API: all four demo roles could log in, fetch `/me` and `/dashboard`, and log out. A read-only sweep of 29 main list/data endpoints returned HTTP 200.
 - **Not yet verified:** deployment on a real server (follow docs/07-deploiement.md, then run `examnote:verifier-production`). Passing tests do not close the items above.
