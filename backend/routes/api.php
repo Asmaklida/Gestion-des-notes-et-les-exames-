@@ -82,7 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('etudiants', EtudiantController::class);
         Route::post('/etudiants/{id}/activer', [EtudiantController::class, 'activer']);
         Route::apiResource('enseignants', EnseignantController::class);
-        Route::apiResource('jurys', JuryController::class);
+        Route::apiResource('jurys', JuryController::class)->except(['index']);
         Route::apiResource('utilisateurs', UserController::class);
         Route::post('/utilisateurs/{id}/toggle-active', [UserController::class, 'toggleActive']);
         Route::apiResource('filieres', FiliereController::class)->except(['index']);
@@ -98,6 +98,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Jury et administration
     Route::middleware('role:administrateur,jury')->group(function () {
+        // Liste des membres du jury : nécessaire au jury pour composer une session.
+        Route::get('/jurys', [JuryController::class, 'index']);
         Route::apiResource('sessions-deliberation', SessionDeliberationController::class);
         Route::post('/sessions-deliberation/{id}/preparer', [SessionDeliberationController::class, 'preparer']);
         Route::post('/sessions-deliberation/{id}/valider', [SessionDeliberationController::class, 'valider']);

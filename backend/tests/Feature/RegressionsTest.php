@@ -385,6 +385,27 @@ class RegressionsTest extends TestCase
         $this->assertFalse((bool) $active->fresh()->is_active);
     }
 
+    public function test_le_jury_peut_lister_les_membres_pour_composer_une_session(): void
+    {
+        $this->withToken($this->connexion('jury@example.com'))->getJson('/api/jurys?per_page=100')
+            ->assertOk()->assertJsonFragment(['email' => 'jury2@example.com']);
+        $this->app['auth']->forgetGuards();
+        // La gestion des comptes jury reste réservée à l'administration.
+        $this->withToken($this->connexion('jury2@example.com'))->postJson('/api/jurys', [])->assertForbidden();
+    }
+
+    public function test_tableaux_de_bord_heure_progression_enseignant_et_dates_en_francais(): void
+    {
+        $enseignant = $this->withToken($this->connexion('enseignant@example.com'))->getJson('/api/dashboard')->assertOk();
+        $this->assertNotEmpty($enseignant->json('data.graphiques.progression_saisie'));
+        $heure = $enseignant->json('data.examens_a_venir.0.heure_debut');
+        $this->assertTrue($heure === null || preg_match('/^\d{2}:\d{2}$/', $heure) === 1, "heure « {$heure} »");
+
+        $this->app['auth']->forgetGuards();
+        $admin = $this->withToken($this->connexion('admin@example.com'))->getJson('/api/dashboard')->assertOk();
+        $this->assertStringStartsWith('il y a', $admin->json('data.activites_recentes.0.date'));
+    }
+
     private function connexion(string $email): string
     {
         $reponse = $this->postJson('/api/login', [

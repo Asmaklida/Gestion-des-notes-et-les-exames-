@@ -9,7 +9,7 @@ import { Button, DataTable, FilterSelect, PageHeader, SearchInput, SelectInput, 
 import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection, useDebounced } from '../../hooks/useApi';
 import api from '../../lib/api';
-import { formatDate, formatNote, libelle } from '../../lib/format';
+import { formatDate, formatNote, libelle, libelleEpreuve } from '../../lib/format';
 
 export function ModulesPage() {
   const { items, loading, error, reload } = useCollection('/mes-modules');
@@ -277,7 +277,7 @@ export function HistoriqueNotesPage() {
             emptyMessage="Aucune note."
             columns={[
               { key: 'etudiant', label: 'Étudiant', render: (n) => (<div><p className="font-medium text-slate-800">{n.etudiant}</p><p className="text-xs text-slate-500">{n.matricule}</p></div>) },
-              { key: 'examen', label: 'Module' },
+              { key: 'examen', label: 'Module', render: (n) => (<div><p>{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}</p></div>) },
               { key: 'valeur', label: 'Note', render: (n) => n.absence ? <span className="text-amber-600">Absence</span> : `${formatNote(n.valeur)} / 20` },
               { key: 'commentaire', label: 'Commentaire' },
               { key: 'statut', label: 'Statut', render: (n) => <StatusBadge value={n.statut} /> },

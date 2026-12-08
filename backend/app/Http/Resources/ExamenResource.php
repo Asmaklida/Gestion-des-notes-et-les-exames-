@@ -17,7 +17,8 @@ class ExamenResource extends JsonResource
             'filiere' => $this->whenLoaded('affectation', fn () => $this->affectation?->module?->filiere?->nom),
             'semestre_id' => $this->whenLoaded('affectation', fn () => $this->affectation?->module?->semestre_id),
             'date_examen' => $this->date_examen?->toDateString(),
-            'heure_debut' => $this->heure_debut,
+            // « 09:00 » : même format que celui accepté à l'enregistrement (H:i).
+            'heure_debut' => $this->heure_debut ? substr($this->heure_debut, 0, 5) : null,
             'duree' => $this->duree,
             'salle' => $this->salle,
             'type' => $this->type,

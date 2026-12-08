@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, SkeletonLoader } from '../components/Feedback';
 import { PageHeader, StatCard, StatusBadge } from '../components/Ui';
 import { useAuth } from '../hooks/useAuth';
 import { useApi } from '../hooks/useApi';
-import { formatDate, formatNote, formatPct, libelle } from '../lib/format';
+import { formatDate, formatNote, formatPct, libelle, libelleEpreuve } from '../lib/format';
 
 function DashboardWrapper({ children, titre, sousTitre, actions }) {
   const { data, loading, error, reload } = useApi('/dashboard');
@@ -46,7 +46,7 @@ export function AdminDashboard() {
         <StatCard label="Étudiants" value={stats.etudiants} icon={GraduationCap} hint="Toutes années confondues" />
         <StatCard label="Enseignants" value={stats.enseignants} icon={Users} tone="blue" />
         <StatCard label="Examens à venir" value={stats.examens_programmes} icon={CalendarClock} tone="amber" />
-        <StatCard label="Taux de réussite" value={stats.taux_reussite !== undefined ? `${stats.taux_reussite} %` : '—'} icon={TrendingUp} tone="green" hint="Sessions publiées" />
+        <StatCard label="Taux de réussite" value={stats.taux_reussite !== undefined ? `${String(stats.taux_reussite).replace('.', ',')} %` : '—'} icon={TrendingUp} tone="green" hint="Sessions publiées" />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -137,7 +137,7 @@ export function EnseignantDashboard() {
             <div className="mt-6 grid gap-6 xl:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
                 <h2 className="mb-4 font-semibold text-slate-800">Moyennes par module</h2>
-                <AreaChartCard data={data.graphiques?.moyennes_par_module} xKey="module" yKey="moyenne" />
+                <AreaChartCard data={data.graphiques?.moyennes_par_module} xKey="code" yKey="moyenne" />
               </div>
               <div className="rounded-xl border border-slate-200 bg-white shadow-card">
                 <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-800">Mes prochains examens</h2></div>
@@ -254,7 +254,7 @@ export function EtudiantDashboard() {
             <div className="divide-y divide-slate-100">
               {data.dernieres_notes.map((n) => (
                 <div key={n.id} className="flex items-center justify-between px-5 py-3">
-                  <div><p className="text-sm font-medium text-slate-800">{n.examen}</p><p className="text-xs text-slate-500">{n.absence ? 'Absence' : formatNote(n.valeur)} / 20</p></div>
+                  <div><p className="text-sm font-medium text-slate-800">{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}{libelleEpreuve(n) ? ' · ' : ''}{n.absence ? 'Absence' : `${formatNote(n.valeur)} / 20`}</p></div>
                   <StatusBadge value={n.statut} />
                 </div>
               ))}

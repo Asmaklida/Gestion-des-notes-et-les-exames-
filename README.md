@@ -24,7 +24,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - une cloche de notifications dans la barre du haut : résultats publiés (étudiants), nouvel examen programmé (étudiants inscrits), notes validées (jury de la session) ;
 - l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;
 - les tests, relancés automatiquement sur GitHub à chaque modification :
-  - 94 tests backend, sur SQLite et sur MySQL 8 ;
+  - 96 tests backend, sur SQLite et sur MySQL 8 ;
   - 18 tests unitaires frontend et 50 tests de bout en bout dans un vrai navigateur ;
   - 0 vulnérabilité connue dans les dépendances (`composer audit`, `npm audit`).
 

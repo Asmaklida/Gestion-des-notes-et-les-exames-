@@ -84,34 +84,9 @@ class DashboardController extends Controller
         // chaque examen (et non sur le nombre de notes déjà saisies). On place
         // en tête les examens dont la saisie a commencé pour éviter un graphique
         // uniquement composé d'examens futurs à 0/0.
-        $progression = Examen::with(['affectation.module'])
-            ->withCount([
-                'notes as validees' => fn ($q) => $q->where('statut', 'valide'),
-            ])
-            ->when($anneeActive, fn ($q) => $q->whereHas('affectation', fn ($a) => $a->where('annee_universitaire_id', $anneeActive->id)))
-            ->orderBy('date_examen', 'desc')
-            ->get()
-            ->map(function (Examen $examen) {
-                $module = $examen->affectation?->module;
-                $total = $module
-                    ? Etudiant::whereHas('inscriptions', function ($q) use ($module, $examen) {
-                        $q->where('filiere_id', $module->filiere_id)
-                          ->where('semestre_id', $module->semestre_id)
-                          ->where('annee_universitaire_id', $examen->affectation->annee_universitaire_id);
-                    })->count()
-                    : 0;
-
-                return [
-                    'examen' => ($module?->code ?? '—').' ('.$examen->type.
-                        ($examen->session === 'rattrapage' ? ' · rattrapage' : '').')',
-                    'validees' => (int) $examen->validees,
-                    'total' => $total,
-                ];
-            })
-            ->sortByDesc('validees')
-            ->take(8)
-            ->values()
-            ->all();
+        $progression = $this->progressionSaisie(
+            Examen::query()->when($anneeActive, fn ($q) => $q->whereHas('affectation', fn ($a) => $a->where('annee_universitaire_id', $anneeActive->id)))
+        );
 
         $activites = Note::with(['etudiant.user', 'examen.affectation.module'])
             ->orderBy('updated_at', 'desc')->limit(6)->get()
@@ -120,7 +95,7 @@ class DashboardController extends Controller
                 'texte' => ($n->statut === 'valide' ? 'Notes validées' : 'Notes saisies').' — '.
                     ($n->examen?->affectation?->module?->nom ?? 'Module'),
                 'detail' => $n->etudiant?->nom_complet,
-                'date' => $n->updated_at->diffForHumans(),
+                'date' => $n->updated_at->locale('fr')->diffForHumans(),
             ])->all();
 
         return [
@@ -147,6 +122,38 @@ class DashboardController extends Controller
                 ],
             ],
         ];
+    }
+
+    /** Notes validées / étudiants inscrits, pour les 8 examens les plus avancés. */
+    private function progressionSaisie($examens): array
+    {
+        return $examens->with(['affectation.module'])
+            ->withCount([
+                'notes as validees' => fn ($q) => $q->where('statut', 'valide'),
+            ])
+            ->orderBy('date_examen', 'desc')
+            ->get()
+            ->map(function (Examen $examen) {
+                $module = $examen->affectation?->module;
+                $total = $module
+                    ? Etudiant::whereHas('inscriptions', function ($q) use ($module, $examen) {
+                        $q->where('filiere_id', $module->filiere_id)
+                          ->where('semestre_id', $module->semestre_id)
+                          ->where('annee_universitaire_id', $examen->affectation->annee_universitaire_id);
+                    })->count()
+                    : 0;
+
+                return [
+                    'examen' => ($module?->code ?? '—').' ('.$examen->type.
+                        ($examen->session === 'rattrapage' ? ' · rattrapage' : '').')',
+                    'validees' => (int) $examen->validees,
+                    'total' => $total,
+                ];
+            })
+            ->sortByDesc('validees')
+            ->take(8)
+            ->values()
+            ->all();
     }
 
     private function enseignant(Request $request): array
@@ -207,7 +214,12 @@ class DashboardController extends Controller
                 'semestre' => $a->module->semestre->nom,
             ])->all(),
             'examens_a_venir' => ExamenResource::collection($aVenir)->resolve(),
-            'graphiques' => ['moyennes_par_module' => $moyennesParModule],
+            'graphiques' => [
+                'moyennes_par_module' => $moyennesParModule,
+                'progression_saisie' => $this->progressionSaisie(
+                    Examen::whereIn('affectation_id', $affectations->where('annee_universitaire_id', $anneeId)->pluck('id'))
+                ),
+            ],
         ];
     }
 

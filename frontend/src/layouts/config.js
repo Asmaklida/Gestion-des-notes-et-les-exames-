@@ -71,6 +71,7 @@ export const LIBELLES_ROUTES = {
   validation: 'Validation des décisions',
   publication: 'Publication',
   rapports: 'Rapports',
+  statistiques: 'Statistiques',
   notes: 'Notes',
   releve: 'Relevé de notes',
   profil: 'Mon profil',
