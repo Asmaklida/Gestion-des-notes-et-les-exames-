@@ -31,7 +31,6 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 **Pour plus tard, facultatif :**
 
 - la mise en ligne sur un serveur, en suivant [docs/07-deploiement.md](docs/07-deploiement.md) ;
-- une photo de l’EST Agadir en meilleure résolution, si l’établissement en fournit une ;
 - un essai d’écoute avec NVDA ([docs/08-test-lecteur-ecran.md](docs/08-test-lecteur-ecran.md)) : le parcours a déjà été vérifié automatiquement.
 
 ---
