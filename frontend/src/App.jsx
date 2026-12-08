@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -6,23 +7,52 @@ import { Forbidden, NotFound } from './pages/Erreurs';
 import Login from './pages/Login';
 import Landing from './pages/Landing';
 import { MotDePasseOublie, ReinitialiserMotDePasse } from './pages/MotDePasse';
-import Profil from './pages/Profil';
-import { AdminDashboard, EnseignantDashboard, EtudiantDashboard, JuryDashboard } from './pages/Dashboards';
-import {
-  AffectationsPage, AnneesPage, EtudiantsPage, ExamensPage, FilieresPage, JurysPage,
-  ModulesPage, ResultatsAdminPage, SemestresPage, SessionsPage, SuiviNotesPage, UtilisateursPage,
-  EnseignantsPage,
-} from './pages/admin/AdminPages';
-import {
-  ExamensPage as ExamensEnseignantPage, HistoriqueNotesPage, ModulesPage as ModulesEnseignantPage,
-  SaisieNotesPage, StatistiquesEnseignantPage,
-} from './pages/enseignant/EnseignantPages';
-import {
-  JuryResultatsPage, PreparationPage, PublicationPage, ValidationPage,
-} from './pages/jury/JuryPages';
-import {
-  ExamensEtudiantPage, NotesEtudiantPage, RelevePage, ResultatsEtudiantPage,
-} from './pages/etudiant/EtudiantPages';
+
+/*
+ * Pages de l'espace connecté chargées à la demande : la page de connexion ne
+ * télécharge plus le code des tableaux de bord ni la bibliothèque de graphiques.
+ * Le chargement s'affiche dans MainLayout (Suspense autour de la page).
+ */
+const aLaDemande = (charger, nom) => lazy(() => charger().then((module) => ({ default: module[nom] })));
+const dashboards = () => import('./pages/Dashboards');
+const admin = () => import('./pages/admin/AdminPages');
+const enseignant = () => import('./pages/enseignant/EnseignantPages');
+const jury = () => import('./pages/jury/JuryPages');
+const etudiant = () => import('./pages/etudiant/EtudiantPages');
+
+const Profil = lazy(() => import('./pages/Profil'));
+const AdminDashboard = aLaDemande(dashboards, 'AdminDashboard');
+const EnseignantDashboard = aLaDemande(dashboards, 'EnseignantDashboard');
+const JuryDashboard = aLaDemande(dashboards, 'JuryDashboard');
+const EtudiantDashboard = aLaDemande(dashboards, 'EtudiantDashboard');
+const EtudiantsPage = aLaDemande(admin, 'EtudiantsPage');
+const EnseignantsPage = aLaDemande(admin, 'EnseignantsPage');
+const JurysPage = aLaDemande(admin, 'JurysPage');
+const UtilisateursPage = aLaDemande(admin, 'UtilisateursPage');
+const FilieresPage = aLaDemande(admin, 'FilieresPage');
+const SemestresPage = aLaDemande(admin, 'SemestresPage');
+const AnneesPage = aLaDemande(admin, 'AnneesPage');
+const ModulesPage = aLaDemande(admin, 'ModulesPage');
+const AffectationsPage = aLaDemande(admin, 'AffectationsPage');
+const ExamensPage = aLaDemande(admin, 'ExamensPage');
+const SuiviNotesPage = aLaDemande(admin, 'SuiviNotesPage');
+const SessionsPage = aLaDemande(admin, 'SessionsPage');
+const ResultatsAdminPage = aLaDemande(admin, 'ResultatsAdminPage');
+const RapportsPage = aLaDemande(admin, 'RapportsPage');
+const ModulesEnseignantPage = aLaDemande(enseignant, 'ModulesPage');
+const ExamensEnseignantPage = aLaDemande(enseignant, 'ExamensPage');
+const SaisieNotesPage = aLaDemande(enseignant, 'SaisieNotesPage');
+const HistoriqueNotesPage = aLaDemande(enseignant, 'HistoriqueNotesPage');
+const StatistiquesEnseignantPage = aLaDemande(enseignant, 'StatistiquesEnseignantPage');
+const JurySessionsPage = aLaDemande(jury, 'JurySessionsPage');
+const JuryResultatsPage = aLaDemande(jury, 'JuryResultatsPage');
+const PreparationPage = aLaDemande(jury, 'PreparationPage');
+const ValidationPage = aLaDemande(jury, 'ValidationPage');
+const PublicationPage = aLaDemande(jury, 'PublicationPage');
+const ExamensEtudiantPage = aLaDemande(etudiant, 'ExamensEtudiantPage');
+const NotesEtudiantPage = aLaDemande(etudiant, 'NotesEtudiantPage');
+const ResultatsEtudiantPage = aLaDemande(etudiant, 'ResultatsEtudiantPage');
+const RelevePage = aLaDemande(etudiant, 'RelevePage');
 
 const REDIRECTIONS = {
   administrateur: '/admin/dashboard',
@@ -99,8 +129,5 @@ export default function App() {
   );
 }
 
-/* Petits wrappers locaux pour éviter les imports circulaires dans la liste des routes. */
-import { JurySessionsPage } from './pages/jury/JuryPages';
-import { RapportsPage } from './pages/admin/AdminPages';
 const JurySessionsRoute = () => <JurySessionsPage />;
 const RapportsRoute = () => <RapportsPage />;
