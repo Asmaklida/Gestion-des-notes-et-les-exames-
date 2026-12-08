@@ -27,6 +27,8 @@ Last reviewed: 2026-12-06. This list separates confirmed findings from work that
 
 ## Fixed 2026-12-07 (not previously listed)
 
+- [x] **Anonymous grade errors.** A grade outside 0–20 gave "Une note doit être comprise entre 0 et 20." without saying which student, so with 40 rows the teacher had to hunt for it. The message now names the student, the box is outlined in red with the reason under it (also read by screen readers), and the cursor jumps to it. Comment boxes now have a label. Browser test extended.
+
 - [x] **Dialogs ignored the keyboard.** Opening a dialog (create, edit, delete confirmation) left the focus on the page behind it, so a screen-reader user heard nothing. Tab could leave the dialog, Escape did nothing, and closing it lost the place. The focus now moves into the dialog (first field, or "Annuler" for a confirmation), stays inside, Escape closes it, and the focus returns to the button that opened it. Browser test added.
 - [x] **List buttons without context.** Every row's buttons were announced as just "Modifier" or "Supprimer". They now name their row ("Modifier Développement Digital", "Supprimer Programmation Web du 15/10/2026"…).
 - [x] **Random accessibility-test failures.** The automatic scan sometimes measured text during the 180 ms page fade-in, when it is still half transparent. It now waits for animations to end.

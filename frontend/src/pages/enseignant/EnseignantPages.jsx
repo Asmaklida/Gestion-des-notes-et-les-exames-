@@ -114,10 +114,21 @@ export function SaisieNotesPage() {
     );
   }, [saisie, recherche, filtre, lignes]);
 
-  const modifier = (id, champ, valeur) => setLignes((prev) => ({
-    ...prev,
-    [id]: { ...(prev[id] || { valeur: '', absence: false, commentaire: '', statut: null }), [champ]: valeur },
-  }));
+  // Erreurs de l'API ramenées à l'étudiant concerné : { [etudiant_id]: message }.
+  const [erreursLignes, setErreursLignes] = useState({});
+
+  const modifier = (id, champ, valeur) => {
+    setErreursLignes((prev) => {
+      if (!prev[id]) return prev;
+      const reste = { ...prev };
+      delete reste[id];
+      return reste;
+    });
+    setLignes((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] || { valeur: '', absence: false, commentaire: '', statut: null }), [champ]: valeur },
+    }));
+  };
 
   // On envoie tous les étudiants non verrouillés : le backend refuse ainsi la
   // validation tant qu'une note n'est pas renseignée ou marquée absente.
@@ -137,6 +148,7 @@ export function SaisieNotesPage() {
     const notes = payload();
     if (!notes.length) { toast.error('Aucune note à enregistrer.'); return; }
     setEnvoi(true);
+    setErreursLignes({});
     try {
       const { data } = await api.post('/notes', { examen_id: Number(examenId), notes, validation });
       toast.success(data.message);
@@ -145,8 +157,28 @@ export function SaisieNotesPage() {
       setLignes(Object.fromEntries(notesEnTableau(frais.data.notes).map((n) => [n.etudiant_id, {
         valeur: n.valeur ?? '', absence: Boolean(n.absence), commentaire: n.commentaire || '', statut: n.statut,
       }])));
-    } catch (e) { toast.error(e.messageApi); }
-    finally { setEnvoi(false); }
+    } catch (e) {
+      // L'API désigne la ligne par sa position (« notes.3.valeur ») : on retrouve
+      // l'étudiant pour nommer qui corriger, au lieu d'un message anonyme.
+      const parEtudiant = {};
+      Object.entries(e.errorsApi || {}).forEach(([cle, messages]) => {
+        const position = /^notes\.(\d+)\./.exec(cle)?.[1];
+        const etudiantId = position !== undefined ? notes[Number(position)]?.etudiant_id : undefined;
+        if (etudiantId && !parEtudiant[etudiantId]) parEtudiant[etudiantId] = Array.isArray(messages) ? messages[0] : messages;
+      });
+      const ids = Object.keys(parEtudiant);
+      if (ids.length) {
+        setErreursLignes(parEtudiant);
+        const nom = (saisie?.etudiants || []).find((et) => String(et.id) === ids[0])?.nom_complet;
+        toast.error(ids.length === 1
+          ? `${nom} : ${parEtudiant[ids[0]]}`
+          : `${ids.length} notes à corriger, dont ${nom} : ${parEtudiant[ids[0]]}`);
+        // Le focus va sur la première note à corriger.
+        requestAnimationFrame(() => document.getElementById(`note-${ids[0]}`)?.focus());
+      } else {
+        toast.error(e.messageApi);
+      }
+    } finally { setEnvoi(false); }
   };
 
   const validees = notesEnTableau(saisie?.notes).filter((n) => n.statut === 'valide').length;
@@ -193,10 +225,13 @@ export function SaisieNotesPage() {
                         <td className="px-4 py-2.5 font-mono text-xs text-slate-500">{etudiant.matricule}</td>
                         <td className="px-4 py-2.5"><p className="font-medium text-slate-800">{etudiant.nom_complet}</p><p className="text-xs text-slate-500">{etudiant.email}</p></td>
                         <td className="px-4 py-2.5">
-                          <input type="number" min="0" max="20" step="0.25" disabled={verrouille || ligne.absence}
+                          <input id={`note-${etudiant.id}`} type="number" min="0" max="20" step="0.25" disabled={verrouille || ligne.absence}
                             value={ligne.valeur} onChange={(e) => modifier(etudiant.id, 'valeur', e.target.value)}
                             placeholder="—" aria-label={`Note de ${etudiant.nom_complet}`}
-                            className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100" />
+                            aria-invalid={Boolean(erreursLignes[etudiant.id])}
+                            aria-describedby={erreursLignes[etudiant.id] ? `erreur-note-${etudiant.id}` : undefined}
+                            className={`w-20 rounded-lg border px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100 ${erreursLignes[etudiant.id] ? 'border-red-500 ring-2 ring-red-100' : 'border-slate-200'}`} />
+                          {erreursLignes[etudiant.id] && <p id={`erreur-note-${etudiant.id}`} className="mt-1 max-w-[12rem] text-xs text-red-600">{erreursLignes[etudiant.id]}</p>}
                         </td>
                         <td className="px-4 py-2.5">
                           <input type="checkbox" checked={ligne.absence} disabled={verrouille} onChange={(e) => modifier(etudiant.id, 'absence', e.target.checked)}
@@ -204,7 +239,7 @@ export function SaisieNotesPage() {
                         </td>
                         <td className="px-4 py-2.5">
                           <input type="text" value={ligne.commentaire} disabled={verrouille} onChange={(e) => modifier(etudiant.id, 'commentaire', e.target.value)}
-                            placeholder="Observation…" className="w-full min-w-[160px] rounded-lg border border-slate-200 px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100" />
+                            placeholder="Observation…" aria-label={`Commentaire pour ${etudiant.nom_complet}`} className="w-full min-w-[160px] rounded-lg border border-slate-200 px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100" />
                         </td>
                         <td className="px-4 py-2.5"><StatusBadge value={verrouille ? 'valide' : 'brouillon'} /></td>
                       </tr>

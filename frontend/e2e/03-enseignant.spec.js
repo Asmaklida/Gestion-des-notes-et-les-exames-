@@ -15,9 +15,18 @@ test.describe('Enseignant : saisie des notes', () => {
     expect(nombre).toBeGreaterThan(1);
 
     // Une note hors de 0–20 est refusée par l'API.
-    await champsNote.first().fill('25');
+    // Le message nomme l'étudiant, et le champ fautif est signalé et reçoit le focus.
+    const fautif = champsNote.first();
+    const nomFautif = (await fautif.getAttribute('aria-label')).replace('Note de ', '');
+    await fautif.fill('25');
     await page.getByRole('button', { name: 'Brouillon' }).click();
-    await expect(notifications(page)).toContainText('Une note doit être comprise entre 0 et 20.');
+    await expect(notifications(page)).toContainText(`${nomFautif} : Une note doit être comprise entre 0 et 20.`);
+    await expect(fautif).toHaveAttribute('aria-invalid', 'true');
+    await expect(fautif).toHaveAccessibleDescription('Une note doit être comprise entre 0 et 20.');
+    await expect(fautif).toBeFocused();
+    // Corriger la note efface le signalement.
+    await fautif.fill('12');
+    await expect(fautif).toHaveAttribute('aria-invalid', 'false');
 
     // Toutes les notes sauf la dernière : le brouillon passe…
     for (let i = 0; i < nombre - 1; i += 1) await champsNote.nth(i).fill(String(10 + (i % 8)));

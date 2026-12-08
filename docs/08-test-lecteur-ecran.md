@@ -91,8 +91,8 @@ Déconnexion (menu en haut à droite), puis connexion avec `enseignant@example.c
 |---|---|---|---|
 | 5.1 | **Saisie des notes**, choisir un examen | Les listes déroulantes ont un nom (« Examen »…) | |
 | 5.2 | `F` dans le tableau des notes | « Note de *nom de l'étudiant*, modifier » pour chaque champ | |
-| 5.3 | `Tab` | « Absence de *nom de l'étudiant*, case à cocher » | |
-| 5.4 | Saisir `25` et enregistrer | « Une note doit être comprise entre 0 et 20. » est lu. Noter si l'on sait **quel** étudiant corriger : le message ne le dit pas aujourd'hui | |
+| 5.3 | `Tab` | « Absence de *nom de l'étudiant*, case à cocher », puis « Commentaire pour *nom de l'étudiant*, modifier » | |
+| 5.4 | Saisir `25` et enregistrer | « *Nom de l'étudiant* : Une note doit être comprise entre 0 et 20. » est lu, et le focus revient sur ce champ, annoncé « invalide » avec le même message | |
 
 ## 6. Mot de passe oublié (1 minute)
 
