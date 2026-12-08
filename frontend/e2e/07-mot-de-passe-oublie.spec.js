@@ -57,6 +57,11 @@ test.describe('Mot de passe oublié', () => {
     await expect(page).toHaveURL(/\/etudiant\/dashboard$/);
 
     // 4. Le même lien ne sert pas deux fois.
+    // Attendre la fin du chargement du tableau de bord : une requête encore en
+    // cours après l'effacement du jeton répondrait 401 et renverrait vers la
+    // connexion, en interrompant l'ouverture du lien.
+    await expect(page.getByRole('heading', { name: 'Mon tableau de bord' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await page.evaluate(() => localStorage.clear());
     await page.goto(lien);
     await page.getByLabel('Nouveau mot de passe').fill('Encore2028x');

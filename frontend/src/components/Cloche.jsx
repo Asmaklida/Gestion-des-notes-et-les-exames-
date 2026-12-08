@@ -16,12 +16,20 @@ export default function Cloche() {
   const [ouvert, setOuvert] = useState(false);
   const [nonLues, setNonLues] = useState(0);
   const [liste, setListe] = useState([]);
+  const [secoue, setSecoue] = useState(false);
   const conteneur = useRef(null);
   const bouton = useRef(null);
+  const precedent = useRef(0);
 
   const charger = useCallback(async () => {
     try {
       const { data } = await api.get('/notifications');
+      // Nouvelle notification : la cloche oscille une fois.
+      if (data.data.non_lues > precedent.current) {
+        setSecoue(true);
+        setTimeout(() => setSecoue(false), 900);
+      }
+      precedent.current = data.data.non_lues;
       setNonLues(data.data.non_lues);
       setListe(data.data.notifications);
     } catch {
@@ -54,6 +62,7 @@ export default function Cloche() {
 
   const ouvrir = async (notification) => {
     if (!notification.lue) {
+      precedent.current = Math.max(0, precedent.current - 1);
       setNonLues((n) => Math.max(0, n - 1));
       setListe((l) => l.map((x) => (x.id === notification.id ? { ...x, lue: true } : x)));
       api.post(`/notifications/${notification.id}/lue`).catch(() => {});
@@ -63,6 +72,7 @@ export default function Cloche() {
   };
 
   const toutLire = async () => {
+    precedent.current = 0;
     setNonLues(0);
     setListe((l) => l.map((x) => ({ ...x, lue: true })));
     await api.post('/notifications/tout-lu').catch(() => {});
@@ -83,7 +93,7 @@ export default function Cloche() {
         aria-controls="panneau-notifications"
         className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
       >
-        <Bell className="h-5 w-5" aria-hidden="true" />
+        <Bell className={`h-5 w-5 origin-top ${secoue ? 'animate-secousse' : ''}`} aria-hidden="true" />
         {nonLues > 0 && (
           <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold text-white">
             {nonLues > 9 ? '9+' : nonLues}

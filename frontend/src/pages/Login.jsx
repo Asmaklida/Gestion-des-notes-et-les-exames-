@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useFocusErreur } from '../hooks/useFocusErreur';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
-import estAgadirPhoto from '../assets/est-agadir.jpg';
+import estAgadirPhoto from '../assets/est-agadir.webp';
 
 export default function Login() {
   useTitrePage('Connexion');

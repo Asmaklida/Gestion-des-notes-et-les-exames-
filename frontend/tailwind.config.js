@@ -23,8 +23,16 @@ export default {
       },
       keyframes: {
         'fade-in': { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'none' } },
+        // Petite oscillation de la cloche à l'arrivée d'une notification.
+        secousse: {
+          '0%, 100%': { transform: 'rotate(0)' },
+          '20%': { transform: 'rotate(14deg)' },
+          '40%': { transform: 'rotate(-12deg)' },
+          '60%': { transform: 'rotate(8deg)' },
+          '80%': { transform: 'rotate(-4deg)' },
+        },
       },
-      animation: { 'fade-in': 'fade-in 180ms ease-out' },
+      animation: { 'fade-in': 'fade-in 180ms ease-out', secousse: 'secousse 800ms ease-in-out' },
     },
   },
   plugins: [],

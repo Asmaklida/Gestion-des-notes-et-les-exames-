@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { libelle } from '../lib/format';
 
@@ -27,7 +27,35 @@ export function StatusBadge({ value, children }) {
   );
 }
 
+/**
+ * Les compteurs entiers (40 étudiants, 12 examens…) défilent de 0 à leur valeur
+ * en 0,6 s. Pas d'animation si le système demande de réduire les animations,
+ * ni pour les textes (« Admis », « 14,83 », « 71,4 % »).
+ */
+function useCompteur(cible) {
+  const anime = Number.isInteger(cible) && cible > 0
+    && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [valeur, setValeur] = useState(0);
+
+  useEffect(() => {
+    if (!anime) return undefined;
+    const debut = performance.now();
+    let image;
+    const pas = (maintenant) => {
+      const avancement = Math.min(1, (maintenant - debut) / 600);
+      setValeur(Math.round(cible * (1 - (1 - avancement) ** 3)));
+      if (avancement < 1) image = requestAnimationFrame(pas);
+    };
+    image = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(image);
+  }, [cible, anime]);
+
+  return anime ? valeur : cible;
+}
+
 export function StatCard({ label, value, icon: Icon, hint, tone = 'indigo' }) {
+  const affiche = useCompteur(value);
   const tones = {
     indigo: 'bg-indigo-50 text-indigo-600',
     green: 'bg-emerald-50 text-emerald-600',
@@ -40,7 +68,7 @@ export function StatCard({ label, value, icon: Icon, hint, tone = 'indigo' }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{value ?? '—'}</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{affiche ?? '—'}</p>
           {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
         </div>
         {Icon && <div className={`rounded-lg p-2.5 ${tones[tone] || tones.indigo}`}><Icon className="h-5 w-5" /></div>}

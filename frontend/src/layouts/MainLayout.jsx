@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Cloche from '../components/Cloche';
+import { LoadingSpinner } from '../components/Feedback';
 import { useAuth } from '../hooks/useAuth';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
@@ -126,8 +127,11 @@ export default function MainLayout() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto max-w-[1400px] animate-fade-in">
-            <Outlet />
+          {/* Clé = section de l'URL : chaque changement de page rejoue le fondu. */}
+          <div key={location.pathname.split('/').slice(0, 3).join('/')} className="mx-auto max-w-[1400px] animate-fade-in">
+            <Suspense fallback={<LoadingSpinner />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
 
