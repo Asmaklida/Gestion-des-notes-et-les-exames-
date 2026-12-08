@@ -2,6 +2,12 @@
   --landing-blue: #2267df;
   --landing-navy: #10244a;
   color: var(--landing-navy);
+}
+
+/* Défilement doux vers les sections : c'est le document qui défile, la règle
+   doit donc porter sur <html> (uniquement quand la page d'accueil est affichée).
+   Coupé par la règle « réduire les animations » de index.css. */
+html:has(.landing) {
   scroll-behavior: smooth;
 }
 
