@@ -78,7 +78,7 @@ export function ProgressionList({ data = [] }) {
               <span className="shrink-0 font-medium text-slate-700">{item.validees}/{item.total}</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full origin-left animate-remplir rounded-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );

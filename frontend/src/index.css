@@ -22,6 +22,32 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 /* Tableau de bord : les graphiques Recharts conservent leur hauteur responsive. */
 .recharts-wrapper { outline: none; }
 
+/* Entrée des pages : les cartes montent l'une après l'autre (décalage par
+   position dans leur grille), et les premières lignes des tableaux apparaissent
+   en cascade. Courtes (≤ 0,5 s) pour ne jamais ralentir la lecture. */
+@keyframes monter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-entree .shadow-card {
+  animation: monter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.page-entree .shadow-card:nth-child(2) { animation-delay: 60ms; }
+.page-entree .shadow-card:nth-child(3) { animation-delay: 120ms; }
+.page-entree .shadow-card:nth-child(4) { animation-delay: 180ms; }
+.page-entree .shadow-card:nth-child(n + 5) { animation-delay: 220ms; }
+
+.page-entree tbody tr {
+  animation: monter 300ms ease-out both;
+}
+.page-entree tbody tr:nth-child(2) { animation-delay: 25ms; }
+.page-entree tbody tr:nth-child(3) { animation-delay: 50ms; }
+.page-entree tbody tr:nth-child(4) { animation-delay: 75ms; }
+.page-entree tbody tr:nth-child(5) { animation-delay: 100ms; }
+.page-entree tbody tr:nth-child(6) { animation-delay: 125ms; }
+.page-entree tbody tr:nth-child(7) { animation-delay: 150ms; }
+.page-entree tbody tr:nth-child(n + 8) { animation-delay: 175ms; }
+
 /* Système réglé sur « réduire les animations » : aucune animation ni transition
    dans l'application (la page d'accueil a déjà sa propre règle). */
 @media (prefers-reduced-motion: reduce) {
@@ -29,6 +55,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -106,7 +106,7 @@ export default function MainLayout() {
                 <ChevronDown className={`h-4 w-4 text-slate-400 transition ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-56 animate-fade-in overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl" role="menu">
+                <div className="absolute right-0 mt-2 w-56 origin-top-right animate-apparition overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl" role="menu">
                   <div className="border-b border-slate-100 px-4 py-3">
                     <p className="text-sm font-medium text-slate-800">{user?.nom_complet}</p>
                     <p className="text-xs text-slate-500">{libelle(user?.role)} · {user?.email}</p>
@@ -128,7 +128,7 @@ export default function MainLayout() {
 
         <main className="flex-1 p-4 sm:p-6">
           {/* Clé = section de l'URL : chaque changement de page rejoue le fondu. */}
-          <div key={location.pathname.split('/').slice(0, 3).join('/')} className="mx-auto max-w-[1400px] animate-fade-in">
+          <div key={location.pathname.split('/').slice(0, 3).join('/')} className="page-entree mx-auto max-w-[1400px] animate-fondu">
             <Suspense fallback={<LoadingSpinner />}>
               <Outlet />
             </Suspense>

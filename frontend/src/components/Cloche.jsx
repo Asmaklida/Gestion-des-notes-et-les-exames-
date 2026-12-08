@@ -106,7 +106,7 @@ export default function Cloche() {
           id="panneau-notifications"
           role="region"
           aria-label="Notifications"
-          className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] animate-fade-in overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right animate-apparition overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="text-sm font-semibold text-slate-800">Notifications</h2>
