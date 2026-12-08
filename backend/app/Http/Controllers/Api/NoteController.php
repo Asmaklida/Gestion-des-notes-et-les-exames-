@@ -244,6 +244,8 @@ class NoteController extends Controller
             $this->resultats->recalculerApresNotes($notes, $this->deliberations);
         });
 
+        $this->notifications->notesValidees($examen, $request->user());
+
         return ApiResponse::success(['count' => $count], $count.' note(s) validée(s) avec succès.');
     }
 
