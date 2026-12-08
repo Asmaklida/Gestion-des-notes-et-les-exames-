@@ -197,8 +197,15 @@ class CalculMoyenneService
         return $sommeCoefficients > 0 ? $sommePonderee / $sommeCoefficients : null;
     }
 
-    public function mention(?float $moyenne): string
+    /**
+     * Mention selon la moyenne. Avec une décision connue, seule l'admission
+     * donne droit à une mention (pas de « Bien » à côté de « Rattrapage »).
+     */
+    public function mention(?float $moyenne, ?string $decision = null): string
     {
+        if ($decision !== null && $decision !== 'admis') {
+            return 'Aucune mention';
+        }
         if ($moyenne === null || $moyenne < config('academique.seuils.admis', 10)) {
             return 'Aucune mention';
         }
@@ -212,8 +219,19 @@ class CalculMoyenneService
         return 'Aucune mention';
     }
 
-    /** Décision proposée par le système (le jury garde toujours le dernier mot). */
-    public function decisionProposee(?float $moyenne, array $modules = []): string
+    /**
+     * Décision proposée par le système (le jury garde toujours le dernier mot).
+     * Après un rattrapage déjà passé, il n'y a plus de seconde chance :
+     * « rattrapage » devient « ajourné ».
+     */
+    public function decisionProposee(?float $moyenne, array $modules = [], bool $rattrapagePasse = false): string
+    {
+        $decision = $this->decisionSelonSeuils($moyenne, $modules);
+
+        return $decision === 'rattrapage' && $rattrapagePasse ? 'ajourne' : $decision;
+    }
+
+    private function decisionSelonSeuils(?float $moyenne, array $modules): string
     {
         if ($moyenne === null) {
             return 'incomplet';
@@ -234,6 +252,16 @@ class CalculMoyenneService
         }
 
         return $moyenne >= config('academique.seuils.rattrapage', 8) ? 'rattrapage' : 'ajourne';
+    }
+
+    /** L'étudiant a-t-il une note validée à une épreuve de rattrapage de ce semestre ? */
+    public function aPasseRattrapage(Etudiant $etudiant, Filiere $filiere, Semestre $semestre, AnneeUniversitaire $annee): bool
+    {
+        return $etudiant->notes()->where('statut', 'valide')
+            ->whereHas('examen', fn ($e) => $e->where('session', 'rattrapage')
+                ->whereHas('affectation', fn ($a) => $a->where('annee_universitaire_id', $annee->id)
+                    ->whereHas('module', fn ($m) => $m->where('filiere_id', $filiere->id)->where('semestre_id', $semestre->id))))
+            ->exists();
     }
 
     public function arrondir(?float $valeur): ?float

@@ -66,6 +66,11 @@ class DeliberationService
                     continue;
                 }
 
+                // Une décision changée et justifiée par le jury survit au recalcul
+                // (sauf si le résultat redevient incomplet).
+                $modifieeParLeJury = $deliberation?->observation === 'Décision modifiée par le jury'
+                    && $donnees['decision_proposee'] !== 'incomplet';
+
                 Deliberation::updateOrCreate(
                     [
                         'session_deliberation_id' => $session->id,
@@ -74,9 +79,11 @@ class DeliberationService
                     [
                         'moyenne_generale' => $donnees['moyenne_brute'],
                         'decision_proposee' => $donnees['decision_proposee'],
-                        'decision_finale' => $donnees['decision_proposee'] === 'incomplet'
-                            ? null
-                            : $donnees['decision_proposee'],
+                        'decision_finale' => match (true) {
+                            $donnees['decision_proposee'] === 'incomplet' => null,
+                            $modifieeParLeJury => $deliberation->decision_finale,
+                            default => $donnees['decision_proposee'],
+                        },
                         'resultat_snapshot' => $snapshot,
                     ]
                 );

@@ -25,6 +25,11 @@ class ResultatService
         $modules = $this->calcul->moyennesModules($etudiant, $filiere, $semestre, $annee);
         $moyenneBrute = $this->calcul->moyenneSemestre($etudiant, $filiere, $semestre, $annee);
         $moyenne = $this->calcul->arrondir($moyenneBrute);
+        $decision = $this->calcul->decisionProposee(
+            $moyenneBrute,
+            $modules,
+            $this->calcul->aPasseRattrapage($etudiant, $filiere, $semestre, $annee)
+        );
 
         return [
             'etudiant_id' => $etudiant->id,
@@ -40,8 +45,8 @@ class ResultatService
             )->count(),
             'moyenne_generale' => $moyenne,
             'moyenne_brute' => $moyenneBrute,
-            'mention' => $this->calcul->mention($moyenneBrute),
-            'decision_proposee' => $this->calcul->decisionProposee($moyenneBrute, $modules),
+            'mention' => $this->calcul->mention($moyenneBrute, $decision),
+            'decision_proposee' => $decision,
             'complet' => $moyenneBrute !== null,
         ];
     }
@@ -142,7 +147,10 @@ class ResultatService
             })->count(),
             'moyenne_generale' => $moyenneGenerale,
             'moyenne_brute' => $deliberation?->moyenne_generale,
-            'mention' => $snapshot['mention'] ?? $this->calcul->mention($deliberation?->moyenne_generale),
+            // Mention selon la décision finale du jury (qui peut différer de la proposition).
+            'mention' => $deliberation?->decision_finale
+                ? $this->calcul->mention($deliberation->moyenne_generale, $deliberation->decision_finale)
+                : ($snapshot['mention'] ?? $this->calcul->mention($deliberation?->moyenne_generale)),
             'decision_proposee' => $snapshot['decision_proposee'] ?? $deliberation?->decision_proposee,
             'complet' => $moyenneGenerale !== null,
         ];

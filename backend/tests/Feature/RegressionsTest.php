@@ -406,6 +406,42 @@ class RegressionsTest extends TestCase
         $this->assertStringStartsWith('il y a', $admin->json('data.activites_recentes.0.date'));
     }
 
+    public function test_un_recalcul_ne_defait_pas_une_decision_modifiee_par_le_jury(): void
+    {
+        // Session ID en cours : décisions préparées mais pas encore validées.
+        $session = SessionDeliberation::whereHas('filiere', fn ($q) => $q->where('code', 'ID'))->firstOrFail();
+        $deliberation = Deliberation::where('session_deliberation_id', $session->id)
+            ->whereNotNull('moyenne_generale')->whereNull('validated_at')->firstOrFail();
+        $autre = $deliberation->decision_proposee === 'admis' ? 'ajourne' : 'admis';
+
+        $this->withToken($this->connexion('jury@example.com'))->putJson('/api/deliberations/'.$deliberation->id, [
+            'decision_finale' => $autre, 'justification' => 'Assiduité exemplaire, progression constatée.',
+        ])->assertOk();
+
+        // Une note validée plus tard relance la préparation de la session.
+        app(\App\Services\DeliberationService::class)->preparerSession($session->refresh());
+
+        $this->assertSame($autre, $deliberation->refresh()->decision_finale);
+    }
+
+    public function test_apres_le_rattrapage_aucun_second_rattrapage_n_est_propose(): void
+    {
+        $calcul = app(\App\Services\CalculMoyenneService::class);
+        $this->assertSame('rattrapage', $calcul->decisionProposee(9.0, [], false));
+        $this->assertSame('ajourne', $calcul->decisionProposee(9.0, [], true));
+        $this->assertSame('admis', $calcul->decisionProposee(11.0, [], true));
+    }
+
+    public function test_pas_de_mention_sans_admission(): void
+    {
+        $calcul = app(\App\Services\CalculMoyenneService::class);
+        // Moyenne de 13 mais un module sous le seuil éliminatoire : pas admis, donc pas de mention.
+        $modules = [['complet' => true, 'moyenne_brute' => 4.0], ['complet' => true, 'moyenne_brute' => 18.0]];
+        $this->assertSame('rattrapage', $calcul->decisionProposee(13.0, $modules));
+        $this->assertSame('Aucune mention', $calcul->mention(13.0, 'rattrapage'));
+        $this->assertSame('Assez bien', $calcul->mention(13.0, 'admis'));
+    }
+
     private function connexion(string $email): string
     {
         $reponse = $this->postJson('/api/login', [
