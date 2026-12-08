@@ -162,7 +162,7 @@ export default function CrudPage({ config }) {
               label={filtre.label}
             />
           ))}
-          <span className="ml-auto hidden text-xs text-slate-500 sm:block">{meta?.total ?? items?.length ?? 0} enregistrement(s)</span>
+          <span role="status" className="sr-only text-xs text-slate-500 sm:not-sr-only sm:ml-auto sm:block">{loading ? 'Chargement…' : `${meta?.total ?? items?.length ?? 0} enregistrement(s)`}</span>
         </div>
 
         {error ? <p className="p-6 text-sm text-red-600">{error}</p> : (

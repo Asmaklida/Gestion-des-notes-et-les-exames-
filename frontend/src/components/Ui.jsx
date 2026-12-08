@@ -53,7 +53,7 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+        <h1 tabIndex={-1} className="text-xl font-semibold tracking-tight text-slate-900 outline-none sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -98,7 +98,7 @@ export function Pagination({ meta, onChange }) {
   const page = meta.current_page;
   return (
     <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500" aria-live="polite">
         {meta.total} résultat(s) — page {page} sur {meta.last_page}
       </p>
       <div className="flex items-center gap-1">

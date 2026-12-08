@@ -151,3 +151,48 @@ test.describe('Accessibilité : fenêtres et boutons de liste', () => {
     await expect(supprimer).toBeFocused();
   });
 });
+
+test.describe('Accessibilité : ce qu’entend un lecteur d’écran', () => {
+  test('erreurs de formulaire : le focus va sur le champ fautif, qui porte son message', async ({ page }) => {
+    await page.goto('/connexion');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    const email = page.getByLabel('Adresse e-mail');
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+
+    await email.fill('admin@example.com');
+    await page.getByLabel('Mot de passe', { exact: true }).fill('mauvais-mot-de-passe');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAccessibleDescription(/identifiants/i);
+
+    // Mot de passe oublié : même chose, puis la confirmation reçoit le focus.
+    await page.goto('/mot-de-passe-oublie');
+    await page.getByRole('button', { name: 'Recevoir le lien' }).click();
+    await expect(page.getByLabel('Adresse e-mail')).toBeFocused();
+    await page.getByLabel('Adresse e-mail').fill('personne@example.com');
+    await page.getByRole('button', { name: 'Recevoir le lien' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Si un compte actif correspond' })).toBeFocused();
+  });
+
+  test('changements de page et de liste annoncés, un seul titre de niveau 1', async ({ page }) => {
+    await connecterRole(page, 'administrateur');
+    // Après la connexion, le focus est sur le titre de la page d'arrivée.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeFocused();
+
+    // Navigation au clavier depuis le menu : le titre de la nouvelle page reçoit le focus.
+    await page.getByRole('link', { name: 'Étudiants' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Étudiants' })).toBeFocused();
+
+    // Résultat d'une recherche et changement de page : annoncés (régions live).
+    await page.getByRole('searchbox').fill('Zerhouni');
+    await expect(page.getByRole('status').filter({ hasText: /^2 enregistrement\(s\)$/ })).toBeAttached();
+    await page.getByRole('searchbox').fill('');
+    const pagination = page.locator('[aria-live="polite"]').filter({ hasText: /page \d+ sur \d+/ });
+    await expect(pagination).toContainText('page 1 sur');
+    await page.getByRole('button', { name: 'Page suivante' }).click();
+    await expect(pagination).toContainText('page 2 sur');
+  });
+});

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, Mail } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useFocusErreur } from '../hooks/useFocusErreur';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import api from '../lib/api';
@@ -33,6 +34,10 @@ export function MotDePasseOublie() {
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [confirmation, setConfirmation] = useState('');
+  const formulaire = useFocusErreur(erreur);
+  // Le formulaire disparaît après l'envoi : le focus va sur la confirmation, lue aussitôt.
+  const blocConfirmation = useRef(null);
+  useEffect(() => { if (confirmation) blocConfirmation.current?.focus(); }, [confirmation]);
 
   const soumettre = async (event) => {
     event.preventDefault();
@@ -51,12 +56,12 @@ export function MotDePasseOublie() {
   return (
     <Cadre titre="Mot de passe oublié" sousTitre="Indiquez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.">
       {confirmation ? (
-        <div role="status" className="mt-8 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <div ref={blocConfirmation} tabIndex={-1} role="status" className="mt-8 flex gap-3 rounded-xl border border-emerald-200 outline-none bg-emerald-50 p-4 text-sm text-emerald-800">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
           <p>{confirmation} Pensez à vérifier vos courriers indésirables.</p>
         </div>
       ) : (
-        <form onSubmit={soumettre} className="mt-8 space-y-5" noValidate>
+        <form ref={formulaire} onSubmit={soumettre} className="mt-8 space-y-5" noValidate>
           <div>
             <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-700">Adresse e-mail</label>
             <div className="relative">
@@ -85,6 +90,7 @@ export function ReinitialiserMotDePasse() {
   const [form, setForm] = useState({ password: '', password_confirmation: '' });
   const [visible, setVisible] = useState(false);
   const [erreurs, setErreurs] = useState({});
+  const formulaire = useFocusErreur(erreurs);
   const [envoi, setEnvoi] = useState(false);
 
   if (!token || !email) {
@@ -120,7 +126,7 @@ export function ReinitialiserMotDePasse() {
           {lienInvalide} <Link to="/mot-de-passe-oublie" className="font-semibold underline">Faire une nouvelle demande</Link>
         </div>
       )}
-      <form onSubmit={soumettre} className="mt-8 space-y-5" noValidate>
+      <form ref={formulaire} onSubmit={soumettre} className="mt-8 space-y-5" noValidate>
         {/* Identifiant caché : sans lui, le navigateur prend le premier champ pour
             l'identifiant et y remplit l'adresse e-mail enregistrée. Il permet aussi
             d'associer le nouveau mot de passe au bon compte. */}
