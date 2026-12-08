@@ -26,6 +26,9 @@ test.describe('Mot de passe oublié', () => {
     await page.goto('/connexion');
     await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click();
     await expect(page).toHaveURL(/\/mot-de-passe-oublie$/);
+    // La page de connexion a aussi un champ « Adresse e-mail » et reste affichée
+    // un instant après le changement d'URL : attendre la nouvelle page.
+    await expect(page.getByRole('heading', { name: 'Mot de passe oublié' })).toBeVisible();
     await page.getByLabel('Adresse e-mail').fill(EMAIL);
     await page.getByRole('button', { name: 'Recevoir le lien' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Si un compte actif correspond' })).toBeVisible();
