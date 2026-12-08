@@ -10,6 +10,7 @@ use App\Models\Examen;
 use App\Models\Note;
 use App\Models\SessionDeliberation;
 use App\Services\DeliberationService;
+use App\Services\NotificationService;
 use App\Services\ResultatService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,8 @@ class NoteController extends Controller
 {
     public function __construct(
         protected ResultatService $resultats,
-        protected DeliberationService $deliberations
+        protected DeliberationService $deliberations,
+        protected NotificationService $notifications
     ) {}
 
     public function index(Request $request)
@@ -136,6 +138,10 @@ class NoteController extends Controller
                 $this->resultats->recalculerApresNotes($modifiees, $this->deliberations);
             }
         });
+
+        if ($validation) {
+            $this->notifications->notesValidees($examen, $request->user());
+        }
 
         return ApiResponse::success(
             ['count' => count($modifiees)],

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AnneeUniversitaireController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\DeliberationController;
 use App\Http\Controllers\Api\EnseignantController;
 use App\Http\Controllers\Api\EtudiantController;
@@ -39,6 +40,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Cloche : notifications de l'utilisateur connecté (tous les rôles).
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/tout-lu', [NotificationController::class, 'toutMarquerLu']);
+    Route::post('/notifications/{id}/lue', [NotificationController::class, 'marquerLue']);
 
     // Consultation commune (filtrée selon le rôle dans les contrôleurs).
     Route::get('/examens', [ExamenController::class, 'index']);

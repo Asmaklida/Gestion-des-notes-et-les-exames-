@@ -13,7 +13,8 @@ class DeliberationService
 {
     public function __construct(
         protected CalculMoyenneService $calcul,
-        protected ResultatService $resultats
+        protected ResultatService $resultats,
+        protected NotificationService $notifications
     ) {}
 
     /**
@@ -206,6 +207,9 @@ class DeliberationService
                 'publie_par' => $utilisateur->id,
             ]);
         });
+
+        // Après validation de la transaction : les étudiants sont prévenus.
+        $this->notifications->resultatsPublies($session);
 
         return $session->refresh();
     }

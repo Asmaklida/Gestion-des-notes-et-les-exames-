@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Settings, ShieldCheck, User } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import Cloche from '../components/Cloche';
 import { useAuth } from '../hooks/useAuth';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
@@ -87,6 +88,7 @@ export default function MainLayout() {
             <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5" /> Session sécurisée
             </span>
+            <Cloche />
             <div className="relative" ref={menuRef}>
               <button
                 type="button"

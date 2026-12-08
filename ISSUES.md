@@ -55,11 +55,12 @@ Originally reviewed: 2026-12-06. This list separates confirmed findings from wor
 - [x] **Wrong gender in dialog titles.** The create dialogs said "Nouveau filière", "Nouveau étudiant" and "Nouveau année universitaire". They now use the button's wording ("Nouvelle filière", "Nouvel étudiant"…).
 - [x] **Semestres page missing from the menu.** The page existed but could only be reached by typing its address. It is now in the admin menu.
 - [x] **React warning on the jury decision form.** An internal layout option leaked onto the HTML input. Fixed.
+- [x] **In-app notifications (2026-12-08).** A bell in the top bar lists each user's notifications: results published (students of the session), new exam scheduled (enrolled students), grades validated (jury members of the unpublished session). Read state is per user; another user's notification returns 404.
 - [x] **Grade-validation performance.** Validating N grades re-prepared each deliberation session N times; it now re-prepares each affected session once per batch.
 
 ## Current verified baseline
 
-- Backend: 89 tests passed on both SQLite in-memory and MySQL 8.0 (2026-12-07).
-- Frontend: 18 unit tests passed; 49 end-to-end browser tests passed (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
+- Backend: 94 tests: 89 passed on both SQLite in-memory and MySQL 8.0 (2026-12-07), plus 5 notification tests (2026-12-08).
+- Frontend: 18 unit tests passed; 50 end-to-end browser tests: 49 passed on 2026-12-07, plus the bell test (2026-12-08) (including accessibility); production build passed; lint 0 errors, 0 warnings (2026-12-07).
 - Live local API: all four demo roles could log in, fetch `/me` and `/dashboard`, and log out. A read-only sweep of 29 main list/data endpoints returned HTTP 200.
 - **Not yet verified:** deployment on a real server (follow docs/07-deploiement.md, then run `examnote:verifier-production`). Passing tests do not close the items above.
