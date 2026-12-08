@@ -28,7 +28,7 @@ export function ToastProvider({ children }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex animate-fade-in items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg ${
+            className={`flex animate-glisser items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg ${
               toast.type === 'error' ? 'border-red-200' : toast.type === 'info' ? 'border-sky-200' : 'border-emerald-200'
             }`}
           >

@@ -54,7 +54,7 @@ export function SuiviNotesPage({ titre = 'Suivi des notes', endpoint = '/suivi-n
               {
                 key: 'progression', label: 'Progression', render: (e) => (
                   <div className="flex items-center gap-2">
-                    <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-500" style={{ width: `${e.progression}%` }} /></div>
+                    <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100"><div className="h-full origin-left animate-remplir rounded-full bg-indigo-500" style={{ width: `${e.progression}%` }} /></div>
                     <span className="text-xs text-slate-500">{e.progression} %</span>
                   </div>
                 ),

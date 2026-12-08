@@ -64,7 +64,7 @@ export function StatCard({ label, value, icon: Icon, hint, tone = 'indigo' }) {
     blue: 'bg-blue-50 text-blue-600',
   };
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card transition hover:shadow-md">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
@@ -224,8 +224,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   if (!open) return null;
   const widths = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
   return (
-    <div ref={fenetre} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 outline-none" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`max-h-[90vh] w-full overflow-hidden rounded-2xl bg-white shadow-2xl ${widths[size]}`}>
+    <div ref={fenetre} tabIndex={-1} className="fixed inset-0 z-50 flex animate-fondu items-center justify-center bg-slate-900/50 p-4 outline-none" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`max-h-[90vh] w-full animate-apparition overflow-hidden rounded-2xl bg-white shadow-2xl ${widths[size]}`}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button>
@@ -260,7 +260,7 @@ export function Button({ children, variant = 'primary', className = '', ...props
     ghost: 'text-indigo-600 hover:bg-indigo-50',
   };
   return (
-    <button type="button" {...props} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}>
+    <button type="button" {...props} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-50 ${variants[variant]} ${className}`}>
       {children}
     </button>
   );
