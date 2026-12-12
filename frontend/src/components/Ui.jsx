@@ -171,7 +171,10 @@ export function FormInput({ label, name, error, className = '', ...props }) {
   );
 }
 
-export function SelectInput({ label, name, error, options = [], className = '', ...props }) {
+export function SelectInput({ label, name, error, options = [], className = '', placeholder = '— Sélectionnez —', ...props }) {
+  // Sans option vide, le navigateur affiche la première option alors que la valeur
+  // réelle est '' : le champ paraît rempli mais l'API le reçoit vide.
+  const avecVide = options.some((o) => String(o.value) === '');
   return (
     <label className={`block ${className}`}>
       <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
@@ -180,6 +183,7 @@ export function SelectInput({ label, name, error, options = [], className = '', 
         {...props}
         className={`w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition focus:ring-2 ${error ? 'border-red-300 focus:ring-red-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'}`}
       >
+        {!avecVide && <option value="" disabled={Boolean(props.required)}>{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
