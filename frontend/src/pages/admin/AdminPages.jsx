@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  AlertTriangle, CheckCircle2, Download, Eye, FileBarChart, Gavel, Play, Send,
+  CheckCircle2, Download, Eye, FileBarChart, Gavel, Info, Play, Send,
 } from 'lucide-react';
 import CrudPage from '../../components/CrudPage';
 import { EmptyState, ErrorState, LoadingSpinner } from '../../components/Feedback';
@@ -312,9 +312,9 @@ export function RapportsPage() {
           </div>
         </section>
       </div>
-      <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-        <p>Les documents sont générés à la volée depuis la base de données : aucun identifiant ni exemple n’est figé dans l’interface.</p>
+      <div className="mt-6 flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm text-indigo-800">
+        <Info className="mt-0.5 h-5 w-5 shrink-0" />
+        <p>Chaque document est généré au moment du téléchargement : il reflète toujours les dernières notes et décisions enregistrées.</p>
       </div>
     </>
   );
