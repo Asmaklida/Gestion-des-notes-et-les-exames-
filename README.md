@@ -101,6 +101,8 @@ php artisan serve
 L’API est disponible sur `http://127.0.0.1:8000/api`.
 
 > `migrate --seed` remplit une base vide. Pour tout réinitialiser, `php artisan migrate:fresh --seed` **efface toutes les données** : ne l’utilisez jamais sur une base contenant des données à conserver.
+>
+> Pour une soutenance, `php artisan db:seed --class=DemoSoutenanceSeeder` rend ensuite chaque rôle présentable seul, dans n'importe quel ordre : la session Gestion des Entreprises est complétée pour le jury, et les cloches du jury et des étudiants reçoivent des notifications réalistes. Il est volontairement absent de `migrate --seed`, car les tests partent de la base de démonstration standard.
 
 ### 3.3 Frontend
 

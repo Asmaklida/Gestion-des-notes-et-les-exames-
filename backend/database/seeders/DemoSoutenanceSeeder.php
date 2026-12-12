@@ -1,0 +1,101 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Examen;
+use App\Models\Inscription;
+use App\Models\Note;
+use App\Models\SessionDeliberation;
+use App\Services\NotificationService;
+
+/**
+ * Prépare la base pour une soutenance où chaque rôle se présente seul, dans n'importe quel ordre :
+ *  - étudiant : etudiant@example.com, session Développement Digital déjà publiée ;
+ *  - enseignant : examen « Administration Linux » (Infrastructure Digitale) avec une note manquante ;
+ *  - jury : session Gestion des Entreprises aux notes complètes, prête à délibérer et publier ;
+ *  - cloches : notifications réalistes produites par le vrai NotificationService.
+ *
+ * Volontairement hors de DatabaseSeeder (les tests partent de la base de démonstration standard) :
+ *   php artisan migrate:fresh --seed
+ *   php artisan db:seed --class=DemoSoutenanceSeeder
+ */
+class DemoSoutenanceSeeder extends SeederDemo
+{
+    /** Notes fictives ajoutées pour compléter la session du jury, par matricule puis par examen. */
+    private const NOTES_COMPLEMENTAIRES = [14, 12, 15, 13, 12, 14];
+
+    public function run(NotificationService $service): void
+    {
+        $this->completerSessionJury();
+        $this->remplirCloches($service);
+    }
+
+    /** Session Gestion des Entreprises : toutes les notes des examens passés saisies et validées. */
+    private function completerSessionJury(): void
+    {
+        $session = SessionDeliberation::whereHas('filiere', fn ($q) => $q->where('code', 'GE'))
+            ->whereNull('published_at')->first();
+        if (! $session) {
+            return;
+        }
+
+        $etudiants = Inscription::where('filiere_id', $session->filiere_id)
+            ->where('semestre_id', $session->semestre_id)
+            ->where('annee_universitaire_id', $session->annee_universitaire_id)
+            ->pluck('etudiant_id');
+
+        $examens = Examen::with('affectation.enseignant')
+            ->where('statut', 'termine')
+            ->whereHas('affectation', fn ($q) => $q->where('annee_universitaire_id', $session->annee_universitaire_id)
+                ->whereHas('module', fn ($m) => $m->where('filiere_id', $session->filiere_id)->where('semestre_id', $session->semestre_id)))
+            ->get();
+
+        $i = 0;
+        foreach ($examens as $examen) {
+            $auteur = $examen->affectation->enseignant?->user_id;
+            $notees = Note::where('examen_id', $examen->id)->pluck('etudiant_id');
+
+            foreach ($etudiants->diff($notees) as $etudiantId) {
+                Note::create([
+                    'etudiant_id' => $etudiantId,
+                    'examen_id' => $examen->id,
+                    'valeur' => self::NOTES_COMPLEMENTAIRES[$i++ % count(self::NOTES_COMPLEMENTAIRES)],
+                    'absence' => false,
+                    'statut' => 'valide',
+                    'validated_at' => now(),
+                    'validated_by' => $auteur,
+                    'saisie_par' => $auteur,
+                ]);
+            }
+
+            Note::where('examen_id', $examen->id)->where('statut', '!=', 'valide')
+                ->update(['statut' => 'valide', 'validated_at' => now(), 'validated_by' => $auteur]);
+        }
+    }
+
+    private function remplirCloches(NotificationService $service): void
+    {
+        // « Résultats publiés » existe déjà : DeliberationSeeder publie la session Développement Digital.
+
+        $examens = Examen::with('affectation.module', 'affectation.enseignant.user', 'notes')->orderBy('date_examen')->get();
+
+        // Étudiants : « Nouvel examen » pour le prochain examen programmé de leur filière et semestre.
+        $examens->where('statut', 'programme')
+            ->groupBy(fn ($e) => $e->affectation->module->filiere_id.'-'.$e->affectation->module->semestre_id)
+            ->each(fn ($groupe) => $service->examenProgramme($groupe->first()));
+
+        // Jury des sessions non publiées : « Notes validées » pour un examen terminé, entièrement validé.
+        SessionDeliberation::whereNull('published_at')->get()->each(function ($session) use ($examens, $service) {
+            $examen = $examens->first(fn ($e) => $e->statut === 'termine'
+                && $e->affectation->module->filiere_id == $session->filiere_id
+                && $e->affectation->module->semestre_id == $session->semestre_id
+                && $e->affectation->annee_universitaire_id == $session->annee_universitaire_id
+                && $e->notes->isNotEmpty()
+                && $e->notes->every(fn ($n) => $n->statut === 'valide'));
+            $auteur = $examen?->affectation->enseignant?->user;
+            if ($examen && $auteur) {
+                $service->notesValidees($examen, $auteur);
+            }
+        });
+    }
+}
