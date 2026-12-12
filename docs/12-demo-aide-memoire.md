@@ -83,6 +83,42 @@ The jury works on the **Gestion des Entreprises** session: all its grades are al
 
 ---
 
+## Notifications — live test (optional)
+
+The app sends 3 notifications by itself. To show one arriving live, use **two separate windows side by side**:
+
+- **Window 1:** normal Chrome.
+- **Window 2:** Chrome private window (**Ctrl+Shift+N**) or Edge.
+
+<span class="why">Two tabs of the same window share one login, so the second login would log out the first. Two separate windows keep two people logged in at once.</span>
+
+The bell refreshes **when you click any menu item** (otherwise once a minute). So after each action, click a menu item in the other window before opening the bell.
+
+### A. New exam → student
+
+1. Window 2: log in as `etudiant@example.com` → note the number on the **bell** 🔔.
+2. Window 1: log in as `admin@example.com` → **Examens** → **Nouvel examen** → `M101 — Programmation Web`, salle `B12`, statut **Programmé** (as in the Admin part) → **Enregistrer**.
+3. Window 2: click **Mes examens** → the bell number goes up → open it: "Nouvel examen — Programmation Web… salle B12".
+   <span class="why">As soon as an exam is planned, every student of that module is told automatically.</span>
+
+### B. Grades validated → jury
+
+1. Window 2: log in as `jury@example.com` → note the number on the **bell** 🔔.
+2. Window 1: log in as `enseignant@example.com` → **Saisie des notes** → `Administration Linux · 20/11/2026 · Examen` → **14** for **Ilias Amrani** → **Valider**.
+3. Window 2: click any menu item → open the bell: "Notes validées — Karim Benali a validé les notes de Administration Linux…".
+   <span class="why">The jury knows the grades are ready to deliberate, without anyone sending a message.</span>
+
+### C. Results published → student
+
+1. Window 2: log in as `etudiant37@example.com` (**Amine Benali**, Gestion des Entreprises) → bell has no "Résultats publiés", and **Mes résultats** is empty.
+2. Window 1: log in as `jury@example.com` → do the Jury part up to **Publier** (Gestion des Entreprises).
+3. Window 2: click **Mes résultats** → his results appear → open the bell: "Résultats publiés — Les résultats de Gestion des Entreprises · Semestre 1 sont disponibles."
+   <span class="why">Results become visible at the exact moment the jury publishes, and the student is told. If the jury changed his decision to Admis, he sees Admis.</span>
+
+> Each test uses the same actions as the parts above, so doing a test **also does** that part. After testing, reset the data (below).
+
+---
+
 ## If something goes wrong
 
 - **Bell is empty:** click any menu item, then open it again.
