@@ -1,0 +1,103 @@
+# Demo — step by step
+
+Password for every account: **`Demo@1234`** · App: **http://localhost:5188/connexion**
+
+> **Each part is independent:** the four roles can be shown **in any order**, by either of you. Each role uses its own data, so nothing has to be done before it.
+
+> **Before class:** the database is already ready. Keep the API window (port 8001) and Vite (port 5188) open, then log in once with each account. Only if you rehearsed, reset it (see the end of this sheet).
+
+To log out between roles: top-right menu → **Se déconnecter**.
+
+---
+
+## Admin — `admin@example.com`
+
+1. Show the **Tableau de bord** (stats and charts).
+   <span class="why">A quick overview of the school: number of students, split by filière, jury decisions, and how far grade entry has gone.</span>
+2. Click **Étudiants** → type a name in the search box → show the filters and pages.
+   <span class="why">Every list in the app works the same way: search, filters, pagination, create, edit and delete with confirmation.</span>
+3. Click **Affectations** → **Nouvelle affectation** → leave it empty → **Enregistrer** → errors appear → **Annuler**.
+   <span class="why">An affectation links a teacher to a module for one year. Forms are checked both in the browser and on the server.</span>
+4. Click **Examens** → **Nouvel examen** and fill in:
+   - **Affectation:** `M101 — Programmation Web (Karim Benali)`
+   - **Date:** `15/02/2027` · **Salle:** `B12`
+   - **Type:** Examen · **Session:** Normale · **Coefficient:** `1`
+   - **Statut:** **Programmé**
+
+   <span class="why">The admin plans the exams. The coefficient is used later to compute the weighted average.</span>
+5. Click **Enregistrer** → "Enregistrement créé."
+   <span class="why">The exam is saved, and every student of this module automatically gets a "Nouvel examen" notification.</span>
+6. **Se déconnecter**.
+
+## Student — `etudiant@example.com` (Ayoub Benali)
+
+1. Wait 1 second, open the **bell** 🔔 → "Résultats publiés" and "Nouvel examen" → click "Résultats publiés".
+   <span class="why">The student is told when results are out or an exam is planned, without having to check. If the admin part was done before, there is also a "Nouvel examen… salle B12": the exam just created.</span>
+2. Click **Mes examens**.
+   <span class="why">The upcoming exams of his filière and semester.</span>
+3. Click **Mes notes**.
+   <span class="why">Only grades validated by the teacher and published by the jury, never a draft.</span>
+4. Click **Mes résultats**: average, mention, jury decision, detail per module.
+   <span class="why">The student only sees his own results, and only once the jury has published them.</span>
+5. Click **Relevé de notes** → **PDF** → open it.
+   <span class="why">The official transcript, generated from the published results.</span>
+6. **Se déconnecter**.
+
+## Teacher — `enseignant@example.com` (Karim Benali)
+
+1. Click **Mes modules**, then **Mes examens** (quick look).
+   <span class="why">The teacher only sees his own modules: the affectations created by the admin.</span>
+2. Click **Saisie des notes** → in **Examen**, pick **`Administration Linux · 20/11/2026 · Examen`**.
+   <span class="why">Grade entry happens per exam. This exam still has a missing grade, on purpose.</span>
+3. Show: validated grades are grey (locked). **Ilias Amrani** is empty.
+   <span class="why">Two steps: save a draft, then validate the whole exam. Once validated, a grade can't be changed.</span>
+4. Click **Valider** → it is refused.
+   <span class="why">You can't validate while a grade is missing: a missing grade is never counted as 0.</span>
+5. Type **`14`** for **Ilias Amrani** → click **Valider** → "Notes validées avec succès."
+   <span class="why">The grades are locked, averages are recalculated, and the jury of this session gets a notification.</span>
+6. **Se déconnecter**.
+
+## Jury — `jury@example.com` (Fatima Zahraoui)
+
+The jury works on the **Gestion des Entreprises** session: all its grades are already validated.
+
+1. Open the **bell** 🔔 → "Notes validées".
+   <span class="why">The jury is told as soon as a teacher validates grades. If the teacher part was done before, the newest one (Administration Linux) is at the top.</span>
+2. Click **Préparation** → **Session à préparer:** `Gestion des Entreprises · Semestre 1 · 2026-2027` → **Préparer / recalculer** → "12 résultat(s) préparé(s)."
+   <span class="why">The server computes each student's average and proposes a decision using the Licence rules: module passed at 10, semester passed at 10 with no module under 5.</span>
+3. Click **Validation des décisions** → **Session:** `Gestion des Entreprises…`.
+   <span class="why">Here the jury reviews the proposed decisions before making them final.</span>
+4. On **Amine Benali** (8,40 — Rattrapage) → **Modifier la décision**:
+   - **Décision finale:** **Admis**
+   - **Justification:** `Assiduité et progression constatées par le jury.`
+   - **Enregistrer**
+
+   <span class="why">The jury has the final word, but every change needs a justification, which is printed in the official report.</span>
+5. Click **Valider tout** → **Tout valider**.
+   <span class="why">All decisions of the session become final.</span>
+6. Click **Publication** → on **Gestion des Entreprises** → **Publier** → **Publier**.
+   <span class="why">Results are frozen, become visible to students, and each student gets a notification. Publishing is refused if any grade is not validated.</span>
+7. *(Optional)* **Rapports** → **Procès-verbal**: pick `Gestion des Entreprises` → **PDF**.
+   <span class="why">The official deliberation report, generated on demand, with the proposed and final decisions.</span>
+8. **Se déconnecter**.
+
+---
+
+## If something goes wrong
+
+- **Bell is empty:** click any menu item, then open it again.
+- **Login refused after several tries:** wait 1 minute (max 5 logins per minute).
+- **Blank page / network error:** check the API window (port 8001) is still open.
+- **Gestion des Entreprises is missing in Préparation / Publication:** it was already published in a rehearsal. Reset the data (below).
+- **Stuck:** don't insist. Show the screenshots in the slides and explain.
+
+## Reset after a rehearsal
+
+The demo changes the data. To start again from a clean state, run **both** commands in `backend`:
+
+```
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoSoutenanceSeeder
+```
+
+The second one prepares the data so that every role can be shown on its own, and fills the bells.

@@ -1,0 +1,130 @@
+# Démonstration par rôle
+
+Ce guide présente **chaque espace séparément** : ce qu'il faut ouvrir, dans quel ordre, et quoi dire.
+Il complète [10-demonstration.md](10-demonstration.md), qui décrit le **scénario enchaîné** (examen → notes → délibération → publication).
+
+- Mot de passe commun : `Demo@1234`
+- Les phrases en *italique* sont à dire pendant la manipulation.
+- Durée indicative : 1 à 2 minutes par rôle.
+- **Les rôles sont indépendants** : ils peuvent être présentés dans n'importe quel ordre, chacun s'appuie sur ses propres données.
+
+| Rôle | E-mail | Nom affiché |
+| --- | --- | --- |
+| Administrateur | `admin@example.com` | Système Admin |
+| Enseignant | `enseignant@example.com` | Karim Benali |
+| Jury | `jury@example.com` | Fatima Zahraoui |
+| Étudiant (Développement Digital) | `etudiant@example.com` | Ayoub Benali |
+
+> **Avant de commencer** : base fraîche (`php artisan migrate:fresh --seed` puis `php artisan db:seed --class=DemoSoutenanceSeeder`, qui prépare les données de chaque rôle et remplit les cloches), API sur le port 8001, Vite sur le port 5188, puis ouvrir http://localhost:5188/connexion.
+
+---
+
+## 0. Connexion et sécurité (30 s)
+
+1. Ouvrir `/connexion`.
+   *« Un seul formulaire pour tout le monde : c'est le compte qui détermine le rôle, et chacun arrive dans son propre espace. »*
+2. Taper un mauvais mot de passe une fois → message d'erreur.
+   *« Les mots de passe sont hachés avec bcrypt, et la connexion est limitée à 5 tentatives par minute. »*
+3. Se connecter avec le bon mot de passe.
+
+**Bonus sécurité** (à faire avec n'importe quel compte non administrateur) : taper `/admin/dashboard` dans la barre d'adresse → page **403**.
+*« Le menu masque ce qui n'est pas autorisé, mais la vraie protection est côté serveur : chaque route de l'API vérifie le rôle. »*
+
+---
+
+## 1. Administrateur — `admin@example.com`
+
+L'administrateur **prépare tout le référentiel** : qui étudie quoi, qui enseigne quoi, et quand ont lieu les examens.
+
+| Ordre | Menu | Ce qu'il faut montrer | À dire |
+| --- | --- | --- | --- |
+| 1 | **Tableau de bord** | Les indicateurs et graphiques | *« Une vue d'ensemble : effectifs, répartition par filière, décisions du jury, progression de la saisie des notes. »* |
+| 2 | **Étudiants** | La recherche, le filtre de statut, la pagination ; ouvrir **Modifier** sur une ligne sans enregistrer | *« Toutes les listes ont la même logique : recherche, filtres, pagination, création, modification, suppression avec confirmation. »* |
+| 3 | **Filières** → **Modules** | Un module appartient à une filière et à un semestre, avec un coefficient | *« Le coefficient sert au calcul de la moyenne pondérée. »* |
+| 4 | **Affectations** | **Nouvelle affectation** : laisser un champ vide et cliquer **Enregistrer** → le champ est signalé ; puis **Annuler** | *« Une affectation relie un enseignant à un module pour une année universitaire. Les formulaires sont validés côté client et côté serveur. »* |
+| 5 | **Examens** | **Nouvel examen** : affectation `M101 — Programmation Web`, date future, salle `B12`, type Examen, session Normale, coefficient `1`, statut **Programmé** → **Enregistrer** | *« Les étudiants concernés reçoivent immédiatement une notification. »* |
+| 6 | **Suivi des notes** | La progression de la validation par examen | *« L'administration voit quels examens sont encore en cours de saisie. »* |
+| 7 | **Sessions de délibération** → **Résultats** | Les sessions et leur statut (brouillon, en cours, publiée), puis les décisions | *« L'administrateur supervise, mais ce sont le jury et l'enseignant qui décident et valident. »* |
+
+---
+
+## 2. Enseignant — `enseignant@example.com`
+
+L'enseignant **ne voit que ses propres modules** et saisit les notes de ses examens.
+
+| Ordre | Menu | Ce qu'il faut montrer | À dire |
+| --- | --- | --- | --- |
+| 1 | **Tableau de bord** | Ses indicateurs | *« L'enseignant ne voit que ce qui le concerne. »* |
+| 2 | **Mes modules** → **Mes examens** | Ses modules de l'année et leurs examens | *« Ce sont les affectations créées par l'administrateur. »* |
+| 3 | **Saisie des notes** | Choisir **`Administration Linux · 20/11/2026 · Examen`**. Les notes validées sont grisées ; Ilias Amrani est vide, Yassine Haddad a `9` en brouillon | *« Deux étapes : on enregistre un brouillon, puis on valide l'examen complet. Une note validée est verrouillée. »* |
+| 4 | (même page) | Cliquer **Valider** sans remplir → refus | *« Impossible de valider s'il manque une note : une absence n'est jamais comptée comme zéro. »* |
+| 5 | (même page) | Saisir `14` pour Ilias → **Valider** → les lignes se verrouillent | *« La validation recalcule les moyennes et prévient le jury de la session. »* |
+| 6 | **Historique des notes** | Toutes ses notes saisies ou validées | *« Tout est tracé. »* |
+| 7 | **Statistiques** | Les indicateurs de ses modules | *« Calculés uniquement à partir des notes validées. »* |
+
+> L'étape 5 modifie les données (session Infrastructure Digitale) : elle n'a aucun effet sur la démonstration du jury, qui porte sur Gestion des Entreprises.
+
+---
+
+## 3. Jury — `jury@example.com`
+
+Le jury **délibère** : il part des décisions proposées par le système, peut les modifier avec justification, puis publie. Il travaille sur la session **Gestion des Entreprises**, dont toutes les notes sont déjà validées.
+
+| Ordre | Menu | Ce qu'il faut montrer | À dire |
+| --- | --- | --- | --- |
+| 1 | **Cloche** (en haut) | Les notifications « Notes validées » (la plus récente en haut, si l'enseignant vient de valider) | *« Le jury est prévenu dès que les notes d'une de ses sessions sont validées. »* |
+| 2 | **Sessions** | Les sessions de délibération et leur statut | *« Une session regroupe une filière, un semestre et une année : c'est l'unité de délibération. »* |
+| 3 | **Préparation** | Session `Gestion des Entreprises · Semestre 1 · 2026-2027` → **Préparer / recalculer** | *« Le serveur calcule les moyennes et propose une décision selon les règles de la Licence : module validé à 10, semestre validé à 10 sans module sous 5. »* |
+| 4 | **Consultation des résultats** | Décisions proposées et finales, mentions | *« Mentions : Passable, Assez bien, Bien, Très bien. »* |
+| 5 | **Validation des décisions** | Session `Gestion des Entreprises…` → ligne **Amine Benali** (8,40 — Rattrapage) → **Modifier la décision** → `Admis` + justification → **Enregistrer** ; puis **Valider tout** | *« Le jury garde le dernier mot, mais toute modification exige une justification, qui figure dans le procès-verbal. »* |
+| 6 | **Publication** | Carte Gestion des Entreprises → **Publier** → confirmer | *« Une fois publiés, les résultats sont figés et chaque étudiant est notifié. »* |
+| 7 | **Rapports** | Procès-verbal : choisir une session → **PDF**, l'ouvrir | *« Le procès-verbal officiel, généré à la demande, avec décision proposée et décision finale. »* |
+
+> La publication est refusée tant que toutes les notes de la session ne sont pas validées. Ici elles le sont déjà : le jury ne dépend pas de l'enseignant.
+
+---
+
+## 4. Étudiant — `etudiant@example.com` (Ayoub Benali)
+
+L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seulement une fois publiées. Sa session (Développement Digital) est déjà publiée.
+
+| Ordre | Menu | Ce qu'il faut montrer | À dire |
+| --- | --- | --- | --- |
+| 1 | **Cloche** | « Résultats publiés » et « Nouvel examen » → cliquer sur « Résultats publiés » | *« L'étudiant est prévenu sans avoir à vérifier. »* |
+| 2 | **Tableau de bord** | Son parcours, sa moyenne, sa décision | |
+| 3 | **Mes examens** | Les examens programmés de sa filière | |
+| 4 | **Mes notes** | Ses notes par module | *« Uniquement les notes validées et publiées : jamais un brouillon. »* |
+| 5 | **Mes résultats** | Moyenne générale, mention, décision du jury, détail par module | |
+| 6 | **Relevé de notes** | **PDF** → l'ouvrir | *« Le relevé officiel, généré à partir des résultats publiés. »* |
+| 7 | **Mon profil** (menu en haut à droite) | Changer la photo de profil | *« Chaque utilisateur gère son profil et son mot de passe. »* |
+
+**Si l'administrateur est passé avant** : la cloche contient aussi « Nouvel examen — Programmation Web… salle B12 », l'examen qu'il vient de créer.
+
+---
+
+## Montrer les notifications en direct (optionnel, très parlant)
+
+1. **Fenêtre 1** : Chrome normal, connecté en administrateur.
+2. **Fenêtre 2** : Chrome en navigation privée (Ctrl+Maj+N) ou Edge, connecté en `etudiant@example.com`.
+   Deux onglets d'une même fenêtre partagent la même session : il faut bien deux fenêtres séparées.
+3. Fenêtre 1 : créer l'examen M101 (voir Administrateur, ligne 5).
+4. Fenêtre 2 : **cliquer sur n'importe quel menu** (la cloche se met à jour à chaque changement de page, sinon une fois par minute) → badge rouge → « Nouvel examen ».
+
+---
+
+## Si on vous pose la question
+
+- **« Comment fonctionne l'authentification ? »** Laravel Sanctum : à la connexion, le serveur vérifie le mot de passe haché et renvoie un jeton, envoyé ensuite dans l'en-tête `Authorization` de chaque requête. Un middleware de rôle contrôle côté serveur ce que chaque profil peut faire.
+- **« Les comptes sont-ils codés en dur ? »** Non : ce sont des comptes de démonstration créés par un seeder, avec mots de passe hachés. Les seeders de démonstration sont bloqués en production.
+- **« Que signifie "Validé" dans Mes résultats ? »** Que les notes du module ont été validées par l'enseignant, pas que le module est acquis.
+- **« Pourquoi une session publiée disparaît de la Préparation ? »** Parce qu'elle est figée : on ne recalcule plus des résultats déjà publiés.
+
+## Après une répétition
+
+La démo modifie les données (examen créé, note saisie, décision modifiée, session publiée). Pour revenir à l'état initial :
+
+```
+cd backend
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoSoutenanceSeeder
+```
