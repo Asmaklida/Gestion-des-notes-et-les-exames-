@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\JournalService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -95,6 +96,11 @@ class UserController extends Controller
 
         $user = User::findOrFail($id);
         $user->update(['is_active' => ! $user->is_active]);
+        app(JournalService::class)->enregistrer(
+            $user->is_active ? 'compte.active' : 'compte.desactive',
+            'Compte '.($user->is_active ? 'activé' : 'désactivé').' : '.$user->nom_complet.' ('.$user->role.')',
+            $user
+        );
 
         return ApiResponse::success(
             new UserResource($user),

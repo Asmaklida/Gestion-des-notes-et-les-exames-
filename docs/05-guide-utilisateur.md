@@ -25,6 +25,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 - **Sessions de délibération** : création d’une session, préparation, validation en lot et publication. Le bouton œil affiche les décisions détaillées.
 - **Résultats** : filtres par étudiant, filière, session et décision ; téléchargement du relevé individuel.
 - **Rapports** n’est pas dans le menu admin, mais les exports sont disponibles depuis les pages Résultats et Sessions.
+- **Journal d’activité** (menu *Contrôle*) : qui a saisi, corrigé ou validé des notes, modifié ou validé une décision, préparé ou publié une session, activé ou désactivé un compte, et quand. Pour une note corrigée, le détail montre l’ancienne et la nouvelle valeur ; pour une décision modifiée, la décision proposée, la moyenne et la justification. Recherche par étudiant, module ou personne, filtres par catégorie, action et dates. Les entrées ne peuvent être ni modifiées ni supprimées.
 
 ## 3. Enseignant
 

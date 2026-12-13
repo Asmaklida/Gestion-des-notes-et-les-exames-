@@ -33,6 +33,8 @@ class DemoSoutenanceSeeder extends SeederDemo
         $this->call(HistoriqueDemoSeeder::class);
         $this->completerSessionJury();
         $this->remplirCloches($service);
+        // Le journal reprend aussi la promotion 2025-2026 et la session complétée.
+        $this->call(JournalDemoSeeder::class);
     }
 
     /** Session Gestion des Entreprises : toutes les notes des examens passés saisies et validées. */

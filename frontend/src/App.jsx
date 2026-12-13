@@ -39,6 +39,7 @@ const SuiviNotesPage = aLaDemande(admin, 'SuiviNotesPage');
 const SessionsPage = aLaDemande(admin, 'SessionsPage');
 const ResultatsAdminPage = aLaDemande(admin, 'ResultatsAdminPage');
 const RapportsPage = aLaDemande(admin, 'RapportsPage');
+const JournalPage = aLaDemande(() => import('./pages/admin/JournalPage'), 'JournalPage');
 const ModulesEnseignantPage = aLaDemande(enseignant, 'ModulesPage');
 const ExamensEnseignantPage = aLaDemande(enseignant, 'ExamensPage');
 const SaisieNotesPage = aLaDemande(enseignant, 'SaisieNotesPage');
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="/admin/suivi-notes" element={<SuiviNotesPage />} />
           <Route path="/admin/sessions" element={<SessionsPage />} />
           <Route path="/admin/resultats" element={<ResultatsAdminPage />} />
+          <Route path="/admin/journal" element={<JournalPage />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['enseignant']}><Outlet /></ProtectedRoute>}>

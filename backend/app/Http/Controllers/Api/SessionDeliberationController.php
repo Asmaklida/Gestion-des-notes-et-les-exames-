@@ -8,13 +8,17 @@ use App\Http\Resources\DeliberationResource;
 use App\Http\Resources\SessionDeliberationResource;
 use App\Models\SessionDeliberation;
 use App\Services\DeliberationService;
+use App\Services\JournalService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class SessionDeliberationController extends Controller
 {
-    public function __construct(protected DeliberationService $deliberations) {}
+    public function __construct(
+        protected DeliberationService $deliberations,
+        protected JournalService $journal
+    ) {}
 
     public function index(Request $request)
     {
@@ -124,6 +128,7 @@ class SessionDeliberationController extends Controller
         $session = SessionDeliberation::findOrFail($id);
         $this->authorize('gererSession', $session);
         $count = $this->deliberations->preparerSession($session);
+        $this->journal->enregistrer('session.preparee', $count.' résultat(s) préparé(s) — '.$this->journal->libelleSession($session), $session);
 
         return ApiResponse::success(['count' => $count], $count.' résultat(s) préparé(s).');
     }
@@ -133,6 +138,7 @@ class SessionDeliberationController extends Controller
         $session = SessionDeliberation::findOrFail($id);
         $this->authorize('gererSession', $session);
         $count = $this->deliberations->validerTous($session, $request->user());
+        $this->journal->enregistrer('session.validee', $count.' décision(s) validée(s) en lot — '.$this->journal->libelleSession($session), $session);
 
         return ApiResponse::success(['count' => $count], $count.' décision(s) validée(s).');
     }
@@ -142,6 +148,7 @@ class SessionDeliberationController extends Controller
         $session = SessionDeliberation::findOrFail($id);
         $this->authorize('publier', $session);
         $session = $this->deliberations->publier($session, $request->user());
+        $this->journal->enregistrer('session.publiee', 'Résultats publiés — '.$this->journal->libelleSession($session).' · '.$session->deliberations()->count().' étudiant(s)', $session);
 
         return ApiResponse::success(
             new SessionDeliberationResource($session->load(['filiere', 'semestre', 'anneeUniversitaire'])),
