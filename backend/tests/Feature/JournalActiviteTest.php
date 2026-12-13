@@ -56,7 +56,8 @@ class JournalActiviteTest extends TestCase
         $this->assertSame('Karim Benali', $entree->auteur);
         $this->assertSame('enseignant', $entree->role);
         $this->assertSame('notes', $entree->categorie);
-        $this->assertSame([['etudiant' => $this->etudiant->nom_complet, 'matricule' => $this->etudiant->matricule, 'avant' => null, 'apres' => '12.00']], $entree->details['modifications']);
+        // MySQL réordonne les clés des colonnes JSON : on compare sans tenir compte de l'ordre.
+        $this->assertEquals([['etudiant' => $this->etudiant->nom_complet, 'matricule' => $this->etudiant->matricule, 'avant' => null, 'apres' => '12.00']], $entree->details['modifications']);
 
         $envoyer(14.5, true);
         $entree = $this->derniere('notes.validees');
