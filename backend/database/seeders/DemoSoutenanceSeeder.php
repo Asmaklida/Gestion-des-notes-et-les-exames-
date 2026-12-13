@@ -26,6 +26,9 @@ class DemoSoutenanceSeeder extends SeederDemo
 
     public function run(NotificationService $service): void
     {
+        // Données de démonstration : pas d'e-mail « Résultats publiés » (la cloche suffit).
+        config(['academique.notifications.email_resultats' => false]);
+
         // Promotion 2025-2026 (S1 + S2 publiés) : historique et compensation annuelle.
         $this->call(HistoriqueDemoSeeder::class);
         $this->completerSessionJury();

@@ -48,7 +48,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 4. **Validation des décisions** :
    - modifiez une décision finale avec le bouton crayon ; une **justification est obligatoire** dès que la décision diffère de la proposition ;
    - validez les décisions une par une ou avec **Valider tout** ; les résultats incomplets sont ignorés.
-5. **Publication** : publiez une session dont toutes les décisions sont validées. Après publication, la session est figée.
+5. **Publication** : publiez une session dont toutes les décisions sont validées. Après publication, la session est figée. Chaque étudiant de la session est prévenu dans la cloche et par e-mail (lien vers ses résultats, sans note).
 6. **Rapports** : sélectionnez une session ou un étudiant, puis téléchargez le PDF ou l’Excel correspondant.
 
 ## 5. Étudiant
@@ -58,7 +58,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 3. **Mes résultats** : moyenne générale pondérée dans une jauge colorée (rouge sous 5, orange sous 10, vert à partir de 10), mention, modules validés et décision du jury, puis la frise **Mon parcours** (chaque semestre publié et le bilan de l’année ; un clic ouvre le semestre) et les graphiques de performance.
 4. **Relevé de notes** : aperçu du document officiel et téléchargement PDF ou Excel.
 
-Si le jury n’a pas encore publié les résultats, un message **Résultats non disponibles** s’affiche à la place des chiffres.
+Si le jury n’a pas encore publié les résultats, un message **Résultats non disponibles** s’affiche à la place des chiffres. À la publication, vous recevez un e-mail « Vos résultats sont publiés » ; pour des raisons de confidentialité, il ne contient aucune note.
 
 ## 6. Bon à savoir
 

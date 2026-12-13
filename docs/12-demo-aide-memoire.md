@@ -4,7 +4,7 @@ Password for every account: **`Demo@1234`** · App: **http://localhost:5188/conn
 
 > **Each part is independent:** the four roles can be shown **in any order**, by either of you. Each role uses its own data, so nothing has to be done before it.
 
-> **Before class:** the database is already ready. Keep the API window (port 8001) and Vite (port 5188) open, then log in once with each account. Only if you rehearsed, reset it (see the end of this sheet).
+> **Before class:** the database is already ready. Keep the API window (port 8001), the **queue worker** window (`php artisan queue:work`, it sends the e-mails) and Vite (port 5188) open, then log in once with each account. Only if you rehearsed, reset it (see the end of this sheet).
 
 To log out between roles: top-right menu → **Se déconnecter**.
 
@@ -97,8 +97,10 @@ The jury works on the **Gestion des Entreprises** session: all its grades are al
    <span class="why">All decisions of the session become final.</span>
 6. Click **Publication** → on **Gestion des Entreprises** → **Publier** → **Publier**.
    <span class="why">Results are frozen, become visible to students, and each student gets a notification. Publishing is refused if any grade is not validated.</span>
+   Then show your **Gmail** (phone or tab): one "Vos résultats sont publiés" e-mail per student arrives within a few seconds.
+   <span class="why">Besides the bell, each student gets an e-mail with a link to their results, and no grade in it, for privacy. For the demo every e-mail is redirected to our own inbox, so no real student is contacted.</span>
 7. *(Optional)* **Rapports** → **Procès-verbal**: pick `Gestion des Entreprises` → **PDF**.
-   <span class="why">The official deliberation report, generated on demand, with the proposed and final decisions.</span>
+   <span class="why">The official deliberation report, generated on demand, with the proposed and final decisions. Same official look as the transcript: school header, coloured averages, decision badges, signature boxes.</span>
 8. **Se déconnecter**.
 
 ---
@@ -144,6 +146,7 @@ The bell refreshes **when you click any menu item** (otherwise once a minute). S
 - **Bell is empty:** click any menu item, then open it again.
 - **Login refused after several tries:** wait 1 minute (max 5 logins per minute).
 - **Blank page / network error:** check the API window (port 8001) is still open.
+- **No e-mail after publishing:** check the queue worker window is open (`php artisan queue:work` in `backend`); the e-mails are sent as soon as it runs.
 - **Gestion des Entreprises is missing in Préparation / Publication:** it was already published in a rehearsal. Reset the data (below).
 - **Stuck:** don't insist. Show the screenshots in the slides and explain.
 

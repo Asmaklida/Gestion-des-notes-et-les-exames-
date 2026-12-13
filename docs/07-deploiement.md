@@ -60,6 +60,7 @@ MAIL_MAILER=smtp
 MAIL_USERNAME=adresse-d-envoi@gmail.com
 MAIL_PASSWORD=mot-de-passe-d-application
 MAIL_FROM_ADDRESS="adresse-d-envoi@gmail.com"
+QUEUE_CONNECTION=database   # e-mails en arrière-plan, voir § 5
 ```
 
 Laissez `DEMO_SEED_AUTORISE=false`. Puis :
@@ -148,6 +149,10 @@ Une fois le HTTPS en place et vérifié, ajoutez sur les deux sites
 ```cron
 # Purge quotidienne des sessions expirées (et futures tâches planifiées)
 * * * * * cd /var/www/examnote/backend && php artisan schedule:run >> /dev/null 2>&1
+
+# File d'attente (e-mails « Résultats publiés ») si QUEUE_CONNECTION=database :
+# un worker relancé chaque minute s'il s'est arrêté (ou un service Supervisor/systemd)
+* * * * * cd /var/www/examnote/backend && php artisan queue:work --stop-when-empty --tries=3 >> /dev/null 2>&1
 
 # Sauvegarde de la base chaque nuit à 2 h, conservée 30 jours
 0 2 * * * mysqldump --single-transaction examnote | gzip > /var/backups/examnote/examnote-$(date +\%F).sql.gz && find /var/backups/examnote -name '*.sql.gz' -mtime +30 -delete

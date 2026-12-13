@@ -80,7 +80,7 @@ Le jury **délibère** : il part des décisions proposées par le système, peut
 | 3 | **Préparation** | Session `Gestion des Entreprises · Semestre 1 · 2026-2027` → **Préparer / recalculer** | *« Le serveur calcule les moyennes et propose une décision selon les règles de la Licence : module validé à 10, semestre validé à 10 sans module sous 5. »* |
 | 4 | **Consultation des résultats** | Décisions proposées et finales, mentions | *« Mentions : Passable, Assez bien, Bien, Très bien. »* |
 | 5 | **Validation des décisions** | Session `Gestion des Entreprises…` → ligne **Amine Benali** (8,40 — Rattrapage) → **Modifier la décision** → `Admis` + justification → **Enregistrer** ; puis **Valider tout** | *« Le jury garde le dernier mot, mais toute modification exige une justification, qui figure dans le procès-verbal. »* |
-| 6 | **Publication** | Carte Gestion des Entreprises → **Publier** → confirmer | *« Une fois publiés, les résultats sont figés et chaque étudiant est notifié. »* |
+| 6 | **Publication** | Carte Gestion des Entreprises → **Publier** → confirmer | *« Une fois publiés, les résultats sont figés et chaque étudiant est notifié : cloche et e-mail. »* |
 | 7 | **Rapports** | Procès-verbal : choisir une session → **PDF**, l'ouvrir | *« Le procès-verbal officiel, généré à la demande, avec décision proposée et décision finale. »* |
 
 > La publication est refusée tant que toutes les notes de la session ne sont pas validées. Ici elles le sont déjà : le jury ne dépend pas de l'enseignant.
