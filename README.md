@@ -22,6 +22,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - la sécurité : mots de passe solides, sessions de 8 heures, limitation des tentatives, en-têtes de sécurité, aucun compte de démonstration possible en production ;
 - « mot de passe oublié » avec envoi réel d’e-mails, essayé de bout en bout avec Gmail ;
 - une cloche de notifications dans la barre du haut : résultats publiés (étudiants), nouvel examen programmé (étudiants inscrits), notes validées (jury de la session) ;
+- l’import des notes depuis Excel ou CSV : modèle pré-rempli par examen, lecture vérifiée ligne par ligne (matricule, note 0–20, `ABS`, doublons), notes placées dans la grille pour relecture avant brouillon ou validation ;
 - une photo de profil pour chaque utilisateur, recadrée et réencodée par le serveur (JPG, PNG ou WebP, 2 Mo au plus) ;
 - l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;
 - les tests, relancés automatiquement sur GitHub à chaque modification :

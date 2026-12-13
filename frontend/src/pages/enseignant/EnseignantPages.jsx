@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen, CalendarClock, CheckCircle2, FileText, PenLine, Save, Send,
+  BookOpen, CalendarClock, CheckCircle2, FileSpreadsheet, FileText, PenLine, Save, Send, Upload, X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BarChartCard, ProgressionList } from '../../components/Charts';
@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingSpinner, SkeletonLoader } from '../../co
 import { Button, DataTable, FilterSelect, PageHeader, SearchInput, SelectInput, StatCard, StatusBadge } from '../../components/Ui';
 import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection, useDebounced } from '../../hooks/useApi';
-import api from '../../lib/api';
+import api, { downloadFile } from '../../lib/api';
 import { formatDate, formatNote, libelle, libelleEpreuve } from '../../lib/format';
 
 export function ModulesPage() {
@@ -88,7 +88,15 @@ export function SaisieNotesPage() {
   const [filtre, setFiltre] = useState('');
   const [recherche, setRecherche] = useState('');
 
+  // Import Excel : rapport du dernier fichier et lignes remplies par lui.
+  const champFichier = useRef(null);
+  const [importEnCours, setImportEnCours] = useState(false);
+  const [rapportImport, setRapportImport] = useState(null);
+  const [importees, setImportees] = useState(() => new Set());
+
   useEffect(() => {
+    setRapportImport(null);
+    setImportees(new Set());
     if (!examenId) { setSaisie(null); return; }
     let actif = true;
     setChargement(true);
@@ -144,6 +152,48 @@ export function SaisieNotesPage() {
       };
     });
 
+  const telechargerModele = async () => {
+    try {
+      await downloadFile(`/examens/${examenId}/modele-notes`, `notes-examen-${examenId}.xlsx`);
+    } catch (e) { toast.error(e.messageApi); }
+  };
+
+  // Le fichier est lu par le serveur, qui renvoie les notes reconnues : elles
+  // remplissent la grille, rien n'est enregistré avant « Brouillon » ou « Valider ».
+  const importer = async (fichier) => {
+    if (!fichier) return;
+    setImportEnCours(true);
+    try {
+      const donnees = new FormData();
+      donnees.append('fichier', fichier);
+      const { data } = await api.post(`/examens/${examenId}/import-notes`, donnees, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const { notes, erreurs, ignorees } = data.data;
+      setLignes((prev) => {
+        const suivant = { ...prev };
+        notes.forEach((n) => {
+          const avant = prev[n.etudiant_id] || { valeur: '', absence: false, commentaire: '', statut: null };
+          suivant[n.etudiant_id] = {
+            ...avant,
+            valeur: n.absence ? '' : String(n.valeur),
+            absence: Boolean(n.absence),
+            commentaire: n.commentaire ?? avant.commentaire,
+          };
+        });
+        return suivant;
+      });
+      setErreursLignes({});
+      setImportees(new Set(notes.map((n) => n.etudiant_id)));
+      setRapportImport({ nom: fichier.name, lues: notes.length, erreurs, ignorees });
+      if (notes.length) toast.success(data.message);
+      else toast.error('Aucune note lue dans ce fichier.');
+    } catch (e) {
+      toast.error(e.errorsApi?.fichier?.[0] || e.messageApi);
+    } finally {
+      setImportEnCours(false);
+      if (champFichier.current) champFichier.current.value = '';
+    }
+  };
+
   const enregistrer = async (validation) => {
     const notes = payload();
     if (!notes.length) { toast.error('Aucune note à enregistrer.'); return; }
@@ -152,6 +202,8 @@ export function SaisieNotesPage() {
     try {
       const { data } = await api.post('/notes', { examen_id: Number(examenId), notes, validation });
       toast.success(data.message);
+      setImportees(new Set());
+      setRapportImport(null);
       const { data: frais } = await api.get(`/examens/${examenId}/etudiants`);
       setSaisie(frais.data);
       setLignes(Object.fromEntries(notesEnTableau(frais.data.notes).map((n) => [n.etudiant_id, {
@@ -209,7 +261,34 @@ export function SaisieNotesPage() {
           <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <SearchInput value={recherche} onChange={setRecherche} placeholder="Matricule ou nom…" className="sm:max-w-xs" />
             <FilterSelect value={filtre} onChange={setFiltre} options={[{ value: 'valide', label: 'Validées' }, { value: 'a-saisir', label: 'À saisir' }]} placeholder="Toutes les notes" label="Filtrer" />
+            <div className="flex gap-2 sm:ml-auto">
+              <Button variant="secondary" onClick={telechargerModele}><FileSpreadsheet className="h-4 w-4" /> Modèle Excel</Button>
+              <Button variant="secondary" onClick={() => champFichier.current?.click()} disabled={importEnCours}>
+                <Upload className="h-4 w-4" /> {importEnCours ? 'Lecture…' : 'Importer un fichier'}
+              </Button>
+              <input ref={champFichier} type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label="Fichier de notes à importer"
+                onChange={(e) => importer(e.target.files?.[0])} />
+            </div>
           </div>
+          {rapportImport && (
+            <div role="status" className="mb-4 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+              <div className="flex items-start justify-between gap-3">
+                <p>
+                  <strong>{rapportImport.nom}</strong> : {rapportImport.lues} note(s) placée(s) dans la grille
+                  {rapportImport.erreurs.length > 0 && <>, {rapportImport.erreurs.length} ligne(s) à corriger</>}
+                  {rapportImport.ignorees.length > 0 && <>, {rapportImport.ignorees.length} ignorée(s)</>}.
+                  {' '}Rien n’est enregistré : vérifiez, puis cliquez sur <strong>Brouillon</strong> ou <strong>Valider</strong>.
+                </p>
+                <button type="button" onClick={() => setRapportImport(null)} className="rounded p-1 text-sky-700 hover:bg-sky-100" aria-label="Fermer le rapport d’import"><X className="h-4 w-4" /></button>
+              </div>
+              {rapportImport.erreurs.length + rapportImport.ignorees.length > 0 && (
+                <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto">
+                  {rapportImport.erreurs.map((l) => <li key={`e${l.ligne}`} className="text-red-700">Ligne {l.ligne} : {l.message}</li>)}
+                  {rapportImport.ignorees.map((l) => <li key={`i${l.ligne}`} className="text-slate-600">Ligne {l.ligne} : {l.message}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-sm">
@@ -221,7 +300,7 @@ export function SaisieNotesPage() {
                     const ligne = lignes[etudiant.id] || { valeur: '', absence: false, commentaire: '', statut: null };
                     const verrouille = ligne.statut === 'valide';
                     return (
-                      <tr key={etudiant.id} className={verrouille ? 'bg-emerald-50/40' : ''}>
+                      <tr key={etudiant.id} className={verrouille ? 'bg-emerald-50/40' : importees.has(etudiant.id) ? 'bg-sky-50/60' : ''}>
                         <td className="px-4 py-2.5 font-mono text-xs text-slate-500">{etudiant.matricule}</td>
                         <td className="px-4 py-2.5"><p className="font-medium text-slate-800">{etudiant.nom_complet}</p><p className="text-xs text-slate-500">{etudiant.email}</p></td>
                         <td className="px-4 py-2.5">
@@ -241,7 +320,10 @@ export function SaisieNotesPage() {
                           <input type="text" value={ligne.commentaire} disabled={verrouille} onChange={(e) => modifier(etudiant.id, 'commentaire', e.target.value)}
                             placeholder="Observation…" aria-label={`Commentaire pour ${etudiant.nom_complet}`} className="w-full min-w-[160px] rounded-lg border border-slate-200 px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100" />
                         </td>
-                        <td className="px-4 py-2.5"><StatusBadge value={verrouille ? 'valide' : 'brouillon'} /></td>
+                        <td className="px-4 py-2.5">
+                          <StatusBadge value={verrouille ? 'valide' : 'brouillon'} />
+                          {!verrouille && importees.has(etudiant.id) && <span className="ml-1 text-xs text-sky-700">importée</span>}
+                        </td>
                       </tr>
                     );
                   })}

@@ -10,6 +10,7 @@ use App\Http\Resources\ExamenResource;
 use App\Models\Etudiant;
 use App\Models\Examen;
 use App\Models\Note;
+use App\Services\ImportNotesService;
 use App\Services\NotificationService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -219,12 +220,7 @@ class ExamenController extends Controller
             abort(403, 'Cet examen ne relève pas de vos sessions de délibération.');
         }
 
-        $module = $examen->affectation->module;
-        $etudiants = Etudiant::whereHas('inscriptions', function ($q) use ($module, $examen) {
-            $q->where('filiere_id', $module->filiere_id)
-              ->where('semestre_id', $module->semestre_id)
-              ->where('annee_universitaire_id', $examen->affectation->annee_universitaire_id);
-        })->with('user')->orderBy('matricule')->get();
+        $etudiants = app(ImportNotesService::class)->etudiantsDeLExamen($examen);
 
         $notes = Note::where('examen_id', $examen->id)->get()->keyBy('etudiant_id');
 

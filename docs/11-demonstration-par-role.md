@@ -59,9 +59,12 @@ L'enseignant **ne voit que ses propres modules** et saisit les notes de ses exam
 | 3 | **Saisie des notes** | Choisir **`Administration Linux · 20/11/2026 · Examen`**. Les notes validées sont grisées ; Ilias Amrani est vide, Yassine Haddad a `9` en brouillon | *« Deux étapes : on enregistre un brouillon, puis on valide l'examen complet. Une note validée est verrouillée. »* |
 | 4 | (même page) | Cliquer **Valider** sans remplir → refus | *« Impossible de valider s'il manque une note : une absence n'est jamais comptée comme zéro. »* |
 | 5 | (même page) | Saisir `14` pour Ilias → **Valider** → les lignes se verrouillent | *« La validation recalcule les moyennes et prévient le jury de la session. »* |
+| 5 bis | (même page) | Choisir **`Programmation Web · 18/01/2027 · Examen`** → **Modèle Excel**, puis **Importer un fichier** → `notes-demo.xlsx` → **Brouillon** | *« L'enseignant peut aussi remplir le modèle Excel et l'importer. Les notes arrivent dans la grille pour vérification ; les lignes fautives sont signalées avec leur numéro. Rien n'est enregistré avant le brouillon. »* |
 | 6 | **Historique des notes** | Toutes ses notes saisies ou validées | *« Tout est tracé. »* |
 | 7 | **Statistiques** | Les indicateurs de ses modules | *« Calculés uniquement à partir des notes validées. »* |
 
+> Préparer `notes-demo.xlsx` avant la démonstration : sur l'examen Programmation Web du 18/01/2027, **Modèle Excel**, saisir quelques notes (`15,5`, `ABS`, `12`) et une note fausse (`25`), enregistrer sur le bureau.
+>
 > L'étape 5 modifie les données (session Infrastructure Digitale) : elle n'a aucun effet sur la démonstration du jury, qui porte sur Gestion des Entreprises.
 
 ---

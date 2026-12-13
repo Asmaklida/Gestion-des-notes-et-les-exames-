@@ -67,7 +67,15 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">You can't validate while a grade is missing: a missing grade is never counted as 0.</span>
 5. Type **`14`** for **Ilias Amrani** → click **Valider** → "Notes validées avec succès."
    <span class="why">The grades are locked, averages are recalculated, and the jury of this session gets a notification.</span>
-6. **Se déconnecter**.
+6. In **Examen**, pick **`Programmation Web · 18/01/2027 · Examen`** → click **Modèle Excel**.
+   <span class="why">The template lists the students of this exam, ready to fill: matricule, name, grade, absent (oui/non), comment.</span>
+7. Click **Importer un fichier** → choose `notes-demo.xlsx` (prepared before the demo, see below).
+   <span class="why">The grades go into the grid and the blue box lists the lines to fix, with their line number. Nothing is saved yet: the teacher checks first.</span>
+8. Click **Brouillon** → "Brouillon enregistré avec succès."
+   <span class="why">The imported grades follow the same rules as typed ones: draft first, then validation.</span>
+9. **Se déconnecter**.
+
+**Before the demo (once):** on that exam, click **Modèle Excel**, open the file, type a few grades (for example `15,5`, `ABS`, `12`), and one wrong grade such as `25`. Save it on the desktop as `notes-demo.xlsx`.
 
 ## Jury — `jury@example.com` (Fatima Zahraoui)
 
