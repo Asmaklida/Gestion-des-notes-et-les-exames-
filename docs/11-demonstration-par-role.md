@@ -94,10 +94,10 @@ L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seule
 | Ordre | Menu | Ce qu'il faut montrer | À dire |
 | --- | --- | --- | --- |
 | 1 | **Cloche** | « Résultats publiés » et « Nouvel examen » → cliquer sur « Résultats publiés » | *« L'étudiant est prévenu sans avoir à vérifier. »* |
-| 2 | **Tableau de bord** | Son parcours, sa moyenne, sa décision | |
+| 2 | **Tableau de bord** | Jauge de la moyenne, mention, décision, frise **Mon parcours** | *« Les couleurs se lisent d'un coup d'œil : rouge sous 5, orange sous 10, vert à partir de 10. »* |
 | 3 | **Mes examens** | Les examens programmés de sa filière | |
 | 4 | **Mes notes** | Ses notes par module | *« Uniquement les notes validées et publiées : jamais un brouillon. »* |
-| 5 | **Mes résultats** | Moyenne générale, mention, décision du jury, détail par module | |
+| 5 | **Mes résultats** | Jauge, mention, décision, frise **Mon parcours**, détail par module coloré | |
 | 6 | **Relevé de notes** | **PDF** → l'ouvrir | *« Le relevé officiel, généré à partir des résultats publiés. »* |
 | 7 | **Mon profil** (menu en haut à droite) | Changer la photo de profil | *« Chaque utilisateur gère son profil et son mot de passe. »* |
 
@@ -109,7 +109,7 @@ L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seule
 | --- | --- | --- | --- |
 | 1 | **Mes résultats** | Semestre 2 : 8,73 mais **Admis**, encadré « Semestre validé par compensation » | *« S1 = 11,67 et S2 = 8,73 : la moyenne annuelle fait 10,20 et aucun module n'est sous 5, donc le S2 est compensé (CNPN Licence, RG 10). »* |
 | 2 | Carte **Résultat de l'année** | « Année validée par compensation » | *« Dès que les deux semestres sont publiés, l'année est calculée. »* |
-| 3 | Liste en haut à droite | Choisir **Semestre 1 · 2025-2026** | *« L'étudiant retrouve tous ses semestres publiés. »* |
+| 3 | Frise **Mon parcours** | Cliquer sur **Semestre 1** (ou la liste en haut à droite) | *« L'étudiant retrouve tous ses semestres publiés. »* |
 | 4 | **Relevé de notes** | Choisir un semestre → **PDF** | |
 
 Contre-exemple : `etudiant2025c@example.com` (Kenza Bennani) a un module à 4 en S2 → pas de compensation, **Ajourné**.

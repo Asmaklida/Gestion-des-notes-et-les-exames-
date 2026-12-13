@@ -50,7 +50,10 @@ class CompensationHistoriqueTest extends TestCase
             ->assertJsonPath('data.compensation.moyenne_annuelle', 10.2)
             ->assertJsonPath('data.annuel.valide', true)
             ->assertJsonPath('data.annuel.mode', 'compensation')
-            ->assertJsonCount(2, 'data.historique');
+            ->assertJsonCount(2, 'data.historique')
+            ->assertJsonCount(1, 'data.bilans_annuels')
+            ->assertJsonPath('data.bilans_annuels.0.annee_universitaire', '2025-2026')
+            ->assertJsonPath('data.bilans_annuels.0.mode', 'compensation');
     }
 
     public function test_l_etudiant_consulte_un_semestre_plus_ancien_de_son_historique(): void

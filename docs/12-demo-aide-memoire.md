@@ -37,8 +37,8 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The upcoming exams of his filière and semester.</span>
 3. Click **Mes notes**.
    <span class="why">Only grades validated by the teacher and published by the jury, never a draft.</span>
-4. Click **Mes résultats**: average, mention, jury decision, detail per module.
-   <span class="why">The student only sees his own results, and only once the jury has published them.</span>
+4. Click **Mes résultats**: the average in a coloured gauge, the mention badge, the jury decision, then **Mon parcours** and the detail per module.
+   <span class="why">The student only sees his own results, and only once the jury has published them. Colours everywhere: red under 5, orange under 10, green from 10.</span>
 5. Click **Relevé de notes** → **PDF** → open it.
    <span class="why">The official transcript, generated from the published results.</span>
 6. **Se déconnecter**.
@@ -49,8 +49,8 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">Her Semestre 2 average is 8,73, under 10, yet she is **Admis**: the blue box says "Semestre validé par compensation". Her S1 was 11,67, so the annual average is (11,67 + 8,73) / 2 = 10,20 ≥ 10 and no module is under 5.</span>
 2. Look at the card **Résultat de l'année 2025-2026** → "Année validée par compensation".
    <span class="why">Once both semesters of a year are published, the app shows the year result.</span>
-3. In the list at the top right, choose **Semestre 1 · 2025-2026**.
-   <span class="why">A student can open any of their published semesters, not just the latest one.</span>
+3. In **Mon parcours**, click **Semestre 1** (or use the list at the top right).
+   <span class="why">The timeline shows each published semester, then the year result. A student can open any of their published semesters, not just the latest one.</span>
 4. Click **Relevé de notes** → choose a semester → **PDF**.
    <span class="why">The transcript of the chosen semester, with the compensation and the annual average.</span>
 5. **Se déconnecter**.

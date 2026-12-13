@@ -55,7 +55,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 1. **Mes examens** : emploi du temps des examens de votre filière et de votre semestre.
 2. **Mes notes** : notes validées après publication des résultats. Une absence est affichée comme telle, pas comme un zéro.
-3. **Mes résultats** : moyenne générale pondérée, mention, modules validés et décision du jury, avec graphiques de performance.
+3. **Mes résultats** : moyenne générale pondérée dans une jauge colorée (rouge sous 5, orange sous 10, vert à partir de 10), mention, modules validés et décision du jury, puis la frise **Mon parcours** (chaque semestre publié et le bilan de l’année ; un clic ouvre le semestre) et les graphiques de performance.
 4. **Relevé de notes** : aperçu du document officiel et téléchargement PDF ou Excel.
 
 Si le jury n’a pas encore publié les résultats, un message **Résultats non disponibles** s’affiche à la place des chiffres.

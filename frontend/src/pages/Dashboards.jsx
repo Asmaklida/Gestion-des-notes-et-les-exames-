@@ -5,6 +5,7 @@ import {
 import { Link } from 'react-router-dom';
 import { AreaChartCard, BarChartCard, PieChartCard, ProgressionList } from '../components/Charts';
 import { EmptyState, ErrorState, SkeletonLoader } from '../components/Feedback';
+import { DecisionBadge, FriseParcours, JaugeMoyenne, MentionBadge, NoteColoree } from '../components/Resultats';
 import { PageHeader, StatCard, StatusBadge } from '../components/Ui';
 import { useAuth } from '../hooks/useAuth';
 import { useApi } from '../hooks/useApi';
@@ -243,6 +244,25 @@ export function EtudiantDashboard() {
         </div>
       )}
 
+      {(resultat?.disponible || resultat?.historique?.length > 0) && (
+        <div className="mt-6 grid gap-6 xl:grid-cols-3">
+          {resultat?.disponible && (
+            <section className="flex items-center gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-card" aria-labelledby="titre-mon-resultat">
+              <JaugeMoyenne valeur={resultat.donnees?.moyenne_generale} taille={112} />
+              <div className="space-y-2">
+                <h2 id="titre-mon-resultat" className="font-semibold text-slate-800">Mon résultat</h2>
+                <p className="text-xs text-slate-500">{resultat.inscription?.semestre} · {resultat.inscription?.annee_universitaire}</p>
+                <MentionBadge mention={resultat.mention} />
+                <div><DecisionBadge value={resultat.decision_finale} compensation={Boolean(resultat.compensation)} vide="En attente" /></div>
+              </div>
+            </section>
+          )}
+          <div className={`min-w-0 ${resultat?.disponible ? 'xl:col-span-2' : 'xl:col-span-3'}`}>
+            <FriseParcours historique={resultat?.historique} bilans={resultat?.bilans_annuels} />
+          </div>
+        </div>
+      )}
+
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Performances par module</h2>
@@ -254,7 +274,7 @@ export function EtudiantDashboard() {
             <div className="divide-y divide-slate-100">
               {data.dernieres_notes.map((n) => (
                 <div key={n.id} className="flex items-center justify-between px-5 py-3">
-                  <div><p className="text-sm font-medium text-slate-800">{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}{libelleEpreuve(n) ? ' · ' : ''}{n.absence ? 'Absence' : `${formatNote(n.valeur)} / 20`}</p></div>
+                  <div><p className="text-sm font-medium text-slate-800">{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}{libelleEpreuve(n) ? ' · ' : ''}<NoteColoree valeur={n.valeur} absence={n.absence} /></p></div>
                   <StatusBadge value={n.statut} />
                 </div>
               ))}
