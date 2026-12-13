@@ -23,6 +23,8 @@ class NoteResource extends JsonResource
             'commentaire' => $this->commentaire,
             'statut' => $this->statut,
             'validated_at' => $this->validated_at?->toIso8601String(),
+            // Réclamation éventuelle (vue étudiant) : une seule par note.
+            'reclamation' => $this->whenLoaded('reclamation', fn () => $this->reclamation ? ['id' => $this->reclamation->id, 'statut' => $this->reclamation->statut] : null),
         ];
     }
 }

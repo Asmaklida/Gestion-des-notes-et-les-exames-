@@ -194,6 +194,8 @@ class ResultatService
             'decision_finale' => $decisionFinale,
             'mention' => $snapshot['mention'] ?? $donnees['mention'],
             'observation' => $deliberation?->observation,
+            // Rectifications après réclamation acceptée (résultat publié recalculé).
+            'rectifications' => $snapshot['rectifications'] ?? [],
             'compensation' => $donnees['compensation'] ?? null,
             'annuel' => $this->resultatAnnuel($etudiant, $session, $historique),
             'historique' => $resume,

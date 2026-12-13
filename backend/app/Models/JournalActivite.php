@@ -23,6 +23,10 @@ class JournalActivite extends Model
         'session.preparee' => ['deliberations', 'Session préparée'],
         'session.validee' => ['deliberations', 'Décisions validées en lot'],
         'session.publiee' => ['deliberations', 'Résultats publiés'],
+        'resultat.rectifie' => ['deliberations', 'Résultat rectifié après réclamation'],
+        'reclamation.deposee' => ['reclamations', 'Réclamation déposée'],
+        'reclamation.acceptee' => ['reclamations', 'Réclamation acceptée'],
+        'reclamation.rejetee' => ['reclamations', 'Réclamation rejetée'],
         'compte.active' => ['comptes', 'Compte activé'],
         'compte.desactive' => ['comptes', 'Compte désactivé'],
     ];

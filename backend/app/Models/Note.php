@@ -31,6 +31,11 @@ class Note extends Model
         return $this->belongsTo(Examen::class);
     }
 
+    public function reclamation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Reclamation::class);
+    }
+
     public function validateur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'validated_by');

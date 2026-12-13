@@ -43,7 +43,9 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The student only sees his own results, and only once the jury has published them. Colours everywhere: red under 5, orange under 10, green from 10.</span>
 5. Click **Relevé de notes** → **PDF** → open it.
    <span class="why">The official transcript, generated from the published results.</span>
-6. **Se déconnecter**.
+6. Click **Mes réclamations**.
+   <span class="why">From **Mes notes**, the **Contester** button sends a complaint to the teacher of the module, with a reason. Here the student follows the answer. If the Teacher part was done before, it shows "Acceptée" (14 → 16) and **Mes résultats** shows "Résultat rectifié" (14,83 → 15,17).</span>
+7. **Se déconnecter**.
 
 ### Bonus — history and compensation: `etudiant2025@example.com` (Yasmine Alaoui)
 
@@ -75,7 +77,11 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The grades go into the grid and the blue box lists the lines to fix, with their line number. Nothing is saved yet: the teacher checks first.</span>
 8. Click **Brouillon** → "Brouillon enregistré avec succès."
    <span class="why">The imported grades follow the same rules as typed ones: draft first, then validation.</span>
-9. **Se déconnecter**.
+9. Click **Réclamations** → Ayoub Benali contests his **Programmation Web** devoir (14) → **Traiter**.
+   <span class="why">After publication, a student can contest a grade within 15 days. Only the teacher of the module (or the admin) answers.</span>
+10. Keep **Accepter et corriger** → **Note corrigée** `16` → answer `Exercice 2 oublié au report : note corrigée.` → **Envoyer la réponse**.
+   <span class="why">The grade is corrected and Ayoub's published result is recalculated: 14,83 → 15,17. It is the only exception to "published = frozen", and it is traced: the student and the jury are notified, the transcript shows the rectification, the activity log records it.</span>
+11. **Se déconnecter**.
 
 **Before the demo (once):** on that exam, click **Modèle Excel**, open the file, type a few grades (for example `15,5`, `ABS`, `12`), and one wrong grade such as `25`. Save it on the desktop as `notes-demo.xlsx`.
 
@@ -150,6 +156,7 @@ The bell refreshes **when you click any menu item** (otherwise once a minute). S
 - **Blank page / network error:** check the API window (port 8001) is still open.
 - **No e-mail after publishing:** check the queue worker window is open (`php artisan queue:work` in `backend`); the e-mails are sent as soon as it runs.
 - **Gestion des Entreprises is missing in Préparation / Publication:** it was already published in a rehearsal. Reset the data (below).
+- **No complaint in Réclamations (teacher):** it was already handled in a rehearsal. Reset the data (below).
 - **Stuck:** don't insist. Show the screenshots in the slides and explain.
 
 ## Reset after a rehearsal

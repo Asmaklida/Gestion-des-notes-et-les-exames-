@@ -18,6 +18,7 @@
         .synthese .badge { font-size: 11px; padding: 3px 10px; }
         .encart { border-left: 3px solid #7c3aed; background: #f5f3ff; padding: 7px 10px; margin-top: 10px; }
         .encart.annee { border-left-color: #4f46e5; background: #eef2ff; }
+        .encart.rectif { border-left-color: #d97706; background: #fffbeb; }
         .legende { font-size: 8.5px; color: #6b7280; margin-top: 5px; }
         .total td { font-weight: bold; background: #eef2ff !important; border-top: 2px solid #312e81; }
     </style>
@@ -123,6 +124,12 @@
                 default => 'année non validée',
             } }}.</div>
     @endif
+    @foreach($resultat['rectifications'] ?? [] as $r)
+        <div class="encart rectif">Résultat rectifié le {{ \Illuminate\Support\Carbon::parse($r['le'])->format('d/m/Y') }}
+            après une réclamation acceptée : moyenne {{ $r['ancienne_moyenne'] !== null ? number_format($r['ancienne_moyenne'], 2) : '—' }}
+            → <strong>{{ $r['nouvelle_moyenne'] !== null ? number_format($r['nouvelle_moyenne'], 2) : '—' }}</strong>@if($r['ancienne_decision'] !== $r['nouvelle_decision']),
+            décision {{ config('academique.decisions.'.$r['ancienne_decision'], '—') }} → <strong>{{ config('academique.decisions.'.$r['nouvelle_decision'], '—') }}</strong>@endif.</div>
+    @endforeach
 
     <table class="cases signatures">
         <tr>

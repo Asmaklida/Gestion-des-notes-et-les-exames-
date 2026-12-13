@@ -63,6 +63,7 @@ L'enseignant **ne voit que ses propres modules** et saisit les notes de ses exam
 | 5 bis | (même page) | Choisir **`Programmation Web · 18/01/2027 · Examen`** → **Modèle Excel**, puis **Importer un fichier** → `notes-demo.xlsx` → **Brouillon** | *« L'enseignant peut aussi remplir le modèle Excel et l'importer. Les notes arrivent dans la grille pour vérification ; les lignes fautives sont signalées avec leur numéro. Rien n'est enregistré avant le brouillon. »* |
 | 6 | **Historique des notes** | Toutes ses notes saisies ou validées | *« Tout est tracé. »* |
 | 7 | **Statistiques** | Les indicateurs de ses modules | *« Calculés uniquement à partir des notes validées. »* |
+| 8 | **Réclamations** | Ayoub Benali conteste son devoir de Programmation Web (14) → **Traiter** → **Accepter et corriger**, note `16`, réponse → **Envoyer la réponse** | *« Après publication, l'étudiant a 15 jours pour contester une note. Si l'enseignant l'accepte, la note est corrigée et le résultat publié est rectifié (14,83 → 15,17) : c'est la seule exception au gel, et elle est tracée, notifiée et imprimée sur le relevé. »* |
 
 > Préparer `notes-demo.xlsx` avant la démonstration : sur l'examen Programmation Web du 18/01/2027, **Modèle Excel**, saisir quelques notes (`15,5`, `ABS`, `12`) et une note fausse (`25`), enregistrer sur le bureau.
 >
@@ -100,6 +101,7 @@ L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seule
 | 4 | **Mes notes** | Ses notes par module | *« Uniquement les notes validées et publiées : jamais un brouillon. »* |
 | 5 | **Mes résultats** | Jauge, mention, décision, frise **Mon parcours**, détail par module coloré | |
 | 6 | **Relevé de notes** | **PDF** → l'ouvrir | *« Le relevé officiel, généré à partir des résultats publiés. »* |
+| 6 bis | **Mes réclamations** | Le suivi de sa contestation ; depuis **Mes notes**, le bouton **Contester** | *« L'étudiant explique le motif ; l'enseignant du module répond. Si la partie Enseignant a été faite avant : « Acceptée » et, dans Mes résultats, « Résultat rectifié ». »* |
 | 7 | **Mon profil** (menu en haut à droite) | Changer la photo de profil | *« Chaque utilisateur gère son profil et son mot de passe. »* |
 
 **Si l'administrateur est passé avant** : la cloche contient aussi « Nouvel examen — Programmation Web… salle B12 », l'examen qu'il vient de créer.

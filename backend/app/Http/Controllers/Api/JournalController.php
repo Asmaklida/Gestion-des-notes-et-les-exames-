@@ -14,7 +14,7 @@ class JournalController extends Controller
     public function index(Request $request)
     {
         $request->validate([
-            'categorie' => ['nullable', 'in:notes,deliberations,comptes'],
+            'categorie' => ['nullable', 'in:notes,deliberations,reclamations,comptes'],
             'action' => ['nullable', 'string', 'max:40'],
             'du' => ['nullable', 'date'],
             'au' => ['nullable', 'date'],

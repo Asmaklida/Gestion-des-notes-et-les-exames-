@@ -43,6 +43,12 @@ return [
         'active' => (bool) env('COMPENSATION_SEMESTRES', true),
     ],
 
+    'reclamations' => [
+        // Nombre de jours après la publication pendant lesquels un étudiant peut
+        // contester une note. Une seule réclamation par note.
+        'delai_jours' => (int) env('RECLAMATIONS_DELAI_JOURS', 15),
+    ],
+
     'notifications' => [
         // E-mail « Résultats publiés » à chaque étudiant, en plus de la cloche.
         // Envoyé par la file d'attente : lancer `php artisan queue:work`.

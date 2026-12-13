@@ -91,9 +91,9 @@ test.describe('Accessibilité : navigation', () => {
 test.describe('Accessibilité : espaces connectés', () => {
   const ESPACES = {
     administrateur: ['/admin/dashboard', '/admin/etudiants', '/admin/examens', '/admin/resultats', '/admin/journal'],
-    enseignant: ['/enseignant/dashboard', '/enseignant/saisie-notes', '/enseignant/statistiques'],
+    enseignant: ['/enseignant/dashboard', '/enseignant/saisie-notes', '/enseignant/statistiques', '/enseignant/reclamations'],
     jury: ['/jury/dashboard', '/jury/validation', '/jury/publication'],
-    etudiant: ['/etudiant/dashboard', '/etudiant/notes', '/etudiant/releve', '/profil'],
+    etudiant: ['/etudiant/dashboard', '/etudiant/notes', '/etudiant/releve', '/etudiant/reclamations', '/profil'],
   };
   for (const [role, chemins] of Object.entries(ESPACES)) {
     test(`${role} : pages principales sans violation WCAG A/AA`, async ({ page }) => {

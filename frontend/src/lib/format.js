@@ -39,6 +39,9 @@ export const LIBELLES = {
   normale: 'Normale',
   devoir: 'Devoir',
   examen: 'Examen',
+  en_attente: 'En attente',
+  acceptee: 'Acceptée',
+  rejetee: 'Rejetée',
 };
 
 export const libelle = (value) => LIBELLES[value] ?? value ?? '—';

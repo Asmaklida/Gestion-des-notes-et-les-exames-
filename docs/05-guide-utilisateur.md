@@ -25,6 +25,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 - **Sessions de délibération** : création d’une session, préparation, validation en lot et publication. Le bouton œil affiche les décisions détaillées.
 - **Résultats** : filtres par étudiant, filière, session et décision ; téléchargement du relevé individuel.
 - **Rapports** n’est pas dans le menu admin, mais les exports sont disponibles depuis les pages Résultats et Sessions.
+- **Réclamations** : toutes les contestations de notes, avec leur statut ; l’administration peut aussi les traiter (même écran que l’enseignant).
 - **Journal d’activité** (menu *Contrôle*) : qui a saisi, corrigé ou validé des notes, modifié ou validé une décision, préparé ou publié une session, activé ou désactivé un compte, et quand. Pour une note corrigée, le détail montre l’ancienne et la nouvelle valeur ; pour une décision modifiée, la décision proposée, la moyenne et la justification. Recherche par étudiant, module ou personne, filtres par catégorie, action et dates. Les entrées ne peuvent être ni modifiées ni supprimées.
 
 ## 3. Enseignant
@@ -40,6 +41,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
    - **Import Excel** : **Modèle Excel** télécharge la liste des étudiants de l’examen (matricule, nom, prénom, note, absent, commentaire). Remplissez-la, puis **Importer un fichier** (`.xlsx`, `.xls` ou `.csv`, 2 Mo au plus). Les notes reconnues remplissent la grille, marquées « importée » ; un encadré liste les lignes à corriger (matricule inconnu, note hors de 0–20, doublon…) et les lignes ignorées (note déjà validée). **Rien n’est enregistré** avant **Brouillon** ou **Valider**. Formats acceptés : `12,5` ou `12.5` ; `ABS` dans la colonne Note ou `oui` dans la colonne Absent pour une absence.
 4. **Historique des notes** permet de retrouver les notes saisies et leur état.
 5. **Statistiques** affiche la moyenne par module et la progression de la saisie, calculées à partir de la base.
+6. **Réclamations** : les contestations des étudiants sur les notes de vos examens. **Traiter** ouvre la réclamation : **Accepter et corriger** (nouvelle note obligatoire) ou **Rejeter**, avec une réponse à l’étudiant dans les deux cas. Une note corrigée rectifie le résultat publié de l’étudiant : moyenne et mention recalculées ; la décision suit le calcul, sauf si le jury l’avait modifiée. L’étudiant et le jury sont prévenus, et tout est tracé dans le journal d’activité.
 
 ## 4. Jury
 
@@ -58,6 +60,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 2. **Mes notes** : notes validées après publication des résultats. Une absence est affichée comme telle, pas comme un zéro.
 3. **Mes résultats** : moyenne générale pondérée dans une jauge colorée (rouge sous 5, orange sous 10, vert à partir de 10), mention, modules validés et décision du jury, puis la frise **Mon parcours** (chaque semestre publié et le bilan de l’année ; un clic ouvre le semestre) et les graphiques de performance.
 4. **Relevé de notes** : aperçu du document officiel et téléchargement PDF ou Excel.
+5. **Mes réclamations** : si une note publiée vous semble erronée, cliquez sur **Contester** dans **Mes notes** et expliquez le motif (15 jours après la publication, une seule réclamation par note). L’enseignant du module accepte en corrigeant la note, ou rejette en expliquant pourquoi ; vous êtes prévenu dans la cloche. Une note corrigée met à jour votre résultat, et le relevé indique la rectification.
 
 Si le jury n’a pas encore publié les résultats, un message **Résultats non disponibles** s’affiche à la place des chiffres. À la publication, vous recevez un e-mail « Vos résultats sont publiés » ; pour des raisons de confidentialité, il ne contient aucune note.
 

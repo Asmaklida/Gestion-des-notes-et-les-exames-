@@ -17,6 +17,7 @@ export const NAVIGATION = {
     { to: '/admin/sessions', label: 'Sessions de délibération', icon: 'Gavel' },
     { to: '/admin/resultats', label: 'Résultats', icon: 'BarChart3' },
     { section: 'Contrôle' },
+    { to: '/admin/reclamations', label: 'Réclamations', icon: 'MessageSquareWarning' },
     { to: '/admin/journal', label: 'Journal d’activité', icon: 'History' },
   ],
   enseignant: [
@@ -26,6 +27,7 @@ export const NAVIGATION = {
     { to: '/enseignant/examens', label: 'Mes examens', icon: 'FileText' },
     { to: '/enseignant/saisie-notes', label: 'Saisie des notes', icon: 'PenLine' },
     { to: '/enseignant/historique-notes', label: 'Historique des notes', icon: 'History' },
+    { to: '/enseignant/reclamations', label: 'Réclamations', icon: 'MessageSquareWarning' },
     { to: '/enseignant/statistiques', label: 'Statistiques', icon: 'BarChart3' },
   ],
   jury: [
@@ -45,6 +47,7 @@ export const NAVIGATION = {
     { to: '/etudiant/notes', label: 'Mes notes', icon: 'PenLine' },
     { to: '/etudiant/resultats', label: 'Mes résultats', icon: 'BarChart3' },
     { to: '/etudiant/releve', label: 'Relevé de notes', icon: 'FileDown' },
+    { to: '/etudiant/reclamations', label: 'Mes réclamations', icon: 'MessageSquareWarning' },
   ],
 };
 
@@ -78,4 +81,5 @@ export const LIBELLES_ROUTES = {
   releve: 'Relevé de notes',
   profil: 'Mon profil',
   journal: 'Journal d’activité',
+  reclamations: 'Réclamations',
 };
