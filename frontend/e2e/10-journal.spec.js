@@ -17,7 +17,8 @@ test.describe('Journal d’activité', () => {
     await expect(entrees.filter({ hasText: 'Notes validées' }).first()).toContainText('Par Karim Benali (Enseignant)');
 
     await page.getByLabel('Catégorie').selectOption('deliberations');
-    await expect(entrees.first()).toContainText('Résultats publiés');
+    // Les tests précédents (jury) ajoutent des décisions plus récentes : on cherche dans toute la liste.
+    await expect(entrees.filter({ hasText: 'Résultats publiés' }).first()).toBeVisible();
     await expect(entrees.filter({ hasText: 'Notes validées' })).toHaveCount(0);
 
     await page.getByLabel('Catégorie').selectOption('');
