@@ -112,6 +112,11 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Développement et démonstration seulement : tous les e-mails partent vers
+    // cette adresse (les comptes de démonstration en @example.com ne reçoivent
+    // rien). Ignoré en production.
+    'redirection' => env('MAIL_REDIRECTION'),
+
     /*
     |--------------------------------------------------------------------------
     | Markdown Mail Settings

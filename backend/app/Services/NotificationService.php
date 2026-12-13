@@ -7,6 +7,7 @@ use App\Models\Inscription;
 use App\Models\SessionDeliberation;
 use App\Models\User;
 use App\Notifications\NotificationApplication;
+use App\Notifications\ResultatsPubliesEmail;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
@@ -28,6 +29,10 @@ class NotificationService
             "Les résultats de {$session->filiere?->nom} · {$session->semestre?->nom} sont disponibles.",
             '/etudiant/resultats',
         ));
+
+        if (config('academique.notifications.email_resultats') && $destinataires->isNotEmpty()) {
+            Notification::send($destinataires, new ResultatsPubliesEmail($session));
+        }
     }
 
     /** Notes d'un examen validées : les membres du jury de la session concernée. */

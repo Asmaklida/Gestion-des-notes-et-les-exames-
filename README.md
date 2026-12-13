@@ -22,6 +22,8 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - la sécurité : mots de passe solides, sessions de 8 heures, limitation des tentatives, en-têtes de sécurité, aucun compte de démonstration possible en production ;
 - « mot de passe oublié » avec envoi réel d’e-mails, essayé de bout en bout avec Gmail ;
 - une cloche de notifications dans la barre du haut : résultats publiés (étudiants), nouvel examen programmé (étudiants inscrits), notes validées (jury de la session) ;
+- un e-mail « Vos résultats sont publiés » à chaque étudiant au moment de la publication (lien vers ses résultats, sans aucune note), envoyé en arrière-plan ;
+- des relevés et procès-verbaux PDF à l’allure officielle : en-tête de l’établissement, moyennes colorées, badges de mention et de décision, cases de signature ;
 - l’import des notes depuis Excel ou CSV : modèle pré-rempli par examen, lecture vérifiée ligne par ligne (matricule, note 0–20, `ABS`, doublons), notes placées dans la grille pour relecture avant brouillon ou validation ;
 - une photo de profil pour chaque utilisateur, recadrée et réencodée par le serveur (JPG, PNG ou WebP, 2 Mo au plus) ;
 - l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;
@@ -154,6 +156,8 @@ La page de connexion demande seulement un e-mail et un mot de passe : le rôle e
 > ```
 >
 > Limite Gmail : environ 500 e-mails par jour. Si l’envoi échoue, « Mot de passe oublié » affiche quand même sa réponse habituelle (pour ne pas révéler quelles adresses ont un compte) et l’erreur est consignée dans `backend/storage/logs/laravel.log`.
+>
+> **E-mails « Résultats publiés »** : avec `QUEUE_CONNECTION=database`, laissez tourner `php artisan queue:work` dans une fenêtre à part (la publication reste instantanée, les e-mails partent juste après). Pour une démonstration, `MAIL_REDIRECTION="${MAIL_FROM_ADDRESS}"` envoie tous les e-mails vers votre propre adresse au lieu de celles des comptes (ignoré en production) ; `RESULTATS_PAR_EMAIL=false` les désactive. Les seeders n’envoient jamais d’e-mail.
 
 ---
 

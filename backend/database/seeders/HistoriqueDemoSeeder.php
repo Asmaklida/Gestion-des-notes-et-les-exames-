@@ -51,6 +51,9 @@ class HistoriqueDemoSeeder extends SeederDemo
 
     public function run(DeliberationService $service): void
     {
+        // Données de démonstration : pas d'e-mail « Résultats publiés » (la cloche suffit).
+        config(['academique.notifications.email_resultats' => false]);
+
         $annee = AnneeUniversitaire::firstOrCreate(
             ['libelle' => '2025-2026'],
             ['date_debut' => '2025-09-01', 'date_fin' => '2026-08-31', 'is_active' => false]

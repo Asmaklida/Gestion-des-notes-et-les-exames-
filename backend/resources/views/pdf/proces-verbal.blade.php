@@ -3,89 +3,113 @@
 <head>
     <meta charset="utf-8">
     <title>Procès-verbal de délibération — ExamNote</title>
+    @include('pdf._styles')
     <style>
-        body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10px; color: #1f2937; }
-        .header { text-align: center; border-bottom: 2px solid #312e81; padding-bottom: 10px; margin-bottom: 15px; }
-        .header h1 { margin: 0; font-size: 17px; color: #312e81; }
-        .meta { width: 100%; margin-bottom: 12px; }
-        .meta td { padding: 3px 6px; border: 1px solid #e5e7eb; }
-        table.resultats { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #d1d5db; padding: 5px; text-align: left; }
-        th { background: #eef2ff; color: #312e81; }
-        .stats td { border: none; font-weight: bold; padding: 5px 15px 5px 0; }
-        @page { margin: 32px 36px 44px 36px; }
-        .signatures { margin-top: 25px; width: 100%; page-break-inside: avoid; }
-        .signatures td { width: 33%; text-align: center; border: none; height: 60px; vertical-align: top; }
-        .footer { position: fixed; bottom: -28px; left: 0; right: 0; font-size: 9px; color: #6b7280; }
+        @page { margin: 30px 36px 46px 36px; }
+        body { font-size: 9.5px; }
+        .meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; background: #eef2ff; }
+        .meta td { padding: 5px 10px; border: none; }
+        .meta .lib { color: #6b7280; font-size: 8.5px; text-transform: uppercase; letter-spacing: .5px; }
+        .meta .val { font-weight: bold; font-size: 10.5px; color: #111827; }
+        .chiffres { margin-top: 10px; }
+        .chiffres td.case { width: 24%; border: 1px solid #e5e7eb; padding: 5px 10px; }
+        .chiffres .n { font-size: 15px; font-weight: bold; }
+        .chiffres .lib { color: #6b7280; font-size: 8.5px; text-transform: uppercase; letter-spacing: .5px; }
+        .obs { color: #4b5563; font-size: 8.5px; }
+        table.grille td { padding: 3.5px 7px; }
+        .entete { margin-bottom: 8px; }
     </style>
 </head>
 <body>
+@php
+    $calcul = app(\App\Services\CalculMoyenneService::class);
+    $seuilEliminatoire = config('academique.seuils.module_obligatoire', 5);
+    $seuilAdmis = config('academique.seuils.admis', 10);
+    $classeNote = fn ($v) => $v === null ? 'note-vide'
+        : ((float) $v < $seuilEliminatoire ? 'note-rouge' : ((float) $v < $seuilAdmis ? 'note-ambre' : 'note-vert'));
+    $badgeDecision = fn ($d) => match ($d) { 'admis' => 'b-admis', 'rattrapage' => 'b-rattrapage', 'ajourne' => 'b-ajourne', default => 'b-neutre' };
+@endphp
+
 {{-- Pied de page fixe : placé en tête du corps pour que DomPDF le répète sur chaque
      page ; il ne prend plus de place dans le flux, donc ne crée plus de page vide. --}}
-<div class="footer">
+<div class="pied">
     Session {{ mb_strtolower(config('academique.libelles_statut_session.'.$session->statut, $session->statut)) }}
     — généré le {{ now()->format('d/m/Y à H:i') }} par ExamNote.
+    <span style="float: right;">Page <span class="page"></span></span>
 </div>
 
-<div class="header">
-    <h1>{{ config('app.etablissement') }}</h1>
-    <p>Procès-verbal de délibération — {{ $session->anneeUniversitaire->libelle }}</p>
-</div>
+@include('pdf._entete', ['titre' => 'Procès-verbal de délibération', 'annee' => $session->anneeUniversitaire->libelle])
 
 <table class="meta">
     <tr>
-        <td><strong>Filière :</strong> {{ $session->filiere->nom }}</td>
-        <td><strong>Semestre :</strong> {{ $session->semestre->nom }}</td>
-        <td><strong>Date :</strong> {{ $session->date_deliberation->format('d/m/Y') }}</td>
+        <td><div class="lib">Filière</div><div class="val">{{ $session->filiere->nom }}</div></td>
+        <td><div class="lib">Semestre</div><div class="val">{{ $session->semestre->nom }}</div></td>
+        <td><div class="lib">Date de délibération</div><div class="val">{{ $session->date_deliberation->format('d/m/Y') }}</div></td>
     </tr>
     <tr>
-        <td colspan="3"><strong>Membres du jury :</strong>
+        <td colspan="3"><div class="lib">Membres du jury</div><div class="val">
             {{ $session->membres->map(fn($m) => $m->prenom.' '.$m->nom)->join(', ') ?: 'Non renseignés' }}
-        </td>
+        </div></td>
     </tr>
 </table>
 
-<table class="resultats">
+<table class="grille">
     <thead>
     <tr>
-        <th>Matricule</th><th>Nom et prénom</th><th>Moyenne /20</th><th>Mention</th>
-        <th>Décision proposée</th><th>Décision finale</th><th>Observation</th>
+        <th style="width: 10%;">Matricule</th><th>Nom et prénom</th>
+        <th class="centre" style="width: 9%;">Moyenne /20</th><th style="width: 11%;">Mention</th>
+        <th style="width: 17%;">Décision proposée</th><th style="width: 11%;">Décision finale</th><th>Observation</th>
     </tr>
     </thead>
     <tbody>
     @foreach($deliberations as $deliberation)
-        <tr>
+        @php
+            $moyenne = $deliberation->moyenne_generale;
+            $mention = $calcul->mention($moyenne, $deliberation->decision_finale ?? $deliberation->decision_proposee);
+        @endphp
+        <tr class="{{ $loop->even ? 'pair' : '' }}">
             <td>{{ $deliberation->etudiant->matricule }}</td>
             <td>{{ $deliberation->etudiant->nom_complet }}</td>
-            <td>{{ $deliberation->moyenne_generale !== null ? number_format($deliberation->moyenne_generale, 2) : 'Résultat incomplet' }}</td>
+            <td class="centre note {{ $classeNote($moyenne) }}">{{ $moyenne !== null ? number_format($moyenne, 2) : 'Résultat incomplet' }}</td>
+            <td>@if($mention !== 'Aucune mention')<span class="badge b-mention">{{ $mention }}</span>@else<span class="obs">{{ $mention }}</span>@endif</td>
             <td>
-                @php
-                    $mention = app(\App\Services\CalculMoyenneService::class)->mention($deliberation->moyenne_generale, $deliberation->decision_finale ?? $deliberation->decision_proposee);
-                @endphp
-                {{ $mention }}
+                @if($deliberation->decision_proposee)
+                    <span class="badge {{ $badgeDecision($deliberation->decision_proposee) }}">{{ config('academique.decisions.'.$deliberation->decision_proposee) }}</span>
+                @else — @endif
+                @if(!empty($deliberation->resultat_snapshot['compensation']))
+                    <span class="badge b-compensation">(par compensation)</span>
+                @endif
             </td>
-            <td>{{ $deliberation->decision_proposee ? config('academique.decisions.'.$deliberation->decision_proposee) : '—' }}{{ !empty($deliberation->resultat_snapshot['compensation']) ? ' (par compensation)' : '' }}</td>
-            <td>{{ $deliberation->decision_finale ? config('academique.decisions.'.$deliberation->decision_finale) : '—' }}</td>
-            <td>{{ $deliberation->justification ?? $deliberation->observation ?? '' }}</td>
+            <td>
+                @if($deliberation->decision_finale)
+                    <span class="badge {{ $badgeDecision($deliberation->decision_finale) }}">{{ config('academique.decisions.'.$deliberation->decision_finale) }}</span>
+                @else — @endif
+            </td>
+            <td class="obs">{{ $deliberation->justification ?? $deliberation->observation ?? '' }}</td>
         </tr>
     @endforeach
     </tbody>
 </table>
 
-<table class="stats">
+<table class="cases chiffres">
     <tr>
-        <td>Étudiants délibérés : {{ $stats['total'] }}</td>
-        <td>Admis : {{ $stats['admis'] }}</td>
-        <td>Rattrapage : {{ $stats['rattrapage'] }}</td>
-        <td>Ajournés : {{ $stats['ajourne'] }}</td>
+        <td class="case"><div class="n">{{ $stats['total'] }}</div><div class="lib">Étudiants délibérés</div></td>
+        <td class="ecart"></td>
+        <td class="case"><div class="n note-vert">{{ $stats['admis'] }}</div><div class="lib">Admis</div></td>
+        <td class="ecart"></td>
+        <td class="case"><div class="n note-ambre">{{ $stats['rattrapage'] }}</div><div class="lib">Rattrapage</div></td>
+        <td class="ecart"></td>
+        <td class="case"><div class="n note-rouge">{{ $stats['ajourne'] }}</div><div class="lib">Ajournés</div></td>
     </tr>
 </table>
 
-<table class="signatures">
+<table class="cases signatures">
     <tr>
-        <td>Le président du jury<br><br><em>Signature</em></td>
-        <td>Le responsable pédagogique<br><br><em>Signature</em></td>
-        <td>Le directeur de l'établissement<br><br><em>Signature</em></td>
+        <td class="case"><div class="role">Le président du jury</div>Signature</td>
+        <td class="ecart"></td>
+        <td class="case"><div class="role">Le responsable pédagogique</div>Signature</td>
+        <td class="ecart"></td>
+        <td class="case"><div class="role">Le directeur de l'établissement</div>Cachet et signature</td>
     </tr>
 </table>
 

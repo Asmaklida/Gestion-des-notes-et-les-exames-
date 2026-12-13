@@ -38,6 +38,8 @@ const ENV_API = {
   // sans cette autorisation explicite.
   DEMO_SEED_AUTORISE: 'true',
   MAIL_MAILER: 'log',
+  // Jamais de redirection de démo pendant les tests (cf. MAIL_REDIRECTION du .env local).
+  MAIL_REDIRECTION: '',
   MAIL_LOG_CHANNEL: 'courriels',
   MAIL_LOG_PATH: JOURNAL_COURRIELS,
   FRONTEND_URL: `http://127.0.0.1:${PORT_WEB}`,

@@ -43,6 +43,12 @@ return [
         'active' => (bool) env('COMPENSATION_SEMESTRES', true),
     ],
 
+    'notifications' => [
+        // E-mail « Résultats publiés » à chaque étudiant, en plus de la cloche.
+        // Envoyé par la file d'attente : lancer `php artisan queue:work`.
+        'email_resultats' => (bool) env('RESULTATS_PAR_EMAIL', true),
+    ],
+
     'decisions' => [
         'admis' => 'Admis',
         'rattrapage' => 'Rattrapage',
