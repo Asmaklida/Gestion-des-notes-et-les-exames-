@@ -64,3 +64,18 @@ export const libelleDecisionProposee = (deliberation) => {
   const texte = libelle(deliberation?.decision_proposee);
   return deliberation?.resultat_snapshot?.compensation ? `${texte} (par compensation)` : texte;
 };
+
+// Seuils de config/academique.php : 5 (note éliminatoire) et 10 (admis).
+export const SEUIL_ELIMINATOIRE = 5;
+export const SEUIL_ADMIS = 10;
+
+/** 'rouge' sous 5 ou hors échelle, 'ambre' sous 10, 'vert' à partir de 10, null sans note. */
+export function niveauNote(valeur) {
+  if (valeur === null || valeur === undefined || valeur === '' || Number.isNaN(Number(valeur))) return null;
+  const n = Number(valeur);
+  if (n < SEUIL_ELIMINATOIRE || n > 20) return 'rouge';
+  if (n < SEUIL_ADMIS) return 'ambre';
+  return 'vert';
+}
+
+export const TEXTE_NIVEAU = { rouge: 'text-red-700', ambre: 'text-amber-700', vert: 'text-emerald-700' };

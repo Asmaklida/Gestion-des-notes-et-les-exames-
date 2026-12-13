@@ -9,7 +9,8 @@ import { Button, DataTable, FilterSelect, PageHeader, SearchInput, SelectInput, 
 import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection, useDebounced } from '../../hooks/useApi';
 import api, { downloadFile } from '../../lib/api';
-import { formatDate, formatNote, libelle, libelleEpreuve } from '../../lib/format';
+import { NoteColoree } from '../../components/Resultats';
+import { formatDate, libelle, libelleEpreuve, niveauNote, TEXTE_NIVEAU } from '../../lib/format';
 
 export function ModulesPage() {
   const { items, loading, error, reload } = useCollection('/mes-modules');
@@ -309,7 +310,7 @@ export function SaisieNotesPage() {
                             placeholder="—" aria-label={`Note de ${etudiant.nom_complet}`}
                             aria-invalid={Boolean(erreursLignes[etudiant.id])}
                             aria-describedby={erreursLignes[etudiant.id] ? `erreur-note-${etudiant.id}` : undefined}
-                            className={`w-20 rounded-lg border px-2 py-1.5 text-sm outline-none focus:border-indigo-400 disabled:bg-slate-100 ${erreursLignes[etudiant.id] ? 'border-red-500 ring-2 ring-red-100' : 'border-slate-200'}`} />
+                            className={`w-20 rounded-lg border px-2 py-1.5 text-sm font-semibold tabular-nums outline-none focus:border-indigo-400 disabled:bg-slate-100 ${TEXTE_NIVEAU[niveauNote(ligne.valeur)] ?? 'text-slate-800'} ${erreursLignes[etudiant.id] ? 'border-red-500 ring-2 ring-red-100' : 'border-slate-200'}`} />
                           {erreursLignes[etudiant.id] && <p id={`erreur-note-${etudiant.id}`} className="mt-1 max-w-[12rem] text-xs text-red-600">{erreursLignes[etudiant.id]}</p>}
                         </td>
                         <td className="px-4 py-2.5">
@@ -360,7 +361,7 @@ export function HistoriqueNotesPage() {
             columns={[
               { key: 'etudiant', label: 'Étudiant', render: (n) => (<div><p className="font-medium text-slate-800">{n.etudiant}</p><p className="text-xs text-slate-500">{n.matricule}</p></div>) },
               { key: 'examen', label: 'Module', render: (n) => (<div><p>{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}</p></div>) },
-              { key: 'valeur', label: 'Note', render: (n) => n.absence ? <span className="text-amber-600">Absence</span> : `${formatNote(n.valeur)} / 20` },
+              { key: 'valeur', label: 'Note', render: (n) => <NoteColoree valeur={n.valeur} absence={n.absence} /> },
               { key: 'commentaire', label: 'Commentaire' },
               { key: 'statut', label: 'Statut', render: (n) => <StatusBadge value={n.statut} /> },
               { key: 'validated_at', label: 'Validée le', render: (n) => n.validated_at ? formatDate(n.validated_at) : '—' },

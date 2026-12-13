@@ -123,6 +123,7 @@ class ResultatService
     {
         $historique = $this->sessionsPubliees($etudiant);
         $resume = $this->resumeHistorique($historique);
+        $bilans = $this->bilansAnnuels($etudiant, $historique);
 
         if ($sessionId !== null) {
             $session = $historique->firstWhere('id', $sessionId);
@@ -131,6 +132,7 @@ class ResultatService
                     'disponible' => false,
                     'message' => 'Ce résultat n’existe pas ou n’est pas encore publié.',
                     'historique' => $resume,
+                    'bilans_annuels' => $bilans,
                 ];
             }
         } else {
@@ -140,7 +142,7 @@ class ResultatService
                 ->first();
 
             if (! $inscription) {
-                return ['disponible' => false, 'message' => 'Aucune inscription trouvée.', 'historique' => $resume];
+                return ['disponible' => false, 'message' => 'Aucune inscription trouvée.', 'historique' => $resume, 'bilans_annuels' => $bilans];
             }
 
             $session = SessionDeliberation::with(['filiere', 'semestre', 'anneeUniversitaire'])
@@ -161,6 +163,7 @@ class ResultatService
                         'annee_universitaire' => $inscription->anneeUniversitaire->libelle,
                     ],
                     'historique' => $resume,
+                    'bilans_annuels' => $bilans,
                 ];
             }
         }
@@ -194,6 +197,7 @@ class ResultatService
             'compensation' => $donnees['compensation'] ?? null,
             'annuel' => $this->resultatAnnuel($etudiant, $session, $historique),
             'historique' => $resume,
+            'bilans_annuels' => $bilans,
         ];
     }
 
@@ -235,6 +239,17 @@ class ResultatService
      * Résultat de l'année quand les deux semestres appariés sont publiés :
      * moyenne annuelle et mode de validation (normale, compensation ou décision du jury).
      */
+    /** Résultat de chaque année dont les deux semestres sont publiés (frise « Mon parcours »). */
+    private function bilansAnnuels(Etudiant $etudiant, Collection $historique): array
+    {
+        return $historique
+            ->groupBy(fn ($s) => $s->filiere_id.'-'.$s->annee_universitaire_id)
+            ->map(fn ($sessions) => $this->resultatAnnuel($etudiant, $sessions->first(), $historique))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
     private function resultatAnnuel(Etudiant $etudiant, SessionDeliberation $session, Collection $historique): ?array
     {
         $numeroApparie = $this->calcul->numeroSemestreApparie((int) $session->semestre->numero);

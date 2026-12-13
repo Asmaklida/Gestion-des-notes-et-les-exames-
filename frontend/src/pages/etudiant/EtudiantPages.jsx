@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import {
-  AlertCircle, Award, BookOpen, Download, FileDown, FileText, GraduationCap, Scale, TrendingUp,
+  AlertCircle, Download, FileDown, FileText, Scale,
 } from 'lucide-react';
 import { AreaChartCard, BarChartCard } from '../../components/Charts';
 import { ErrorState, LoadingSpinner } from '../../components/Feedback';
-import { Button, DataTable, FilterSelect, PageHeader, StatCard, StatusBadge } from '../../components/Ui';
+import { Button, DataTable, FilterSelect, PageHeader, StatusBadge } from '../../components/Ui';
 import { useToast } from '../../hooks/useToast';
 import { useApi, useCollection } from '../../hooks/useApi';
 import { downloadFile } from '../../lib/api';
 import { ETABLISSEMENT } from '../../lib/etablissement';
+import { DecisionBadge, FriseParcours, JaugeMoyenne, MentionBadge, NoteColoree } from '../../components/Resultats';
 import { formatDate, formatNote, libelle } from '../../lib/format';
 
 function ResultatIndisponible({ message }) {
@@ -66,6 +67,37 @@ const MODES_ANNEE = {
   jury: 'Année validée par décision du jury',
 };
 
+/** En-tête de « Mes résultats » : jauge de la moyenne, mention, décision et modules. */
+function SyntheseResultat({ data }) {
+  const donnees = data.donnees || {};
+  const total = donnees.modules?.length || 0;
+  return (
+    <section className="flex flex-col gap-6 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:flex-row sm:items-center">
+      <div className="flex items-center gap-5">
+        <JaugeMoyenne valeur={donnees.moyenne_generale} />
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Moyenne générale</p>
+          <p className="mt-1 text-sm text-slate-600">{data.inscription?.semestre} · {data.inscription?.annee_universitaire}</p>
+        </div>
+      </div>
+      <dl className="grid flex-1 gap-4 sm:grid-cols-3 sm:border-l sm:border-slate-100 sm:pl-6">
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Mention</dt>
+          <dd className="mt-2"><MentionBadge mention={data.mention} /></dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Décision du jury</dt>
+          <dd className="mt-2"><DecisionBadge value={data.decision_finale} compensation={Boolean(data.compensation)} vide="En attente" /></dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{data.compensation ? 'Modules acquis par compensation' : 'Modules validés'}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{data.compensation ? total : donnees.module_valides || 0} / {total}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 function ResultatAnnuel({ annuel }) {
   if (!annuel) return null;
   return (
@@ -80,13 +112,13 @@ function ResultatAnnuel({ annuel }) {
         {annuel.semestres.map((s) => (
           <div key={s.semestre} className="rounded-lg bg-slate-50 p-3">
             <p className="text-xs text-slate-500">{s.semestre}</p>
-            <p className="text-lg font-semibold text-slate-800">{formatNote(s.moyenne)} / 20</p>
-            <p className="text-xs text-slate-500">{s.decision_finale ? libelle(s.decision_finale) : '—'}</p>
+            <p className="text-lg"><NoteColoree valeur={s.moyenne} /></p>
+            <div className="mt-1"><DecisionBadge value={s.decision_finale} /></div>
           </div>
         ))}
         <div className="rounded-lg bg-indigo-50 p-3">
           <p className="text-xs text-indigo-600">Moyenne annuelle</p>
-          <p className="text-lg font-semibold text-indigo-900">{formatNote(annuel.moyenne_annuelle)} / 20</p>
+          <p className="text-lg"><NoteColoree valeur={annuel.moyenne_annuelle} /></p>
         </div>
       </div>
     </section>
@@ -137,7 +169,7 @@ export function NotesEtudiantPage() {
             emptyMessage="Aucune note publiée pour le moment."
             columns={[
               { key: 'examen', label: 'Module' },
-              { key: 'valeur', label: 'Note', render: (n) => n.absence ? <span className="font-medium text-amber-600">Absence</span> : <span className="font-semibold text-slate-800">{formatNote(n.valeur)} / 20</span> },
+              { key: 'valeur', label: 'Note', render: (n) => <NoteColoree valeur={n.valeur} absence={n.absence} /> },
               { key: 'commentaire', label: 'Observation' },
               { key: 'validated_at', label: 'Validée le', render: (n) => formatDate(n.validated_at) },
             ]}
@@ -159,15 +191,12 @@ export function ResultatsEtudiantPage() {
   return (
     <>
       <PageHeader title="Mes résultats" subtitle={`${data.inscription?.filiere} · ${data.inscription?.semestre} · ${data.inscription?.annee_universitaire}`} actions={selecteur} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Moyenne générale" value={formatNote(donnees.moyenne_generale)} icon={TrendingUp} tone="green" />
-        <StatCard label="Mention" value={data.mention || '—'} icon={Award} tone="blue" />
-        <StatCard
-          label={data.compensation ? 'Modules acquis par compensation' : 'Modules validés'}
-          value={data.compensation ? `${donnees.modules?.length || 0} / ${donnees.modules?.length || 0}` : `${donnees.module_valides || 0} / ${donnees.modules?.length || 0}`}
-          icon={BookOpen} />
-        <StatCard label="Décision du jury" value={data.decision_finale ? libelle(data.decision_finale) : 'En attente'} icon={GraduationCap} tone="amber" />
-      </div>
+      <SyntheseResultat data={data} />
+      {data.historique?.length > 0 && (
+        <div className="mt-6">
+          <FriseParcours historique={data.historique} bilans={data.bilans_annuels} sessionActive={data.session_id} onChoisir={setSessionId} />
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
@@ -178,7 +207,7 @@ export function ResultatsEtudiantPage() {
               { key: 'code', label: 'Code' },
               { key: 'nom', label: 'Module' },
               { key: 'coefficient', label: 'Coef.' },
-              { key: 'moyenne', label: 'Moyenne', render: (m) => formatNote(m.moyenne) },
+              { key: 'moyenne', label: 'Moyenne', render: (m) => <NoteColoree valeur={m.moyenne} suffixe="" /> },
               { key: 'complet', label: 'État', render: (m) => <StatusBadge value={m.complet ? 'valide' : 'incomplet'} /> },
             ]}
           />
@@ -246,12 +275,12 @@ export function RelevePage() {
             { key: 'nom', label: 'Module' },
             { key: 'code', label: 'Code' },
             { key: 'coefficient', label: 'Coef.' },
-            { key: 'moyenne', label: '/20', render: (m) => formatNote(m.moyenne) },
+            { key: 'moyenne', label: '/20', render: (m) => <NoteColoree valeur={m.moyenne} suffixe="" /> },
           ]} />
           <div className="mt-6 space-y-2 rounded-lg bg-slate-50 p-4 text-sm">
-            <p><span className="text-slate-500">Moyenne générale pondérée :</span> <strong className="text-lg">{formatNote(data.donnees?.moyenne_generale)} / 20</strong></p>
-            <p><span className="text-slate-500">Mention :</span> <strong>{data.mention}</strong></p>
-            <p><span className="text-slate-500">Décision du jury :</span> <strong>{data.decision_finale ? libelle(data.decision_finale) : 'En attente'}</strong></p>
+            <p><span className="text-slate-500">Moyenne générale pondérée :</span> <NoteColoree valeur={data.donnees?.moyenne_generale} className="text-lg" /></p>
+            <p className="flex items-center gap-2"><span className="text-slate-500">Mention :</span> <MentionBadge mention={data.mention} /></p>
+            <p className="flex items-center gap-2"><span className="text-slate-500">Décision du jury :</span> <DecisionBadge value={data.decision_finale} compensation={Boolean(data.compensation)} vide="En attente" /></p>
             {data.compensation && (
               <p><span className="text-slate-500">Validé par compensation :</span> <strong>avec le {data.compensation.semestre} (moyenne annuelle {formatNote(data.compensation.moyenne_annuelle)})</strong></p>
             )}

@@ -8,7 +8,8 @@ import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageH
 import { useToast } from '../../hooks/useToast';
 import { useCollection } from '../../hooks/useApi';
 import api, { downloadFile } from '../../lib/api';
-import { formatDate, formatNote, libelle, libelleDecisionProposee } from '../../lib/format';
+import { DecisionBadge, MentionBadge, NoteColoree } from '../../components/Resultats';
+import { formatDate, libelle } from '../../lib/format';
 import * as config from './configs';
 
 export const EtudiantsPage = () => <CrudPage config={config.ETUDIANTS} />;
@@ -193,10 +194,10 @@ export function SessionsPage({ lectureSeule = false }) {
             columns={[
               { key: 'matricule', label: 'Matricule' },
               { key: 'nom_complet', label: 'Étudiant' },
-              { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
-              { key: 'mention', label: 'Mention' },
-              { key: 'decision_proposee', label: 'Proposée', render: (d) => libelleDecisionProposee(d) },
-              { key: 'decision_finale', label: 'Finale', render: (d) => <StatusBadge value={d.decision_finale} /> },
+              { key: 'moyenne_generale', label: 'Moyenne', render: (d) => <NoteColoree valeur={d.moyenne_generale} suffixe="" /> },
+              { key: 'mention', label: 'Mention', render: (d) => <MentionBadge mention={d.mention} /> },
+              { key: 'decision_proposee', label: 'Proposée', render: (d) => <DecisionBadge value={d.decision_proposee} compensation={Boolean(d.resultat_snapshot?.compensation)} /> },
+              { key: 'decision_finale', label: 'Finale', render: (d) => <DecisionBadge value={d.decision_finale} /> },
               { key: 'est_validee', label: 'Validée', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]}
           />
@@ -251,9 +252,9 @@ export function ResultatsAdminPage() {
               { key: 'matricule', label: 'Matricule' },
               { key: 'nom_complet', label: 'Étudiant' },
               { key: 'session', label: 'Session', render: (d) => d.session ? `${d.session.filiere?.nom || ''} · ${d.session.semestre?.nom || ''}` : '—' },
-              { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
-              { key: 'mention', label: 'Mention' },
-              { key: 'decision_finale', label: 'Décision', render: (d) => <StatusBadge value={d.decision_finale} /> },
+              { key: 'moyenne_generale', label: 'Moyenne', render: (d) => <NoteColoree valeur={d.moyenne_generale} suffixe="" /> },
+              { key: 'mention', label: 'Mention', render: (d) => <MentionBadge mention={d.mention} /> },
+              { key: 'decision_finale', label: 'Décision', render: (d) => <DecisionBadge value={d.decision_finale} /> },
               { key: 'est_validee', label: 'Validation', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]}
             actions={(d) => <button type="button" onClick={() => telecharger(d.etudiant_id, d.matricule)} title="Télécharger le relevé" aria-label="Télécharger le relevé" className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><Download className="h-4 w-4" /></button>}
