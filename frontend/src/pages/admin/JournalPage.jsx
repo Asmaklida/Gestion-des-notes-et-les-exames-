@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Gavel, PenLine, UserCog } from 'lucide-react';
+import { ChevronDown, Gavel, MessageSquareWarning, PenLine, UserCog } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingSpinner } from '../../components/Feedback';
 import { FilterSelect, PageHeader, Pagination, SearchInput } from '../../components/Ui';
 import { useCollection, useDebounced } from '../../hooks/useApi';
@@ -10,6 +10,7 @@ const quand = (date) => new Date(date).toLocaleString('fr-FR', { dateStyle: 'med
 const CATEGORIES = {
   notes: { label: 'Notes', icone: PenLine, couleur: 'bg-indigo-50 text-indigo-600 ring-indigo-100' },
   deliberations: { label: 'Délibérations', icone: Gavel, couleur: 'bg-violet-50 text-violet-600 ring-violet-100' },
+  reclamations: { label: 'Réclamations', icone: MessageSquareWarning, couleur: 'bg-amber-50 text-amber-600 ring-amber-100' },
   comptes: { label: 'Comptes', icone: UserCog, couleur: 'bg-slate-100 text-slate-600 ring-slate-200' },
 };
 
@@ -20,6 +21,9 @@ const TON_ACTION = {
   'note.modifiee': 'bg-amber-50 text-amber-700',
   'note.supprimee': 'bg-rose-50 text-rose-700',
   'decision.rouverte': 'bg-rose-50 text-rose-700',
+  'reclamation.acceptee': 'bg-emerald-50 text-emerald-700',
+  'reclamation.rejetee': 'bg-rose-50 text-rose-700',
+  'resultat.rectifie': 'bg-amber-50 text-amber-700',
   'compte.desactive': 'bg-rose-50 text-rose-700',
 };
 

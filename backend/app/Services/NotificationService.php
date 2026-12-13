@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Examen;
 use App\Models\Inscription;
+use App\Models\Reclamation;
 use App\Models\SessionDeliberation;
 use App\Models\User;
 use App\Notifications\NotificationApplication;
@@ -89,6 +90,57 @@ class NotificationService
             'Nouvel examen',
             "{$module->nom} : {$this->libelleExamen($examen)}".($details ? ', '.implode(', ', $details) : '').'.',
             '/etudiant/examens',
+        ));
+    }
+
+    /** Nouvelle réclamation : l'enseignant du module. */
+    public function reclamationDeposee(Reclamation $reclamation): void
+    {
+        $reclamation->loadMissing('note.examen.affectation.enseignant.user', 'note.examen.affectation.module', 'etudiant.user');
+        $examen = $reclamation->note->examen;
+        $enseignant = $examen->affectation?->enseignant?->user;
+        if (! $enseignant || ! $enseignant->is_active) {
+            return;
+        }
+
+        $this->envoyer(collect([$enseignant]), new NotificationApplication(
+            'reclamation_deposee',
+            'Nouvelle réclamation',
+            "{$reclamation->etudiant->nom_complet} conteste sa note de {$examen->affectation->module->nom} ({$this->libelleExamen($examen)}).",
+            '/enseignant/reclamations',
+        ));
+    }
+
+    /** Réclamation traitée : l'étudiant ; si son résultat publié change, le jury de la session aussi. */
+    public function reclamationTraitee(Reclamation $reclamation): void
+    {
+        $reclamation->loadMissing('note.examen.affectation.module', 'etudiant.user');
+        $module = $reclamation->note->examen->affectation->module->nom;
+        $acceptee = $reclamation->statut === 'acceptee';
+
+        $etudiant = $reclamation->etudiant->user;
+        if ($etudiant?->is_active) {
+            $this->envoyer(collect([$etudiant]), new NotificationApplication(
+                'reclamation_traitee',
+                $acceptee ? 'Réclamation acceptée' : 'Réclamation rejetée',
+                $acceptee
+                    ? "Votre note de {$module} a été corrigée".(! empty($reclamation->rectification) ? ' et votre résultat mis à jour.' : '.')
+                    : "Votre réclamation sur {$module} a été examinée : la note est maintenue.",
+                '/etudiant/reclamations',
+            ));
+        }
+
+        $sessions = collect($reclamation->rectification ?? [])->pluck('session_id')->unique();
+        if ($sessions->isEmpty()) {
+            return;
+        }
+        $jury = User::where('is_active', true)
+            ->whereHas('sessionsJury', fn ($q) => $q->whereIn($q->getModel()->getQualifiedKeyName(), $sessions))->get();
+        $this->envoyer($jury, new NotificationApplication(
+            'resultat_rectifie',
+            'Résultat rectifié',
+            "Le résultat de {$reclamation->etudiant->nom_complet} a été rectifié après une réclamation acceptée sur {$module}.",
+            '/jury/resultats',
         ));
     }
 

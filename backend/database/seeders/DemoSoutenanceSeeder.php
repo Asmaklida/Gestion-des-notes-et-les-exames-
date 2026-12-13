@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Examen;
 use App\Models\Inscription;
 use App\Models\Note;
+use App\Models\Reclamation;
 use App\Models\SessionDeliberation;
 use App\Services\NotificationService;
 
@@ -33,8 +34,35 @@ class DemoSoutenanceSeeder extends SeederDemo
         $this->call(HistoriqueDemoSeeder::class);
         $this->completerSessionJury();
         $this->remplirCloches($service);
+        $this->deposerReclamation($service);
         // Le journal reprend aussi la promotion 2025-2026 et la session complétée.
         $this->call(JournalDemoSeeder::class);
+    }
+
+    /**
+     * Réclamation en attente pour l'enseignant : Ayoub Benali conteste son devoir de
+     * Programmation Web (Karim Benali). Si elle est acceptée, son résultat publié est rectifié.
+     */
+    private function deposerReclamation(NotificationService $service): void
+    {
+        $note = Note::whereHas('etudiant', fn ($q) => $q->where('matricule', 'ENF-2026-001'))
+            ->where('statut', 'valide')
+            ->whereHas('examen', fn ($q) => $q->where('type', 'devoir')
+                ->whereHas('affectation.module', fn ($m) => $m->where('code', 'M101')))
+            ->first();
+        if (! $note || Reclamation::where('note_id', $note->id)->exists()) {
+            return;
+        }
+
+        $reclamation = Reclamation::create([
+            'etudiant_id' => $note->etudiant_id,
+            'note_id' => $note->id,
+            'motif' => 'Bonjour Monsieur, je pense que l’exercice 2 de mon devoir n’a pas été compté : la copie rendue n’a aucune note sur cette page. Pourriez-vous vérifier ?',
+            'statut' => 'en_attente',
+            'ancienne_valeur' => $note->valeur,
+            'ancienne_absence' => (bool) $note->absence,
+        ]);
+        $service->reclamationDeposee($reclamation);
     }
 
     /** Session Gestion des Entreprises : toutes les notes des examens passés saisies et validées. */

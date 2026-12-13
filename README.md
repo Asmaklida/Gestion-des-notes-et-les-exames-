@@ -25,6 +25,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - un e-mail « Vos résultats sont publiés » à chaque étudiant au moment de la publication (lien vers ses résultats, sans aucune note), envoyé en arrière-plan ;
 - des relevés et procès-verbaux PDF à l’allure officielle : en-tête de l’établissement, moyennes colorées, badges de mention et de décision, cases de signature ;
 - un journal d’activité pour l’administrateur : qui a saisi, corrigé ou validé une note, modifié une décision ou publié une session, et quand (ancienne et nouvelle valeur, justification) ; entrées impossibles à modifier ou supprimer ;
+- des réclamations : l’étudiant conteste une note publiée (15 jours, une par note), l’enseignant accepte en corrigeant ou rejette ; une correction rectifie le résultat publié, avec notification de l’étudiant et du jury, mention sur le relevé et trace dans le journal ;
 - l’import des notes depuis Excel ou CSV : modèle pré-rempli par examen, lecture vérifiée ligne par ligne (matricule, note 0–20, `ABS`, doublons), notes placées dans la grille pour relecture avant brouillon ou validation ;
 - une photo de profil pour chaque utilisateur, recadrée et réencodée par le serveur (JPG, PNG ou WebP, 2 Mo au plus) ;
 - l’accessibilité : contrôle automatique WCAG 2.1 A/AA, navigation complète au clavier, annonces pour les lecteurs d’écran ;

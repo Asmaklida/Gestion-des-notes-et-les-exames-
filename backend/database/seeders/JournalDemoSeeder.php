@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Examen;
 use App\Models\JournalActivite;
+use App\Models\Reclamation;
 use App\Models\SessionDeliberation;
 use App\Models\User;
 use App\Services\JournalService;
@@ -52,6 +53,15 @@ class JournalDemoSeeder extends SeederDemo
                     'Résultats publiés — '.$journal->libelleSession($session).' · '
                         .$session->deliberations()->count().' étudiant(s)', $session,
                     Carbon::parse($session->published_at));
+            });
+
+        Reclamation::with(['etudiant.user', 'note.examen.affectation.module'])->get()
+            ->each(function (Reclamation $reclamation) use ($journal, &$lignes) {
+                $note = $reclamation->note;
+                $this->ajouter($lignes, $reclamation->etudiant->user, 'reclamation.deposee',
+                    'Réclamation de '.$reclamation->etudiant->nom_complet.' sur sa note ('
+                        .JournalService::valeurNote($note->valeur, (bool) $note->absence).') — '.$journal->libelleExamen($note->examen),
+                    $reclamation, now()->subMinutes(2));
             });
 
         foreach (array_chunk($lignes, 200) as $lot) {

@@ -10,7 +10,8 @@ import { useApi, useCollection } from '../../hooks/useApi';
 import { downloadFile } from '../../lib/api';
 import { ETABLISSEMENT } from '../../lib/etablissement';
 import { DecisionBadge, FriseParcours, JaugeMoyenne, MentionBadge, NoteColoree } from '../../components/Resultats';
-import { formatDate, formatNote, libelle } from '../../lib/format';
+import { formatDate, formatNote, libelle, libelleEpreuve } from '../../lib/format';
+import { ReclamerModal } from '../ReclamationsPages';
 
 function ResultatIndisponible({ message }) {
   return (
@@ -45,6 +46,21 @@ function useMesResultats() {
   const [sessionId, setSessionId] = useState('');
   const api = useApi('/resultats/mes-resultats', sessionId ? { session_id: sessionId } : null);
   return { ...api, sessionId, setSessionId };
+}
+
+/** Résultat recalculé après une réclamation acceptée (correction d'une note publiée). */
+function Rectifications({ rectifications }) {
+  if (!rectifications?.length) return null;
+  return (
+    <div className="mt-6 space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      {rectifications.map((r) => (
+        <p key={r.le}>
+          <strong>Résultat rectifié le {formatDate(r.le)}</strong> après une réclamation acceptée : moyenne {formatNote(r.ancienne_moyenne)} → <strong>{formatNote(r.nouvelle_moyenne)}</strong>
+          {r.ancienne_decision !== r.nouvelle_decision && <>, décision {libelle(r.ancienne_decision)} → <strong>{libelle(r.nouvelle_decision)}</strong></>}.
+        </p>
+      ))}
+    </div>
+  );
 }
 
 function NoteCompensation({ compensation }) {
@@ -156,6 +172,7 @@ export function ExamensEtudiantPage() {
 
 export function NotesEtudiantPage() {
   const { items, loading, error, reload } = useCollection('/notes', { per_page: 100 });
+  const [contestee, setContestee] = useState(null);
   const { data: resultat } = useApi('/resultats/mes-resultats');
   if (error) return <ErrorState message={error} onRetry={reload} />;
   return (
@@ -168,14 +185,20 @@ export function NotesEtudiantPage() {
             data={items}
             emptyMessage="Aucune note publiée pour le moment."
             columns={[
-              { key: 'examen', label: 'Module' },
+              { key: 'examen', label: 'Module', render: (n) => (<div><p className="font-medium text-slate-800">{n.examen}</p><p className="text-xs text-slate-500">{libelleEpreuve(n)}</p></div>) },
               { key: 'valeur', label: 'Note', render: (n) => <NoteColoree valeur={n.valeur} absence={n.absence} /> },
               { key: 'commentaire', label: 'Observation' },
               { key: 'validated_at', label: 'Validée le', render: (n) => formatDate(n.validated_at) },
+              {
+                key: 'reclamation', label: 'Réclamation', render: (n) => (n.reclamation
+                  ? <StatusBadge value={n.reclamation.statut}>{libelle(n.reclamation.statut)}</StatusBadge>
+                  : <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={() => setContestee(n)}>Contester</Button>),
+              },
             ]}
           />
         )}
       </section>
+      <ReclamerModal note={contestee} onClose={() => setContestee(null)} onEnvoyee={() => { setContestee(null); reload(); }} />
     </>
   );
 }
@@ -192,6 +215,7 @@ export function ResultatsEtudiantPage() {
     <>
       <PageHeader title="Mes résultats" subtitle={`${data.inscription?.filiere} · ${data.inscription?.semestre} · ${data.inscription?.annee_universitaire}`} actions={selecteur} />
       <SyntheseResultat data={data} />
+      <Rectifications rectifications={data.rectifications} />
       {data.historique?.length > 0 && (
         <div className="mt-6">
           <FriseParcours historique={data.historique} bilans={data.bilans_annuels} sessionActive={data.session_id} onChoisir={setSessionId} />

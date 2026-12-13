@@ -40,6 +40,10 @@ const SessionsPage = aLaDemande(admin, 'SessionsPage');
 const ResultatsAdminPage = aLaDemande(admin, 'ResultatsAdminPage');
 const RapportsPage = aLaDemande(admin, 'RapportsPage');
 const JournalPage = aLaDemande(() => import('./pages/admin/JournalPage'), 'JournalPage');
+const reclamations = () => import('./pages/ReclamationsPages');
+const ReclamationsAdminPage = aLaDemande(reclamations, 'ReclamationsAdminPage');
+const ReclamationsEnseignantPage = aLaDemande(reclamations, 'ReclamationsEnseignantPage');
+const MesReclamationsPage = aLaDemande(reclamations, 'MesReclamationsPage');
 const ModulesEnseignantPage = aLaDemande(enseignant, 'ModulesPage');
 const ExamensEnseignantPage = aLaDemande(enseignant, 'ExamensPage');
 const SaisieNotesPage = aLaDemande(enseignant, 'SaisieNotesPage');
@@ -94,6 +98,7 @@ export default function App() {
           <Route path="/admin/sessions" element={<SessionsPage />} />
           <Route path="/admin/resultats" element={<ResultatsAdminPage />} />
           <Route path="/admin/journal" element={<JournalPage />} />
+          <Route path="/admin/reclamations" element={<ReclamationsAdminPage />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['enseignant']}><Outlet /></ProtectedRoute>}>
@@ -102,6 +107,7 @@ export default function App() {
           <Route path="/enseignant/examens" element={<ExamensEnseignantPage />} />
           <Route path="/enseignant/saisie-notes" element={<SaisieNotesPage />} />
           <Route path="/enseignant/historique-notes" element={<HistoriqueNotesPage />} />
+          <Route path="/enseignant/reclamations" element={<ReclamationsEnseignantPage />} />
           <Route path="/enseignant/statistiques" element={<StatistiquesEnseignantPage />} />
         </Route>
 
@@ -122,6 +128,7 @@ export default function App() {
           <Route path="/etudiant/notes" element={<NotesEtudiantPage />} />
           <Route path="/etudiant/resultats" element={<ResultatsEtudiantPage />} />
           <Route path="/etudiant/releve" element={<RelevePage />} />
+          <Route path="/etudiant/reclamations" element={<MesReclamationsPage />} />
         </Route>
 
         <Route path="/profil" element={<Profil />} />

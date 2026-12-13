@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\FiliereController;
 use App\Http\Controllers\Api\JournalController;
 use App\Http\Controllers\Api\JuryController;
+use App\Http\Controllers\Api\ReclamationController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\MotDePasseController;
 use App\Http\Controllers\Api\NoteController;
@@ -63,6 +64,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exports/releve/{id}', [ExportController::class, 'releve']);
 
     // Déclaré avant /resultats/{id} pour éviter une correspondance d'URL.
+    Route::get('/reclamations', [ReclamationController::class, 'index'])->middleware('role:etudiant,enseignant,administrateur');
+    Route::post('/reclamations', [ReclamationController::class, 'store'])->middleware(['role:etudiant', 'throttle:10,1']);
+    Route::post('/reclamations/{id}/traiter', [ReclamationController::class, 'traiter'])->middleware('role:enseignant,administrateur');
+
     Route::middleware('role:etudiant')->group(function () {
         Route::get('/resultats/mes-resultats', [ResultatController::class, 'mesResultats']);
     });

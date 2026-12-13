@@ -16,6 +16,9 @@ const TONES = {
   termine: 'bg-emerald-50 text-emerald-700',
   programme: 'bg-blue-50 text-blue-700',
   normale: 'bg-slate-100 text-slate-700',
+  en_attente: 'bg-amber-50 text-amber-700',
+  acceptee: 'bg-emerald-50 text-emerald-700',
+  rejetee: 'bg-red-50 text-red-700',
 };
 
 export function StatusBadge({ value, children }) {

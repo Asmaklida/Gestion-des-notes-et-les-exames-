@@ -61,6 +61,7 @@ class NoteController extends Controller
                     ->get();
 
                 $query->where('etudiant_id', $etudiant->id)->where('statut', 'valide');
+                $query->with('reclamation');
                 $this->restreindreAuxSessions($query, $sessions);
             }
         } elseif ($user->estJury()) {
