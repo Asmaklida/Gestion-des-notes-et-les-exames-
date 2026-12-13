@@ -177,6 +177,7 @@ Le contrôle d’accès est appliqué **deux fois** : `ProtectedRoute` et la con
 
 - Les notes sont comprises entre **0 et 20** ; une absence est enregistrée explicitement (`absence = true`, `valeur = null`) et compte 0/20 une fois validée.
 - Une moyenne n’est calculée que si **toutes les notes exigées sont validées**. Sinon, le résultat est `incomplet` et la moyenne vaut `null` — jamais zéro.
+- Compensation annuelle (CNPN Licence, RG 10) : un semestre sous 10 est **admis par compensation** si la moyenne des deux semestres appariés (S1/S2) est ≥ 10 et qu’aucun module n’est sous 5 ; l’étudiant consulte l’historique de ses semestres publiés et le résultat de l’année. Données d’exemple : `php artisan db:seed --class=DemoSoutenanceSeeder` (promotion 2025-2026, `etudiant2025@example.com`).
 - Le rattrapage ne concerne que les étudiants qui y ont une note : on retient la **meilleure** des deux notes (configurable), une absence au rattrapage conserve la note normale, et il n’y a jamais de double comptage.
 - Décisions proposées : `admis` ≥ 10, `rattrapage` ≥ 8, `ajourne` < 8, avec règle de module obligatoire à 5. Un étudiant qui a déjà passé le rattrapage ne se voit jamais proposer un second rattrapage : il est `admis` ou `ajourne`.
 - Mentions : ≥ 16 Très bien, ≥ 14 Bien, ≥ 12 Assez bien, ≥ 10 Passable — uniquement pour une décision « Admis ».

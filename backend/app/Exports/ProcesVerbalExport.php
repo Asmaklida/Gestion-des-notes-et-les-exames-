@@ -33,7 +33,7 @@ class ProcesVerbalExport implements FromArray, ShouldAutoSize, WithHeadings, Wit
                 $d['nom_complet'],
                 $d['moyenne_generale'] ?? 'Résultat incomplet',
                 $d['mention'],
-                $d['decision_proposee'] ?? '',
+                ($d['decision_proposee'] ?? '').(! empty($d['resultat_snapshot']['compensation']) ? ' (par compensation)' : ''),
                 $d['decision_finale'] ?? '',
                 $d['est_validee'] ? 'Oui' : 'Non',
                 $d['justification'] ?? '',

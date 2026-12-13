@@ -36,6 +36,13 @@ return [
         'politique' => env('RATTRAPAGE_POLITIQUE', 'meilleure_note'),
     ],
 
+    'compensation' => [
+        // CNPN Licence 2014 (RG 10) : deux semestres appariés d'une même année
+        // (S1/S2, S3/S4, S5/S6) sont validés si la moyenne des deux est ≥ 10
+        // et qu'aucun module n'est sous la note éliminatoire (seuils.module_obligatoire).
+        'active' => (bool) env('COMPENSATION_SEMESTRES', true),
+    ],
+
     'decisions' => [
         'admis' => 'Admis',
         'rattrapage' => 'Rattrapage',

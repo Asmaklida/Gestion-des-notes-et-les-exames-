@@ -121,6 +121,20 @@ Two extra rules:
 
 **With the examples:** Ayoub 14,83 → **Admis**. Amine 8,40 → **Rattrapage** (between 8 and 10).
 
+### Compensation between S1 and S2 (compensation)
+
+The two semesters of a year go together (S1/S2, S3/S4, S5/S6). A semester proposed as Rattrapage or Ajourné becomes **Admis (par compensation)** when:
+
+- the average of the two semesters is **≥ 10**, and
+- **no module** in either semester is under 5.
+
+Annual average = (S1 average + S2 average) / 2.
+
+**Example from the demo (Yasmine Alaoui, 2025-2026):** S1 = 11,67, S2 = 8,73 → (11,67 + 8,73) / 2 = **10,20** ≥ 10 and no module under 5 → S2 **Admis par compensation**, year validated.
+**Counter-example (Kenza Bennani):** S2 = 6,40 with a module at 4 → no compensation, S2 **Ajourné**, year not validated.
+
+<span class="why">This is rule RG 10 of the Licence national standards (CNPN 2014). The jury can still change the decision.</span>
+
 ---
 
 ## 5. Mention
@@ -177,8 +191,8 @@ A mention is only given to an **admitted** student: no "Bien" next to "Rattrapag
 
 | What | File |
 | --- | --- |
-| Module and semester averages, decision, mention, rattrapage | `backend/app/Services/CalculMoyenneService.php` |
+| Module and semester averages, decision, mention, rattrapage, compensation rule | `backend/app/Services/CalculMoyenneService.php` |
 | Thresholds, mentions, rattrapage policy | `backend/config/academique.php` |
 | Preparation, jury changes, validation, publication | `backend/app/Services/DeliberationService.php` |
-| One student's full result | `backend/app/Services/ResultatService.php` |
+| One student's full result, compensation, history, annual result | `backend/app/Services/ResultatService.php` |
 | Dashboard statistics | `backend/app/Http/Controllers/Api/DashboardController.php` |

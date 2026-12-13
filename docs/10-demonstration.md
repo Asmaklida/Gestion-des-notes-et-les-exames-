@@ -33,6 +33,7 @@ Les phrases en *italique* sont à dire pendant la manipulation.
 | Étudiant (Développement Digital) | `etudiant@example.com` | Ayoub Benali |
 | Étudiant (Infrastructure Digitale) | `etudiant22@example.com` | Salma Berrabah |
 | Étudiant (Infrastructure Digitale) | `etudiant21@example.com` | Ilias Amrani |
+| Étudiante 2025-2026, S2 admis par compensation | `etudiant2025@example.com` | Yasmine Alaoui |
 
 ---
 

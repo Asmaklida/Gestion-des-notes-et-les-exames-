@@ -81,6 +81,21 @@ Exemple : moyenne générale 11,20 avec un module à 4,80 → **Rattrapage**, pa
 
 La mention suit la décision **finale** : si le jury admet un étudiant proposé en rattrapage, la mention correspondant à sa moyenne s’affiche (écran, espace étudiant, procès-verbal).
 
+### 4.1 Compensation entre semestres appariés (CNPN Licence 2014, RG 10)
+
+Les semestres d’une même année sont appariés : S1/S2, S3/S4, S5/S6. Un semestre proposé en `rattrapage` ou `ajourne` devient **`admis` par compensation** lorsque :
+
+1. l’étudiant est inscrit dans le semestre apparié, même filière, même année universitaire ;
+2. les deux semestres ont une moyenne (aucun résultat incomplet) ;
+3. **(moyenne S1 + moyenne S2) / 2 ≥ 10** ;
+4. aucun module des deux semestres n’est sous la note éliminatoire (**5**).
+
+Pour le semestre apparié, la moyenne retenue est celle de la délibération déjà calculée (sinon un calcul à la volée). Le snapshot de la délibération enregistre `compensation` (`semestre`, `moyenne_semestre`, `moyenne_annuelle`) ; le procès-verbal affiche « Admis (par compensation) ». Comme pour toute proposition, **le jury garde le dernier mot**. Pas de mention pour un semestre sous 10 admis par compensation.
+
+Exemple (seeder `HistoriqueDemoSeeder`) : S1 = 11,67, S2 = 8,73, aucun module sous 5 → moyenne annuelle 10,20 → S2 **Admis par compensation**.
+
+La règle se désactive avec `COMPENSATION_SEMESTRES=false` (`config/academique.php`).
+
 ## 5. Délibérations
 
 1. **Préparation** : `preparerSession()` sélectionne les étudiants inscrits pour la filière, le semestre et l’année de la session, calcule leurs données, puis crée ou met à jour une délibération avec une proposition et un snapshot. La session passe de `brouillon` à `en_cours`.
@@ -98,6 +113,8 @@ La mention suit la décision **finale** : si le jury admet un étudiant proposé
 ## 7. Visibilité étudiant
 
 `resultatPourEtudiant()` cherche la dernière session **publiée** correspondant à l’inscription de l’étudiant. Sans session publiée, la réponse indique `disponible: false` et un message, sans exposer de moyenne ni de décision. Aucun résultat d’un autre étudiant n’est accessible via cette route.
+
+**Historique** : la réponse liste aussi (`historique`) toutes les sessions publiées où l’étudiant a une délibération. Le paramètre `session_id` (résultats et relevé) affiche l’une d’elles ; une session qui n’est pas dans cette liste renvoie `disponible: false`. Quand les deux semestres d’une année sont publiés, `annuel` donne la moyenne annuelle et le mode de validation : `normale`, `compensation`, `jury` ou non validée.
 
 ## 8. Vérification automatisée
 

@@ -43,6 +43,18 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The official transcript, generated from the published results.</span>
 6. **Se déconnecter**.
 
+### Bonus — history and compensation: `etudiant2025@example.com` (Yasmine Alaoui)
+
+1. Log in → click **Mes résultats**.
+   <span class="why">Her Semestre 2 average is 8,73, under 10, yet she is **Admis**: the blue box says "Semestre validé par compensation". Her S1 was 11,67, so the annual average is (11,67 + 8,73) / 2 = 10,20 ≥ 10 and no module is under 5.</span>
+2. Look at the card **Résultat de l'année 2025-2026** → "Année validée par compensation".
+   <span class="why">Once both semesters of a year are published, the app shows the year result.</span>
+3. In the list at the top right, choose **Semestre 1 · 2025-2026**.
+   <span class="why">A student can open any of their published semesters, not just the latest one.</span>
+4. Click **Relevé de notes** → choose a semester → **PDF**.
+   <span class="why">The transcript of the chosen semester, with the compensation and the annual average.</span>
+5. **Se déconnecter**.
+
 ## Teacher — `enseignant@example.com` (Karim Benali)
 
 1. Click **Mes modules**, then **Mes examens** (quick look).

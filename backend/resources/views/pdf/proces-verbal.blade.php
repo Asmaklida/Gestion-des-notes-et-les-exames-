@@ -64,7 +64,7 @@
                 @endphp
                 {{ $mention }}
             </td>
-            <td>{{ $deliberation->decision_proposee ? config('academique.decisions.'.$deliberation->decision_proposee) : '—' }}</td>
+            <td>{{ $deliberation->decision_proposee ? config('academique.decisions.'.$deliberation->decision_proposee) : '—' }}{{ !empty($deliberation->resultat_snapshot['compensation']) ? ' (par compensation)' : '' }}</td>
             <td>{{ $deliberation->decision_finale ? config('academique.decisions.'.$deliberation->decision_finale) : '—' }}</td>
             <td>{{ $deliberation->justification ?? $deliberation->observation ?? '' }}</td>
         </tr>

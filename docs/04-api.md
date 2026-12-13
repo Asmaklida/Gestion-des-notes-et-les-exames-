@@ -68,7 +68,7 @@ Codes utilisés : `200` OK, `201` création, `401` non authentifié, `403` rôle
 | GET | `/notes` | Notes visibles selon le rôle |
 | GET | `/notes/{id}` | Détail d’une note (policy) |
 | GET | `/filieres`, `/semestres`, `/annees-universitaires`, `/modules` | Listes de référence |
-| GET | `/exports/releve/{etudiant_id}` | Relevé PDF ou Excel (`?format=pdf\|xlsx`) |
+| GET | `/exports/releve/{etudiant_id}` | Relevé PDF ou Excel (`?format=pdf\|xlsx`, `&session_id=` optionnel) |
 
 ### Administrateur
 
@@ -125,7 +125,7 @@ Exemple de création :
 
 | Méthode | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/resultats/mes-resultats` | Résultats publiés de l’étudiant connecté |
+| GET | `/resultats/mes-resultats` | Résultats publiés de l’étudiant connecté (`?session_id=` pour un semestre de son historique) ; inclut `historique`, `compensation`, `annuel` |
 
 Cette route est déclarée avant `/resultats/{id}` pour éviter toute confusion d’URL. Si aucune session n’est publiée pour l’étudiant, la réponse contient `data.disponible = false` et un message, sans exposer de moyenne.
 

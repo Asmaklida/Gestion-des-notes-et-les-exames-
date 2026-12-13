@@ -57,3 +57,10 @@ export const libelleEpreuve = (note) => [
   note?.type_examen ? libelle(note.type_examen) : null,
   note?.session_examen === 'rattrapage' ? 'rattrapage' : null,
 ].filter(Boolean).join(' · ');
+
+// Décision proposée d’une délibération, avec la mention « par compensation »
+// quand la règle des semestres appariés (S1/S2) l’a rendue admis.
+export const libelleDecisionProposee = (deliberation) => {
+  const texte = libelle(deliberation?.decision_proposee);
+  return deliberation?.resultat_snapshot?.compensation ? `${texte} (par compensation)` : texte;
+};
