@@ -36,6 +36,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
    - ajoutez éventuellement un commentaire ;
    - cliquez sur **Brouillon** pour enregistrer sans figer, puis sur **Valider** une fois toutes les lignes renseignées.
    - Les notes validées apparaissent en vert et ne sont plus modifiables par l’enseignant.
+   - **Import Excel** : **Modèle Excel** télécharge la liste des étudiants de l’examen (matricule, nom, prénom, note, absent, commentaire). Remplissez-la, puis **Importer un fichier** (`.xlsx`, `.xls` ou `.csv`, 2 Mo au plus). Les notes reconnues remplissent la grille, marquées « importée » ; un encadré liste les lignes à corriger (matricule inconnu, note hors de 0–20, doublon…) et les lignes ignorées (note déjà validée). **Rien n’est enregistré** avant **Brouillon** ou **Valider**. Formats acceptés : `12,5` ou `12.5` ; `ABS` dans la colonne Note ou `oui` dans la colonne Absent pour une absence.
 4. **Historique des notes** permet de retrouver les notes saisies et leur état.
 5. **Statistiques** affiche la moyenne par module et la progression de la saisie, calculées à partir de la base.
 

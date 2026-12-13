@@ -53,6 +53,47 @@ test.describe('Enseignant : saisie des notes', () => {
   });
 });
 
+test.describe('Enseignant : import Excel des notes', () => {
+  test('modèle téléchargé, fichier importé dans la grille puis enregistré en brouillon', async ({ page }) => {
+    await connecterRole(page, 'enseignant');
+    await page.getByRole('link', { name: 'Saisie des notes' }).click();
+
+    // Programmation Web du 18/01/2027 : l’autre examen de cette date est validé par le test précédent.
+    await choisirOption(page.getByLabel('Examen'), /Programmation Web · 18\/01\/2027/);
+    const champsNote = page.locator('input[aria-label^="Note de"]');
+    await expect(champsNote.first()).toBeVisible();
+
+    // Le modèle Excel se télécharge.
+    const telechargement = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Modèle Excel' }).click();
+    expect((await telechargement).suggestedFilename()).toMatch(/\.xlsx$/);
+
+    // Fichier CSV « à la française » : point-virgule, virgule décimale, ABS.
+    const matricules = await page.locator('tbody td.font-mono').allInnerTexts();
+    const csv = [
+      'Matricule;Note /20;Absent (oui/non);Commentaire',
+      `${matricules[0]};15,5;non;Très bon travail`,
+      `${matricules[1]};ABS;;`,
+      'INCONNU-99;12;non;',
+    ].join('\r\n');
+    await page.getByLabel('Fichier de notes à importer').setInputFiles({ name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+
+    // Rapport : 2 notes placées, 1 ligne à corriger, rien n'est encore enregistré.
+    const rapport = page.getByRole('status').filter({ hasText: 'notes.csv' });
+    await expect(rapport).toContainText('2 note(s) placée(s) dans la grille, 1 ligne(s) à corriger');
+    await expect(rapport).toContainText('Ligne 4 : Matricule INCONNU-99');
+    await expect(champsNote.nth(0)).toHaveValue('15.5');
+    await expect(page.locator('input[aria-label^="Absence de"]').nth(1)).toBeChecked();
+    await expect(page.locator('input[aria-label^="Commentaire pour"]').first()).toHaveValue('Très bon travail');
+
+    // Le brouillon enregistre les notes importées.
+    await page.getByRole('button', { name: 'Brouillon' }).click();
+    await expect(notifications(page)).toContainText('Brouillon enregistré avec succès.');
+    await expect(rapport).toHaveCount(0);
+    await expect(champsNote.nth(0)).toHaveValue('15.5');
+  });
+});
+
 test.describe('Enseignant : profil', () => {
   test('le téléphone enregistré s’affiche et se met à jour', async ({ page }) => {
     await connecterRole(page, 'enseignant');

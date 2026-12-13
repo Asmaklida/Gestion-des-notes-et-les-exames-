@@ -76,6 +76,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/suivi-notes', [ExamenController::class, 'suivi']);
         Route::post('/notes', [NoteController::class, 'store']);
         Route::post('/notes/valider', [NoteController::class, 'valider']);
+        Route::get('/examens/{id}/modele-notes', [NoteController::class, 'modele']);
+        Route::post('/examens/{id}/import-notes', [NoteController::class, 'importer']);
         Route::put('/notes/{id}', [NoteController::class, 'update']);
         Route::delete('/notes/{id}', [NoteController::class, 'destroy']);
     });

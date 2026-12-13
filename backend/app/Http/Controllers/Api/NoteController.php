@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exports\ModeleNotesExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\NoteUpdateRequest;
 use App\Http\Requests\NotesRequest;
@@ -10,12 +11,14 @@ use App\Models\Examen;
 use App\Models\Note;
 use App\Models\SessionDeliberation;
 use App\Services\DeliberationService;
+use App\Services\ImportNotesService;
 use App\Services\NotificationService;
 use App\Services\ResultatService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Facades\Excel;
 
 class NoteController extends Controller
 {
@@ -247,6 +250,44 @@ class NoteController extends Controller
         $this->notifications->notesValidees($examen, $request->user());
 
         return ApiResponse::success(['count' => $count], $count.' note(s) validée(s) avec succès.');
+    }
+
+    /** Modèle Excel de l'examen : étudiants inscrits et notes déjà saisies. */
+    public function modele(Request $request, int $id, ImportNotesService $import)
+    {
+        $examen = Examen::with('affectation.module')->findOrFail($id);
+        $this->assertExamenModifiable($request->user(), $examen);
+
+        $nom = 'notes-'.$examen->affectation->module->code.'-'.$examen->date_examen?->format('Y-m-d').'.xlsx';
+
+        return Excel::download(new ModeleNotesExport($examen, $import), $nom);
+    }
+
+    /**
+     * Lit un fichier Excel ou CSV et renvoie les notes reconnues, sans rien
+     * enregistrer : l'enseignant les relit puis enregistre ou valide.
+     */
+    public function importer(Request $request, int $id, ImportNotesService $import)
+    {
+        $examen = Examen::with('affectation.module')->findOrFail($id);
+        $this->assertExamenModifiable($request->user(), $examen);
+
+        $request->validate([
+            'fichier' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:2048'],
+        ], [
+            'fichier.required' => 'Choisissez un fichier Excel ou CSV.',
+            'fichier.file' => 'Choisissez un fichier Excel ou CSV.',
+            'fichier.mimes' => 'Format non pris en charge : utilisez un fichier .xlsx, .xls ou .csv.',
+            'fichier.max' => 'Le fichier ne doit pas dépasser 2 Mo.',
+        ]);
+
+        $resultat = $import->analyser($examen, $request->file('fichier'), $request->user());
+        $nombre = count($resultat['notes']);
+
+        return ApiResponse::success(
+            $resultat,
+            $nombre.' note(s) lue(s) dans le fichier : vérifiez-les, puis enregistrez ou validez.'
+        );
     }
 
     /**

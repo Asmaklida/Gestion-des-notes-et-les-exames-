@@ -90,6 +90,8 @@ Codes utilisés : `200` OK, `201` création, `401` non authentifié, `403` rôle
 | GET | `/examens/{id}/etudiants` | Étudiants concernés et notes existantes |
 | POST | `/notes` | Enregistrement en lot (`validation: true\|false`) |
 | POST | `/notes/valider` | Validation d’un examen ou d’une sélection |
+| GET | `/examens/{id}/modele-notes` | Modèle Excel de saisie (étudiants de l’examen, notes déjà saisies) |
+| POST | `/examens/{id}/import-notes` | Lecture d’un fichier `fichier` (.xlsx, .xls, .csv) : renvoie `notes`, `erreurs`, `ignorees` **sans rien enregistrer** |
 | PUT | `/notes/{id}` | Modification d’une note |
 | DELETE | `/notes/{id}` | Suppression d’une note brouillon |
 
