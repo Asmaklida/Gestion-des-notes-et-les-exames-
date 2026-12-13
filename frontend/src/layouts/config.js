@@ -16,6 +16,8 @@ export const NAVIGATION = {
     { to: '/admin/suivi-notes', label: 'Suivi des notes', icon: 'Activity' },
     { to: '/admin/sessions', label: 'Sessions de délibération', icon: 'Gavel' },
     { to: '/admin/resultats', label: 'Résultats', icon: 'BarChart3' },
+    { section: 'Contrôle' },
+    { to: '/admin/journal', label: 'Journal d’activité', icon: 'History' },
   ],
   enseignant: [
     { to: '/enseignant/dashboard', label: 'Tableau de bord', icon: 'LayoutDashboard' },
@@ -75,4 +77,5 @@ export const LIBELLES_ROUTES = {
   notes: 'Notes',
   releve: 'Relevé de notes',
   profil: 'Mon profil',
+  journal: 'Journal d’activité',
 };

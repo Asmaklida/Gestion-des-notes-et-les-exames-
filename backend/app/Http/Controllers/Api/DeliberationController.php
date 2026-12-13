@@ -7,12 +7,21 @@ use App\Http\Requests\DeliberationRequest;
 use App\Http\Resources\DeliberationResource;
 use App\Models\Deliberation;
 use App\Services\DeliberationService;
+use App\Services\JournalService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 
 class DeliberationController extends Controller
 {
-    public function __construct(protected DeliberationService $deliberations) {}
+    public function __construct(
+        protected DeliberationService $deliberations,
+        protected JournalService $journal
+    ) {}
+
+    private function decision(?string $code): string
+    {
+        return $code ? config('academique.decisions.'.$code, $code) : '—';
+    }
 
     public function index(Request $request)
     {
@@ -62,6 +71,7 @@ class DeliberationController extends Controller
         $deliberation = Deliberation::with('session')->findOrFail($id);
         $this->authorize('modifier', $deliberation);
         $donnees = app(DeliberationRequest::class)->validated();
+        $avant = $deliberation->decision_finale ?? $deliberation->decision_proposee;
 
         $deliberation = $this->deliberations->modifierDecision(
             $deliberation,
@@ -69,6 +79,23 @@ class DeliberationController extends Controller
             $donnees['justification'] ?? null,
             $request->user()
         );
+
+        if ($avant !== $deliberation->decision_finale) {
+            $deliberation->loadMissing('etudiant.user');
+            $this->journal->enregistrer(
+                'decision.modifiee',
+                'Décision de '.$deliberation->etudiant->nom_complet.' : '.$this->decision($avant).' → '
+                    .$this->decision($deliberation->decision_finale).' — '.$this->journal->libelleSession($deliberation->session),
+                $deliberation,
+                [
+                    'avant' => $avant,
+                    'apres' => $deliberation->decision_finale,
+                    'proposee' => $deliberation->decision_proposee,
+                    'moyenne' => $deliberation->moyenne_generale === null ? null : (float) $deliberation->moyenne_generale,
+                    'justification' => $deliberation->justification,
+                ]
+            );
+        }
 
         return ApiResponse::success($this->ressource($deliberation), 'Décision mise à jour avec succès.');
     }
@@ -78,6 +105,13 @@ class DeliberationController extends Controller
         $deliberation = Deliberation::with('session')->findOrFail($id);
         $this->authorize('modifier', $deliberation);
         $deliberation = $this->deliberations->valider($deliberation, $request->user());
+        $deliberation->loadMissing('etudiant.user');
+        $this->journal->enregistrer(
+            'decision.validee',
+            'Décision de '.$deliberation->etudiant->nom_complet.' validée : '.$this->decision($deliberation->decision_finale)
+                .' — '.$this->journal->libelleSession($deliberation->session),
+            $deliberation
+        );
 
         return ApiResponse::success($this->ressource($deliberation), 'Décision validée avec succès.');
     }
@@ -87,6 +121,13 @@ class DeliberationController extends Controller
         $deliberation = Deliberation::with('session')->findOrFail($id);
         $this->authorize('modifier', $deliberation);
         $deliberation = $this->deliberations->rouvrir($deliberation);
+        $deliberation->loadMissing('etudiant.user');
+        $this->journal->enregistrer(
+            'decision.rouverte',
+            'Décision de '.$deliberation->etudiant->nom_complet.' rouverte pour modification — '
+                .$this->journal->libelleSession($deliberation->session),
+            $deliberation
+        );
 
         return ApiResponse::success($this->ressource($deliberation), 'Décision rouverte pour modification.');
     }

@@ -27,6 +27,8 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The admin plans the exams. The coefficient is used later to compute the weighted average.</span>
 5. Click **Enregistrer** → "Enregistrement créé."
    <span class="why">The exam is saved, and every student of this module automatically gets a "Nouvel examen" notification.</span>
+   Then click **Journal d'activité** (bottom of the menu) → filter **Catégorie** → *Délibérations*.
+   <span class="why">Every grade entry, correction, jury decision and publication is recorded: who, what, when. For a corrected grade it shows the old and new value; for a changed decision, the justification. Nobody can edit or delete it. If the Jury part was done before, Amine Benali's changed decision is at the top → **Voir le détail**.</span>
 6. **Se déconnecter**.
 
 ## Student — `etudiant@example.com` (Ayoub Benali)

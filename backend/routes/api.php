@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\EtudiantController;
 use App\Http\Controllers\Api\ExamenController;
 use App\Http\Controllers\Api\ExportController;
 use App\Http\Controllers\Api\FiliereController;
+use App\Http\Controllers\Api\JournalController;
 use App\Http\Controllers\Api\JuryController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\MotDePasseController;
@@ -99,6 +100,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/examens/{id}', [ExamenController::class, 'update']);
         Route::delete('/examens/{id}', [ExamenController::class, 'destroy']);
         Route::post('/deliberations/{id}/rouvrir', [DeliberationController::class, 'rouvrir']);
+        Route::get('/journal', [JournalController::class, 'index']);
+        Route::get('/journal/actions', [JournalController::class, 'actions']);
     });
 
     // Jury et administration

@@ -45,6 +45,7 @@ L'administrateur **prépare tout le référentiel** : qui étudie quoi, qui ense
 | 5 | **Examens** | **Nouvel examen** : affectation `M101 — Programmation Web`, date future, salle `B12`, type Examen, session Normale, coefficient `1`, statut **Programmé** → **Enregistrer** | *« Les étudiants concernés reçoivent immédiatement une notification. »* |
 | 6 | **Suivi des notes** | La progression de la validation par examen | *« L'administration voit quels examens sont encore en cours de saisie. »* |
 | 7 | **Sessions de délibération** → **Résultats** | Les sessions et leur statut (brouillon, en cours, publiée), puis les décisions | *« L'administrateur supervise, mais ce sont le jury et l'enseignant qui décident et valident. »* |
+| 8 | **Journal d'activité** | Les dernières entrées ; filtre **Catégorie** → Délibérations ; si le jury a déjà modifié une décision, **Voir le détail** | *« Chaque saisie, correction ou décision est tracée : qui, quoi, quand, avec l'ancienne et la nouvelle valeur. Personne ne peut effacer ou modifier le journal. »* |
 
 ---
 

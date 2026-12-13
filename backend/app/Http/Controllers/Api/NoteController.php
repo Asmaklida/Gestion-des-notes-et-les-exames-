@@ -7,11 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\NoteUpdateRequest;
 use App\Http\Requests\NotesRequest;
 use App\Http\Resources\NoteResource;
+use App\Models\Etudiant;
 use App\Models\Examen;
 use App\Models\Note;
 use App\Models\SessionDeliberation;
 use App\Services\DeliberationService;
 use App\Services\ImportNotesService;
+use App\Services\JournalService;
 use App\Services\NotificationService;
 use App\Services\ResultatService;
 use App\Support\ApiResponse;
@@ -25,7 +27,8 @@ class NoteController extends Controller
     public function __construct(
         protected ResultatService $resultats,
         protected DeliberationService $deliberations,
-        protected NotificationService $notifications
+        protected NotificationService $notifications,
+        protected JournalService $journal
     ) {}
 
     public function index(Request $request)
@@ -100,8 +103,9 @@ class NoteController extends Controller
 
         $validation = (bool) ($donnees['validation'] ?? false);
         $modifiees = [];
+        $changements = [];
 
-        DB::transaction(function () use ($donnees, $examen, $request, $validation, &$modifiees) {
+        DB::transaction(function () use ($donnees, $examen, $request, $validation, &$modifiees, &$changements) {
             foreach ($donnees['notes'] as $ligne) {
                 $existante = Note::where('examen_id', $examen->id)
                     ->where('etudiant_id', $ligne['etudiant_id'])->first();
@@ -135,11 +139,19 @@ class NoteController extends Controller
                 );
 
                 $modifiees[] = $note;
+
+                $avant = $existante ? JournalService::valeurNote($existante->valeur, (bool) $existante->absence) : null;
+                $apres = JournalService::valeurNote($absence ? null : $valeur, $absence);
+                if ($avant !== $apres) {
+                    $changements[$ligne['etudiant_id']] = ['avant' => $avant, 'apres' => $apres];
+                }
             }
 
             if ($validation) {
                 $this->resultats->recalculerApresNotes($modifiees, $this->deliberations);
             }
+
+            $this->journaliserLot($examen, $validation ? 'notes.validees' : 'notes.brouillon', count($modifiees), $changements);
         });
 
         if ($validation) {
@@ -176,6 +188,19 @@ class NoteController extends Controller
         }
 
         DB::transaction(function () use ($note, $donnees, $valeur, $absence, $request) {
+            $avant = JournalService::valeurNote($note->valeur, (bool) $note->absence);
+            $apres = JournalService::valeurNote($absence ? null : $valeur, $absence);
+            if ($avant !== $apres) {
+                $note->loadMissing('etudiant.user');
+                $this->journal->enregistrer(
+                    'note.modifiee',
+                    'Note de '.$note->etudiant->nom_complet.' : '.$avant.' → '.$apres.' — '.$this->journal->libelleExamen($note->examen)
+                        .($note->statut === 'valide' ? ' (note déjà validée)' : ''),
+                    $note,
+                    ['modifications' => [$this->ligneChangement($note->etudiant, $avant, $apres)]]
+                );
+            }
+
             $note->update([
                 'valeur' => $absence ? null : $valeur,
                 'absence' => $absence,
@@ -202,7 +227,16 @@ class NoteController extends Controller
             ]);
         }
 
-        $note->delete();
+        $note->loadMissing('etudiant.user');
+        DB::transaction(function () use ($note) {
+            $this->journal->enregistrer(
+                'note.supprimee',
+                'Note brouillon de '.$note->etudiant->nom_complet.' supprimée ('
+                    .JournalService::valeurNote($note->valeur, (bool) $note->absence).') — '.$this->journal->libelleExamen($note->examen),
+                $note->examen
+            );
+            $note->delete();
+        });
 
         return ApiResponse::success(null, 'Note supprimée avec succès.');
     }
@@ -235,7 +269,7 @@ class NoteController extends Controller
         }
 
         $count = 0;
-        DB::transaction(function () use ($notes, $request, &$count) {
+        DB::transaction(function () use ($notes, $request, $examen, &$count) {
             foreach ($notes as $note) {
                 $note->update([
                     'statut' => 'valide',
@@ -245,6 +279,7 @@ class NoteController extends Controller
                 $count++;
             }
             $this->resultats->recalculerApresNotes($notes, $this->deliberations);
+            $this->journaliserLot($examen, 'notes.validees', $count, []);
         });
 
         $this->notifications->notesValidees($examen, $request->user());
@@ -313,6 +348,40 @@ class NoteController extends Controller
                 }
             });
         });
+    }
+
+    /**
+     * Une entrée pour un enregistrement en lot, avec le détail des notes dont
+     * la valeur a changé (première saisie comprise).
+     *
+     * @param  array<int, array{avant: ?string, apres: string}>  $changements  par etudiant_id
+     */
+    private function journaliserLot(Examen $examen, string $action, int $nombre, array $changements): void
+    {
+        $etudiants = Etudiant::with('user')->whereIn('id', array_keys($changements))->get()->keyBy('id');
+        $lignes = [];
+        foreach ($changements as $etudiantId => $c) {
+            if ($etudiant = $etudiants->get($etudiantId)) {
+                $lignes[] = $this->ligneChangement($etudiant, $c['avant'], $c['apres']);
+            }
+        }
+
+        $corrigees = count(array_filter($lignes, fn ($l) => $l['avant'] !== null));
+        $description = ($action === 'notes.validees' ? $nombre.' note(s) validée(s)' : $nombre.' note(s) enregistrée(s) en brouillon')
+            .' — '.$this->journal->libelleExamen($examen)
+            .($corrigees > 0 ? ' · '.$corrigees.' note(s) modifiée(s)' : '');
+
+        $this->journal->enregistrer($action, $description, $examen, $lignes ? ['modifications' => $lignes] : []);
+    }
+
+    private function ligneChangement(Etudiant $etudiant, ?string $avant, string $apres): array
+    {
+        return [
+            'etudiant' => $etudiant->nom_complet,
+            'matricule' => $etudiant->matricule,
+            'avant' => $avant,
+            'apres' => $apres,
+        ];
     }
 
     private function assertExamenModifiable($user, Examen $examen): void

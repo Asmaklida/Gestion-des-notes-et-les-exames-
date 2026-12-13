@@ -15,6 +15,7 @@ class DatabaseSeeder extends SeederDemo
             ComptesDemoSeeder::class,
             DonneesAcademiquesSeeder::class,
             DeliberationSeeder::class,
+            JournalDemoSeeder::class,
         ]);
     }
 }
