@@ -100,6 +100,17 @@ L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seule
 
 **Si l'administrateur est passé avant** : la cloche contient aussi « Nouvel examen — Programmation Web… salle B12 », l'examen qu'il vient de créer.
 
+**Bonus — historique et compensation : `etudiant2025@example.com` (Yasmine Alaoui, promotion 2025-2026)**
+
+| Ordre | Menu | Ce qu'il faut montrer | À dire |
+| --- | --- | --- | --- |
+| 1 | **Mes résultats** | Semestre 2 : 8,73 mais **Admis**, encadré « Semestre validé par compensation » | *« S1 = 11,67 et S2 = 8,73 : la moyenne annuelle fait 10,20 et aucun module n'est sous 5, donc le S2 est compensé (CNPN Licence, RG 10). »* |
+| 2 | Carte **Résultat de l'année** | « Année validée par compensation » | *« Dès que les deux semestres sont publiés, l'année est calculée. »* |
+| 3 | Liste en haut à droite | Choisir **Semestre 1 · 2025-2026** | *« L'étudiant retrouve tous ses semestres publiés. »* |
+| 4 | **Relevé de notes** | Choisir un semestre → **PDF** | |
+
+Contre-exemple : `etudiant2025c@example.com` (Kenza Bennani) a un module à 4 en S2 → pas de compensation, **Ajourné**.
+
 ---
 
 ## Montrer les notifications en direct (optionnel, très parlant)

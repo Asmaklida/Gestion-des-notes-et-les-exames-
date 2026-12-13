@@ -57,6 +57,7 @@ class DeliberationService
                     'mention' => $donnees['mention'],
                     'modules' => $donnees['modules'],
                     'decision_proposee' => $donnees['decision_proposee'],
+                    'compensation' => $donnees['compensation'],
                     'calcule_le' => now()->toIso8601String(),
                 ];
 

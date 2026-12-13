@@ -8,7 +8,7 @@ import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageH
 import { useToast } from '../../hooks/useToast';
 import { useCollection } from '../../hooks/useApi';
 import api from '../../lib/api';
-import { formatDate, formatNote, libelle } from '../../lib/format';
+import { formatDate, formatNote, libelle, libelleDecisionProposee } from '../../lib/format';
 import { SessionsPage } from '../admin/AdminPages';
 
 export const JurySessionsPage = () => <SessionsPage />;
@@ -35,7 +35,7 @@ export function JuryResultatsPage() {
               { key: 'nom_complet', label: 'Étudiant' },
               { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
               { key: 'mention', label: 'Mention' },
-              { key: 'decision_proposee', label: 'Proposée', render: (d) => libelle(d.decision_proposee) },
+              { key: 'decision_proposee', label: 'Proposée', render: (d) => libelleDecisionProposee(d) },
               { key: 'decision_finale', label: 'Finale', render: (d) => <StatusBadge value={d.decision_finale} /> },
               { key: 'est_validee', label: 'Validation', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]}
@@ -107,7 +107,7 @@ export function PreparationPage() {
               { key: 'matricule', label: 'Matricule' },
               { key: 'nom_complet', label: 'Étudiant' },
               { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
-              { key: 'decision_proposee', label: 'Proposition', render: (d) => <StatusBadge value={d.decision_proposee} /> },
+              { key: 'decision_proposee', label: 'Proposition', render: (d) => <><StatusBadge value={d.decision_proposee} />{d.resultat_snapshot?.compensation && <span className="ml-1 text-xs text-sky-700">par compensation</span>}</> },
               { key: 'est_validee', label: 'État', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]} />
           ) : <EmptyState title="Aucun résultat" description="Lancez la préparation pour générer les délibérations." />}
@@ -206,7 +206,7 @@ export function ValidationPage() {
                 { key: 'matricule', label: 'Matricule' },
                 { key: 'nom_complet', label: 'Étudiant' },
                 { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
-                { key: 'decision_proposee', label: 'Proposée', render: (d) => libelle(d.decision_proposee) },
+                { key: 'decision_proposee', label: 'Proposée', render: (d) => libelleDecisionProposee(d) },
                 { key: 'decision_finale', label: 'Finale', render: (d) => <StatusBadge value={d.decision_finale} /> },
                 { key: 'justification', label: 'Justification', render: (d) => d.justification || '—' },
                 { key: 'est_validee', label: 'État', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
@@ -231,7 +231,7 @@ export function ValidationPage() {
         footer={<><Button variant="secondary" onClick={() => setEdition(null)}>Annuler</Button><Button type="submit" form="form-decision" disabled={envoi}>Enregistrer</Button></>}>
         <form id="form-decision" onSubmit={enregistrer} className="space-y-4">
           <div className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-            Moyenne : <strong>{formatNote(edition?.moyenne_generale)} / 20</strong> · Décision proposée : <strong>{libelle(edition?.decision_proposee)}</strong>
+            Moyenne : <strong>{formatNote(edition?.moyenne_generale)} / 20</strong> · Décision proposée : <strong>{libelleDecisionProposee(edition)}</strong>
           </div>
           <SelectInput label="Décision finale" value={form.decision_finale} onChange={(e) => setForm({ ...form, decision_finale: e.target.value })} options={[
             { value: 'admis', label: 'Admis' }, { value: 'rattrapage', label: 'Rattrapage' }, { value: 'ajourne', label: 'Ajourné' },

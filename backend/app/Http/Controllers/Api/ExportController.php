@@ -27,7 +27,8 @@ class ExportController extends Controller
             return ApiResponse::error('Vous ne pouvez télécharger que votre propre relevé de notes.', 403);
         }
 
-        $resultat = $this->resultats->resultatPourEtudiant($etudiant);
+        $sessionId = $request->filled('session_id') ? $request->integer('session_id') : null;
+        $resultat = $this->resultats->resultatPourEtudiant($etudiant, $sessionId);
         if (! $resultat['disponible']) {
             throw ValidationException::withMessages(['export' => $resultat['message']]);
         }
@@ -36,7 +37,7 @@ class ExportController extends Controller
 
         if ($format === 'xlsx') {
             return Excel::download(
-                new ReleveExport($etudiant->id, $this->resultats),
+                new ReleveExport($etudiant->id, $this->resultats, $sessionId),
                 'releve-'.$etudiant->matricule.'.xlsx'
             );
         }

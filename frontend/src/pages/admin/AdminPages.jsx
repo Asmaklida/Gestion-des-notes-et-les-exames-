@@ -8,7 +8,7 @@ import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageH
 import { useToast } from '../../hooks/useToast';
 import { useCollection } from '../../hooks/useApi';
 import api, { downloadFile } from '../../lib/api';
-import { formatDate, formatNote, libelle } from '../../lib/format';
+import { formatDate, formatNote, libelle, libelleDecisionProposee } from '../../lib/format';
 import * as config from './configs';
 
 export const EtudiantsPage = () => <CrudPage config={config.ETUDIANTS} />;
@@ -195,7 +195,7 @@ export function SessionsPage({ lectureSeule = false }) {
               { key: 'nom_complet', label: 'Étudiant' },
               { key: 'moyenne_generale', label: 'Moyenne', render: (d) => formatNote(d.moyenne_generale) },
               { key: 'mention', label: 'Mention' },
-              { key: 'decision_proposee', label: 'Proposée', render: (d) => libelle(d.decision_proposee) },
+              { key: 'decision_proposee', label: 'Proposée', render: (d) => libelleDecisionProposee(d) },
               { key: 'decision_finale', label: 'Finale', render: (d) => <StatusBadge value={d.decision_finale} /> },
               { key: 'est_validee', label: 'Validée', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]}

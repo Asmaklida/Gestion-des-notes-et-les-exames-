@@ -23,7 +23,7 @@ class ResultatController extends Controller
             return ApiResponse::error('Profil étudiant introuvable.', 404);
         }
 
-        return ApiResponse::success($this->resultats->resultatPourEtudiant($etudiant));
+        return ApiResponse::success($this->resultats->resultatPourEtudiant($etudiant, $this->sessionDemandee($request)));
     }
 
     /** Jury / administrateur : résultats filtrables. */
@@ -56,11 +56,17 @@ class ResultatController extends Controller
         );
     }
 
-    public function show(int $etudiantId)
+    public function show(Request $request, int $etudiantId)
     {
         $etudiant = Etudiant::with(['user', 'inscriptions.filiere', 'inscriptions.semestre', 'inscriptions.anneeUniversitaire'])
             ->findOrFail($etudiantId);
 
-        return ApiResponse::success($this->resultats->resultatPourEtudiant($etudiant));
+        return ApiResponse::success($this->resultats->resultatPourEtudiant($etudiant, $this->sessionDemandee($request)));
+    }
+
+    /** Semestre choisi dans l'historique (?session_id=…), sinon le plus récent. */
+    private function sessionDemandee(Request $request): ?int
+    {
+        return $request->filled('session_id') ? $request->integer('session_id') : null;
     }
 }

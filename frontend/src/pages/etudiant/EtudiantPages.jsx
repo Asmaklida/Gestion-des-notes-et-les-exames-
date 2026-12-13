@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  AlertCircle, Award, BookOpen, Download, FileDown, FileText, GraduationCap, TrendingUp,
+  AlertCircle, Award, BookOpen, Download, FileDown, FileText, GraduationCap, Scale, TrendingUp,
 } from 'lucide-react';
 import { AreaChartCard, BarChartCard } from '../../components/Charts';
 import { ErrorState, LoadingSpinner } from '../../components/Feedback';
@@ -20,6 +20,76 @@ function ResultatIndisponible({ message }) {
         <p className="mt-1">{message || 'Les résultats ne sont pas encore publiés pour votre semestre.'}</p>
       </div>
     </div>
+  );
+}
+
+// Liste des semestres publiés de l’étudiant ; « vide » = le dernier semestre.
+function SelecteurSemestre({ historique, value, onChange }) {
+  if (!historique || historique.length < 2) return null;
+  return (
+    <FilterSelect
+      value={value}
+      onChange={onChange}
+      label="Semestre"
+      placeholder="Dernier semestre publié"
+      options={historique.map((h) => ({
+        value: String(h.session_id),
+        label: `${h.semestre} · ${h.annee_universitaire}${h.compensation ? ' (compensé)' : ''}`,
+      }))}
+    />
+  );
+}
+
+function useMesResultats() {
+  const [sessionId, setSessionId] = useState('');
+  const api = useApi('/resultats/mes-resultats', sessionId ? { session_id: sessionId } : null);
+  return { ...api, sessionId, setSessionId };
+}
+
+function NoteCompensation({ compensation }) {
+  if (!compensation) return null;
+  return (
+    <div className="mt-6 flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-5 text-sm text-sky-900">
+      <Scale className="mt-0.5 h-5 w-5 shrink-0" />
+      <p>
+        <strong>Semestre validé par compensation</strong> avec le {compensation.semestre}
+        {' '}(moyenne {formatNote(compensation.moyenne_semestre)}) : la moyenne annuelle est de
+        {' '}<strong>{formatNote(compensation.moyenne_annuelle)} / 20</strong> et aucun module n’est sous la note éliminatoire.
+      </p>
+    </div>
+  );
+}
+
+const MODES_ANNEE = {
+  normale: 'Année validée',
+  compensation: 'Année validée par compensation',
+  jury: 'Année validée par décision du jury',
+};
+
+function ResultatAnnuel({ annuel }) {
+  if (!annuel) return null;
+  return (
+    <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold text-slate-800">Résultat de l’année {annuel.annee_universitaire}</h2>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${annuel.valide ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+          {annuel.valide ? MODES_ANNEE[annuel.mode] : 'Année non validée'}
+        </span>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {annuel.semestres.map((s) => (
+          <div key={s.semestre} className="rounded-lg bg-slate-50 p-3">
+            <p className="text-xs text-slate-500">{s.semestre}</p>
+            <p className="text-lg font-semibold text-slate-800">{formatNote(s.moyenne)} / 20</p>
+            <p className="text-xs text-slate-500">{s.decision_finale ? libelle(s.decision_finale) : '—'}</p>
+          </div>
+        ))}
+        <div className="rounded-lg bg-indigo-50 p-3">
+          <p className="text-xs text-indigo-600">Moyenne annuelle</p>
+          <p className="text-lg font-semibold text-indigo-900">{formatNote(annuel.moyenne_annuelle)} / 20</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -79,19 +149,23 @@ export function NotesEtudiantPage() {
 }
 
 export function ResultatsEtudiantPage() {
-  const { data, loading, error, reload } = useApi('/resultats/mes-resultats');
+  const { data, loading, error, reload, sessionId, setSessionId } = useMesResultats();
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data?.disponible) return <><PageHeader title="Mes résultats" /><ResultatIndisponible message={data?.message} /></>;
+  const selecteur = <SelecteurSemestre historique={data?.historique} value={sessionId} onChange={setSessionId} />;
+  if (!data?.disponible) return <><PageHeader title="Mes résultats" actions={selecteur} /><ResultatIndisponible message={data?.message} /></>;
 
   const donnees = data.donnees || {};
   return (
     <>
-      <PageHeader title="Mes résultats" subtitle={`${data.inscription?.filiere} · ${data.inscription?.semestre} · ${data.inscription?.annee_universitaire}`} />
+      <PageHeader title="Mes résultats" subtitle={`${data.inscription?.filiere} · ${data.inscription?.semestre} · ${data.inscription?.annee_universitaire}`} actions={selecteur} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Moyenne générale" value={formatNote(donnees.moyenne_generale)} icon={TrendingUp} tone="green" />
         <StatCard label="Mention" value={data.mention || '—'} icon={Award} tone="blue" />
-        <StatCard label="Modules validés" value={`${donnees.module_valides || 0} / ${donnees.modules?.length || 0}`} icon={BookOpen} />
+        <StatCard
+          label={data.compensation ? 'Modules acquis par compensation' : 'Modules validés'}
+          value={data.compensation ? `${donnees.modules?.length || 0} / ${donnees.modules?.length || 0}` : `${donnees.module_valides || 0} / ${donnees.modules?.length || 0}`}
+          icon={BookOpen} />
         <StatCard label="Décision du jury" value={data.decision_finale ? libelle(data.decision_finale) : 'En attente'} icon={GraduationCap} tone="amber" />
       </div>
 
@@ -121,19 +195,22 @@ export function ResultatsEtudiantPage() {
         {data.observation && <p className="mt-1 text-sm text-indigo-800">Observation : {data.observation}</p>}
         <p className="mt-2 text-xs text-indigo-600">Résultats publiés le {formatDate(data.published_at)} · Moyenne calculée sur {donnees.modules?.length || 0} module(s) pondéré(s).</p>
       </div>
+      <NoteCompensation compensation={data.compensation} />
+      <ResultatAnnuel annuel={data.annuel} />
     </>
   );
 }
 
 export function RelevePage() {
   const toast = useToast();
-  const { data, loading, error, reload } = useApi('/resultats/mes-resultats');
+  const { data, loading, error, reload, sessionId, setSessionId } = useMesResultats();
   const { data: profil } = useApi('/me');
 
   const telecharger = async (format) => {
     if (!profil?.etudiant_id) { toast.error('Profil étudiant introuvable.'); return; }
+    const session = sessionId ? `&session_id=${sessionId}` : '';
     try {
-      await downloadFile(`/exports/releve/${profil.etudiant_id}?format=${format}`, `releve-${format}.${format === 'xlsx' ? 'xlsx' : 'pdf'}`);
+      await downloadFile(`/exports/releve/${profil.etudiant_id}?format=${format}${session}`,`releve-${format}.${format === 'xlsx' ? 'xlsx' : 'pdf'}`);
       toast.success('Relevé téléchargé.');
     } catch (e) { toast.error(e.messageApi); }
   };
@@ -149,6 +226,7 @@ export function RelevePage() {
     <>
       <PageHeader title="Relevé de notes" subtitle="Document officiel généré à partir de vos résultats publiés."
         actions={<>
+          <SelecteurSemestre historique={data?.historique} value={sessionId} onChange={setSessionId} />
           <Button onClick={() => telecharger('pdf')} disabled={!telechargeable}><FileDown className="h-4 w-4" /> PDF</Button>
           <Button variant="secondary" onClick={() => telecharger('xlsx')} disabled={!telechargeable}><Download className="h-4 w-4" /> Excel</Button>
         </>} />
@@ -174,6 +252,12 @@ export function RelevePage() {
             <p><span className="text-slate-500">Moyenne générale pondérée :</span> <strong className="text-lg">{formatNote(data.donnees?.moyenne_generale)} / 20</strong></p>
             <p><span className="text-slate-500">Mention :</span> <strong>{data.mention}</strong></p>
             <p><span className="text-slate-500">Décision du jury :</span> <strong>{data.decision_finale ? libelle(data.decision_finale) : 'En attente'}</strong></p>
+            {data.compensation && (
+              <p><span className="text-slate-500">Validé par compensation :</span> <strong>avec le {data.compensation.semestre} (moyenne annuelle {formatNote(data.compensation.moyenne_annuelle)})</strong></p>
+            )}
+            {data.annuel && (
+              <p><span className="text-slate-500">Année {data.annuel.annee_universitaire} :</span> <strong>{data.annuel.valide ? MODES_ANNEE[data.annuel.mode] : 'Année non validée'} — moyenne annuelle {formatNote(data.annuel.moyenne_annuelle)} / 20</strong></p>
+            )}
           </div>
           <p className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
             <FileText className="mr-1 inline h-3.5 w-3.5" /> Document officiel généré automatiquement — toute modification manuelle est sans valeur.

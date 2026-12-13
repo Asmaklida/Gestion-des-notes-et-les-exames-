@@ -13,7 +13,8 @@ class ReleveExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyle
 {
     public function __construct(
         protected int $etudiantId,
-        protected ResultatService $resultats
+        protected ResultatService $resultats,
+        protected ?int $sessionId = null
     ) {}
 
     public function headings(): array
@@ -25,7 +26,7 @@ class ReleveExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyle
     public function array(): array
     {
         $etudiant = \App\Models\Etudiant::with('user')->findOrFail($this->etudiantId);
-        $resultat = $this->resultats->resultatPourEtudiant($etudiant);
+        $resultat = $this->resultats->resultatPourEtudiant($etudiant, $this->sessionId);
         $lignes = [];
 
         foreach ($resultat['donnees']['modules'] ?? [] as $module) {
@@ -46,6 +47,13 @@ class ReleveExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyle
         $lignes[] = ['', '', '', '', '', '', 'MOYENNE GÉNÉRALE', '', '', $resultat['donnees']['moyenne_generale'] ?? 'Résultat incomplet'];
         $lignes[] = ['', '', '', '', '', '', 'MENTION', '', '', $resultat['mention'] ?? ''];
         $lignes[] = ['', '', '', '', '', '', 'DÉCISION FINALE', '', '', $resultat['decision_finale'] ?? ''];
+        if ($resultat['compensation'] ?? null) {
+            $lignes[] = ['', '', '', '', '', '', 'VALIDÉ PAR COMPENSATION', '', '',
+                'avec le '.$resultat['compensation']['semestre'].' (moyenne annuelle '.$resultat['compensation']['moyenne_annuelle'].')'];
+        }
+        if ($resultat['annuel'] ?? null) {
+            $lignes[] = ['', '', '', '', '', '', 'MOYENNE ANNUELLE', '', '', $resultat['annuel']['moyenne_annuelle']];
+        }
 
         return $lignes;
     }

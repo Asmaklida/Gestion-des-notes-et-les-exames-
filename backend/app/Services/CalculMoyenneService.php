@@ -254,6 +254,59 @@ class CalculMoyenneService
         return $moyenne >= config('academique.seuils.rattrapage', 8) ? 'rattrapage' : 'ajourne';
     }
 
+    /** Numéro du semestre apparié pour la compensation : S1↔S2, S3↔S4, S5↔S6. */
+    public function numeroSemestreApparie(int $numero): int
+    {
+        return $numero % 2 === 1 ? $numero + 1 : $numero - 1;
+    }
+
+    /**
+     * Un semestre est-il validé par lui-même : moyenne ≥ 10 et aucun module
+     * sous la note éliminatoire ?
+     */
+    public function semestreValideSeul(?float $moyenne, array $modules): bool
+    {
+        return $moyenne !== null
+            && $moyenne >= config('academique.seuils.admis', 10)
+            && $this->modulesAuDessusDuSeuil($modules);
+    }
+
+    /**
+     * Compensation entre deux semestres appariés d'une même année (CNPN Licence 2014, RG 10) :
+     * la moyenne des deux semestres est ≥ 10 et aucun module n'est sous la note éliminatoire.
+     */
+    public function compensationPossible(?float $moyenneA, array $modulesA, ?float $moyenneB, array $modulesB): bool
+    {
+        if (! config('academique.compensation.active', true) || $moyenneA === null || $moyenneB === null) {
+            return false;
+        }
+
+        return $this->modulesAuDessusDuSeuil($modulesA)
+            && $this->modulesAuDessusDuSeuil($modulesB)
+            && $this->moyenneAnnuelle($moyenneA, $moyenneB) >= config('academique.seuils.admis', 10);
+    }
+
+    /** Moyenne annuelle : moyenne des deux semestres appariés. */
+    public function moyenneAnnuelle(float $moyenneA, float $moyenneB): float
+    {
+        return ($moyenneA + $moyenneB) / 2;
+    }
+
+    /** Tous les modules sont complets et au moins égaux à la note éliminatoire. */
+    private function modulesAuDessusDuSeuil(array $modules): bool
+    {
+        $seuil = (float) config('academique.seuils.module_obligatoire', 5);
+
+        foreach ($modules as $module) {
+            $moyenne = $module['moyenne_brute'] ?? $module['moyenne'] ?? null;
+            if (! ($module['complet'] ?? false) || $moyenne === null || $moyenne < $seuil) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** L'étudiant a-t-il une note validée à une épreuve de rattrapage de ce semestre ? */
     public function aPasseRattrapage(Etudiant $etudiant, Filiere $filiere, Semestre $semestre, AnneeUniversitaire $annee): bool
     {

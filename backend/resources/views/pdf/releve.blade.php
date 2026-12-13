@@ -62,6 +62,21 @@
 
     <p>Mention : <strong>{{ $resultat['mention'] }}</strong></p>
     <p class="decision">Décision finale du jury : {{ $resultat['decision_finale'] ? config('academique.decisions.'.$resultat['decision_finale']) : 'En attente' }}</p>
+    @if(!empty($resultat['compensation']))
+        <p>Semestre validé par compensation avec le {{ $resultat['compensation']['semestre'] }}
+            (moyenne {{ number_format($resultat['compensation']['moyenne_semestre'], 2) }}) :
+            moyenne annuelle <strong>{{ number_format($resultat['compensation']['moyenne_annuelle'], 2) }} / 20</strong>.</p>
+    @endif
+    @if(!empty($resultat['annuel']))
+        <p>Année universitaire {{ $resultat['annuel']['annee_universitaire'] }} —
+            moyenne annuelle <strong>{{ number_format($resultat['annuel']['moyenne_annuelle'], 2) }} / 20</strong> :
+            {{ match ($resultat['annuel']['mode']) {
+                'normale' => 'année validée',
+                'compensation' => 'année validée par compensation',
+                'jury' => 'année validée par décision du jury',
+                default => 'année non validée',
+            } }}.</p>
+    @endif
 @else
     <p>{{ $resultat['message'] }}</p>
 @endif
