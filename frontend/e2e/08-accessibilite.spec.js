@@ -18,11 +18,12 @@ async function analyser(page) {
   // Contrastes mesurés sur l'état final : pas pendant l'apparition en fondu
   // (180 ms) des pages, où le texte est encore à moitié transparent.
   // Les animations en boucle (décor de l’accueil) ne se terminent jamais : on attend seulement les autres.
-  const calme = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
-  // Deux passes : des cartes peuvent apparaître juste après la première (données reçues).
-  await calme();
+  // Seules les animations décoratives de l’accueil (« landing-… ») tournent en boucle sans fin ;
+  // les squelettes de chargement aussi bouclent, mais eux doivent disparaître avant l’analyse.
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.animationName?.startsWith('landing-')));
+  // Puis une seconde passe : des cartes peuvent apparaître en fondu juste après l’arrivée des données.
   await page.waitForTimeout(300);
-  await calme();
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.animationName?.startsWith('landing-')));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
