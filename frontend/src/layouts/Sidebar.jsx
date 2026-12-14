@@ -30,7 +30,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4" aria-label="Navigation principale">
+      <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain defilement-sombre px-3 py-4" aria-label="Navigation principale">
         {items.map((item, index) => item.section ? (
           !collapsed && <p key={index} className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.section}</p>
         ) : (
