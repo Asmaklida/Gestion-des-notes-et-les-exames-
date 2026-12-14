@@ -148,6 +148,8 @@ La page de connexion demande seulement un e-mail et un mot de passe : le rôle e
 | Jury | `jury@example.com` | `Demo@1234` |
 | Étudiant | `etudiant@example.com` | `Demo@1234` |
 
+En développement (`npm run dev`), la page de connexion affiche aussi des boutons **Comptes de démonstration** : un clic remplit l’e-mail et le mot de passe du rôle choisi. Un build de production ne les affiche pas, sauf si `VITE_COMPTES_DEMO=true` est défini (démonstration en ligne uniquement).
+
 > Ces comptes sont réservés au développement local et ne doivent jamais exister en production. Il n’existe pas d’inscription publique : l’administrateur crée les comptes et doit leur attribuer un mot de passe (8 caractères minimum, lettres et chiffres). Un utilisateur qui a oublié son mot de passe utilise le lien **Mot de passe oublié ?** de la page de connexion et reçoit un lien par e-mail ; l’administration peut aussi le réinitialiser depuis la fiche du compte.
 
 > **E-mails en local** : avec `MAIL_MAILER=log` (valeur par défaut de `.env.example`), aucun e-mail ne part ; ils sont écrits dans `backend/storage/logs/courriels.log`, où vous trouverez le lien de réinitialisation. `FRONTEND_URL` doit pointer vers votre frontend (par exemple `http://localhost:5188` si vous avez changé de port).

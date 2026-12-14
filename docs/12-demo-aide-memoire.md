@@ -6,6 +6,8 @@ Password for every account: **`Demo@1234`** · App: **http://localhost:5188/conn
 
 > **Before class:** the database is already ready. Keep the API window (port 8001), the **queue worker** window (`php artisan queue:work`, it sends the e-mails) and Vite (port 5188) open, then log in once with each account. Only if you rehearsed, reset it (see the end of this sheet).
 
+To log in: under the form, click the role in **Comptes de démonstration** (it fills the e-mail and password), then **Se connecter**.
+
 To log out between roles: top-right menu → **Se déconnecter**.
 
 ---

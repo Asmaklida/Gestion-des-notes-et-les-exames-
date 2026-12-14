@@ -11,10 +11,52 @@ html:has(.landing) {
   scroll-behavior: smooth;
 }
 
+/* En-tête fixe : transparent en haut de page, puis barre flottante translucide. */
+.landing-entete {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  padding: 0;
+  transition: padding 300ms ease;
+}
 .landing-nav {
-  position: relative;
-  z-index: 30;
-  min-height: 88px;
+  display: flex;
+  height: 80px;
+  max-width: 80rem;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  transition: max-width 350ms ease, height 300ms ease, border-radius 300ms ease, background-color 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+}
+.landing-entete.est-flottante { padding: 12px 16px 0; }
+.landing-entete.est-flottante .landing-nav {
+  max-width: 68rem;
+  height: 64px;
+  padding: 0 14px 0 18px;
+  border-color: rgba(255, 255, 255, .7);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .68);
+  box-shadow: 0 10px 35px -12px rgba(16, 36, 74, .28), inset 0 1px 0 rgba(255, 255, 255, .6);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+.landing-menu {
+  max-width: 68rem;
+  margin: 8px auto 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 18px 40px -14px rgba(16, 36, 74, .3);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+@media (max-width: 639px) {
+  .landing-nav { padding: 0 20px; }
 }
 
 .landing-nav > div:nth-child(2) a {
@@ -80,15 +122,6 @@ html:has(.landing) {
   max-width: 540px;
 }
 
-#accueil > div:nth-child(2) > div:last-child {
-  transform: perspective(1000px) rotateY(-3deg) rotateX(2deg);
-  transition: transform 350ms ease;
-}
-
-#accueil > div:nth-child(2) > div:last-child:hover {
-  transform: perspective(1000px) rotateY(0) rotateX(0) translateY(-5px);
-}
-
 #apropos {
   background:
     radial-gradient(circle at 95% 12%, rgba(201, 221, 255, .55), transparent 24%),
@@ -106,7 +139,6 @@ html:has(.landing) {
 #contact {
   position: relative;
   isolation: isolate;
-  min-height: calc(100svh - 64px);
   display: flex;
   align-items: center;
   padding: 72px 32px;
@@ -443,8 +475,8 @@ html:has(.landing) {
     min-height: 72px;
   }
   #accueil {
-    padding-top: 58px;
-    padding-bottom: 95px;
+    padding-top: 108px;
+    padding-bottom: 64px;
   }
   #accueil h1 {
     font-size: clamp(2.4rem, 11vw, 3.6rem);
@@ -462,4 +494,79 @@ html:has(.landing) {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Couleur propre à chaque carte (fonctionnalités et rôles). */
+.landing-icon-indigo { background: #eef2ff; color: #4f46e5; }
+.landing-icon-sky { background: #e0f2fe; color: #0284c7; }
+.landing-icon-emerald { background: #d1fae5; color: #059669; }
+.landing-icon-amber { background: #fef3c7; color: #d97706; }
+
+/* Vignettes flottantes autour de la capture du tableau de bord. */
+.landing-vignette {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 18px 40px -12px rgba(21, 69, 154, .3);
+  backdrop-filter: blur(6px);
+  animation: landing-flotte 6s ease-in-out infinite;
+}
+.landing-vignette + .landing-vignette { animation-delay: -3s; }
+@keyframes landing-flotte { 50% { transform: translateY(-6px); } }
+
+/* Bandeau de chiffres clés sous le hero. */
+.landing-chiffres > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid #dbe6f7;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .75);
+  backdrop-filter: blur(4px);
+}
+.landing-chiffres dd { color: #1d4ed8; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.landing-chiffres dt { color: #475569; font-size: 13px; line-height: 1.4; }
+
+@media (max-width: 639px) {
+  .landing-vignette { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-vignette { animation: none; }
+}
+
+/* Capture du tableau de bord en 3D : inclinée, en lévitation, se redresse au survol. */
+.landing-apercu { perspective: 2200px; }
+.landing-apercu-cadre {
+  transform: rotateY(-13deg) rotateX(7deg) rotateZ(1deg);
+  transform-style: preserve-3d;
+  transform-origin: 60% 50%;
+  border-radius: 18px;
+  box-shadow:
+    0 2px 4px rgba(16, 36, 74, .06),
+    24px 40px 60px -18px rgba(21, 69, 154, .38),
+    50px 80px 120px -40px rgba(21, 69, 154, .35);
+  animation: landing-levite 7s ease-in-out infinite;
+  transition: transform 600ms cubic-bezier(.2, .8, .2, 1);
+}
+.landing-apercu:hover .landing-apercu-cadre {
+  animation-play-state: paused;
+  transform: rotateY(-4deg) rotateX(3deg) rotateZ(0deg) translateY(-6px);
+}
+@keyframes landing-levite {
+  0%, 100% { transform: rotateY(-13deg) rotateX(7deg) rotateZ(1deg) translateY(0); }
+  50% { transform: rotateY(-11deg) rotateX(6deg) rotateZ(1deg) translateY(-12px); }
+}
+@media (max-width: 1023px) {
+  .landing-apercu-cadre, .landing-apercu:hover .landing-apercu-cadre { transform: none; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-apercu-cadre { animation: none; transition: none; }
+  .landing-entete, .landing-nav { transition: none; }
 }

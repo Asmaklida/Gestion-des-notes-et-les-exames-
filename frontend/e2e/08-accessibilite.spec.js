@@ -17,7 +17,13 @@ const PAGES = [
 async function analyser(page) {
   // Contrastes mesurés sur l'état final : pas pendant l'apparition en fondu
   // (180 ms) des pages, où le texte est encore à moitié transparent.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  // Les animations en boucle (décor de l’accueil) ne se terminent jamais : on attend seulement les autres.
+  // Seules les animations décoratives de l’accueil (« landing-… ») tournent en boucle sans fin ;
+  // les squelettes de chargement aussi bouclent, mais eux doivent disparaître avant l’analyse.
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.animationName?.startsWith('landing-')));
+  // Puis une seconde passe : des cartes peuvent apparaître en fondu juste après l’arrivée des données.
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || x.animationName?.startsWith('landing-')));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -97,6 +103,7 @@ test.describe('Accessibilité : espaces connectés', () => {
   };
   for (const [role, chemins] of Object.entries(ESPACES)) {
     test(`${role} : pages principales sans violation WCAG A/AA`, async ({ page }) => {
+      test.setTimeout(90_000); // jusqu’à 8 pages, chacune analysée par axe
       await connecterRole(page, role);
       const resultats = {};
       for (const chemin of chemins) {

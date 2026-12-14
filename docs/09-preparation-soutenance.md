@@ -2,9 +2,17 @@
 
 Une page à relire avant la démonstration. Chaque réponse renvoie au code ou au document qui la justifie.
 
-## Déroulé conseillé (10 minutes)
+## Répartition du créneau (30 minutes)
 
-1. **Connexion** (`/connexion`) : un seul formulaire, le rôle est déduit du compte. Mot de passe des comptes de démonstration : `Demo@1234`.
+| Partie | Durée |
+| --- | --- |
+| Présentation (17 diapositives) | environ 12 min 30 |
+| Démonstration en direct | 12 à 14 min |
+| Questions | le temps restant |
+
+## Déroulé conseillé de la démonstration
+
+1. **Connexion** (`/connexion`) : un seul formulaire, le rôle est déduit du compte. Les boutons « Comptes de démonstration » remplissent l'e-mail et le mot de passe (`Demo@1234`) en un clic.
 2. **Administrateur** (`admin@example.com`) : tableau de bord, puis *Examens* → créer un examen d'un module de **Développement Digital** (par exemple M101). Les étudiants de cette filière, dont `etudiant@example.com`, reçoivent une notification.
 3. **Enseignant** (`enseignant@example.com`) : *Saisie des notes* → choisir un examen de **R102** (Infrastructure Digitale), brouillon, puis validation. Le jury de cette session (`jury@example.com`) reçoit une notification. Avec M101, aucun jury n'est prévenu : la session Développement Digital est déjà publiée, donc figée.
 4. **Jury** (`jury@example.com`) : *Préparation* → *Validation des décisions* (modifier une décision exige une justification) → *Publication*.

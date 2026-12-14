@@ -25,7 +25,8 @@ Il complète [10-demonstration.md](10-demonstration.md), qui décrit le **scéna
    *« Un seul formulaire pour tout le monde : c'est le compte qui détermine le rôle, et chacun arrive dans son propre espace. »*
 2. Taper un mauvais mot de passe une fois → message d'erreur.
    *« Les mots de passe sont hachés avec bcrypt, et la connexion est limitée à 5 tentatives par minute. »*
-3. Se connecter avec le bon mot de passe.
+3. Cliquer sur un bouton **Comptes de démonstration** (sous le formulaire) : l'e-mail et le mot de passe se remplissent, puis **Se connecter**.
+   *« Ces boutons n'existent qu'en mode démonstration ; un build de production ne les affiche pas. »*
 
 **Bonus sécurité** (à faire avec n'importe quel compte non administrateur) : taper `/admin/dashboard` dans la barre d'adresse → page **403**.
 *« Le menu masque ce qui n'est pas autorisé, mais la vraie protection est côté serveur : chaque route de l'API vérifie le rôle. »*

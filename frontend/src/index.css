@@ -61,3 +61,21 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Défilement de la barre latérale : fine barre sombre, visible seulement au survol. */
+@layer components {
+  .defilement-sombre {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+  }
+  .defilement-sombre:hover,
+  .defilement-sombre:focus-within {
+    scrollbar-color: rgb(71 85 105) transparent; /* slate-600 */
+  }
+  .defilement-sombre::-webkit-scrollbar { width: 6px; }
+  .defilement-sombre::-webkit-scrollbar-track { background: transparent; }
+  .defilement-sombre::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
+  .defilement-sombre:hover::-webkit-scrollbar-thumb,
+  .defilement-sombre:focus-within::-webkit-scrollbar-thumb { background: rgb(71 85 105); }
+}

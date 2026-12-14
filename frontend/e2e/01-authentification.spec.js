@@ -20,6 +20,16 @@ test.describe('Authentification et accès', () => {
     await expect(page.getByText('Année universitaire 2026-2027', { exact: true })).toBeVisible();
   });
 
+  test('les comptes de démonstration remplissent le formulaire en un clic', async ({ page }) => {
+    await page.goto('/connexion');
+    await page.getByRole('button', { name: 'Remplir avec le compte Jury' }).click();
+    await expect(page.getByLabel('Adresse e-mail')).toHaveValue(COMPTES.jury.email);
+    await expect(page.getByLabel('Mot de passe', { exact: true })).toHaveValue('Demo@1234');
+    await expect(page.getByRole('button', { name: 'Remplir avec le compte Jury' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page).toHaveURL(new RegExp(`${COMPTES.jury.accueil}$`));
+  });
+
   test('un mauvais mot de passe est refusé avec un message clair', async ({ page }) => {
     await seConnecter(page, COMPTES.administrateur.email, 'mauvais-mot-de-passe');
     await expect(page.locator('#email-error')).toHaveText('Les identifiants fournis sont incorrects.');

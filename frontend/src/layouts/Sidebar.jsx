@@ -30,7 +30,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+      <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain defilement-sombre px-3 py-4" aria-label="Navigation principale">
         {items.map((item, index) => item.section ? (
           !collapsed && <p key={index} className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.section}</p>
         ) : (
@@ -57,7 +57,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
 
   return (
     <>
-      <aside className={`hidden shrink-0 flex-col bg-slate-900 transition-all duration-200 lg:flex ${collapsed ? 'w-[76px]' : 'w-64'}`}>
+      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col bg-slate-900 transition-all duration-200 lg:flex ${collapsed ? 'w-[76px]' : 'w-64'}`}>
         {contenu}
       </aside>
       {mobileOpen && (

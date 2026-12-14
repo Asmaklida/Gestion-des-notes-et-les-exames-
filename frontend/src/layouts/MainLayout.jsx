@@ -89,7 +89,7 @@ export default function MainLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-emerald-700 lg:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5" /> Session sécurisée
             </span>
             <Cloche />
