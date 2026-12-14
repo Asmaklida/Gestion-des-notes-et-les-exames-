@@ -13,12 +13,13 @@ class Examen extends Model
 
     protected $fillable = [
         'affectation_id', 'date_examen', 'heure_debut', 'duree', 'salle',
-        'type', 'session', 'coefficient', 'statut',
+        'type', 'session', 'coefficient', 'statut', 'rappel_envoye_at',
     ];
 
     protected $casts = [
         'date_examen' => 'date',
         'coefficient' => 'float',
+        'rappel_envoye_at' => 'datetime',
     ];
 
     public function affectation(): BelongsTo

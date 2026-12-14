@@ -49,6 +49,14 @@ return [
         'delai_jours' => (int) env('RECLAMATIONS_DELAI_JOURS', 15),
     ],
 
+    'rappels' => [
+        // Rappel la veille de chaque examen programmé (cloche + e-mail), envoyé par
+        // la tâche planifiée examens:rappels à l'heure indiquée.
+        'actif' => (bool) env('RAPPELS_EXAMENS', true),
+        'heure' => env('RAPPELS_EXAMENS_HEURE', '18:00'),
+        'email' => (bool) env('RAPPELS_EXAMENS_EMAIL', true),
+    ],
+
     'notifications' => [
         // E-mail « Résultats publiés » à chaque étudiant, en plus de la cloche.
         // Envoyé par la file d'attente : lancer `php artisan queue:work`.

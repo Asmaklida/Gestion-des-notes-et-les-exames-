@@ -21,7 +21,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 ### 2.2 Suivi et résultats
 
-- **Agenda des examens** : vue mensuelle de tous les examens (couleur par type) ; un clic ouvre le détail. Les conflits de salle ou de classe sont signalés en rouge. **Ajouter à mon agenda (.ics)** exporte les examens vers Google Agenda ou Outlook.
+- **Agenda des examens** : vue mensuelle de tous les examens (couleur par type) ; un clic ouvre le détail. Les conflits de salle ou de classe sont signalés en rouge. **Ajouter à mon agenda (.ics)** exporte les examens vers Google Agenda ou Outlook. Dans le détail d'un examen à venir, **Envoyer le rappel maintenant** prévient tout de suite ses étudiants (cloche et e-mail) ; sinon le rappel part automatiquement la veille à 18 h.
 - **Suivi des notes** : progression de la validation par examen et nombre de notes manquantes.
 - **Sessions de délibération** : création d’une session, préparation, validation en lot et publication. Le bouton œil affiche les décisions détaillées.
 - **Résultats** : filtres par étudiant, filière, session et décision ; téléchargement du relevé individuel.
@@ -58,7 +58,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 ## 5. Étudiant
 
-1. **Mes examens** : emploi du temps des examens de votre filière et de votre semestre. **Agenda des examens** les affiche sur un calendrier (heure de début et de fin, salle) ; **Ajouter à mon agenda (.ics)** les importe dans votre téléphone.
+1. **Mes examens** : emploi du temps des examens de votre filière et de votre semestre. **Agenda des examens** les affiche sur un calendrier (heure de début et de fin, salle) ; **Ajouter à mon agenda (.ics)** les importe dans votre téléphone. La veille de chaque examen, un rappel arrive dans la cloche et par e-mail (module, heure, salle).
 2. **Mes notes** : notes validées après publication des résultats. Une absence est affichée comme telle, pas comme un zéro.
 3. **Mes résultats** : moyenne générale pondérée dans une jauge colorée (rouge sous 5, orange sous 10, vert à partir de 10), mention, modules validés et décision du jury, puis la frise **Mon parcours** (chaque semestre publié et le bilan de l’année ; un clic ouvre le semestre) et les graphiques de performance.
 4. **Relevé de notes** : aperçu du document officiel et téléchargement PDF ou Excel.

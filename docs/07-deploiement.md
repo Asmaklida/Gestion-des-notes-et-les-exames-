@@ -147,10 +147,10 @@ Une fois le HTTPS en place et vérifié, ajoutez sur les deux sites
 `crontab -e` pour l'utilisateur du serveur web :
 
 ```cron
-# Purge quotidienne des sessions expirées (et futures tâches planifiées)
+# Purge quotidienne des sessions expirées et rappels d'examen de la veille (18 h)
 * * * * * cd /var/www/examnote/backend && php artisan schedule:run >> /dev/null 2>&1
 
-# File d'attente (e-mails « Résultats publiés ») si QUEUE_CONNECTION=database :
+# File d'attente (e-mails « Résultats publiés » et rappels d'examen) si QUEUE_CONNECTION=database :
 # un worker relancé chaque minute s'il s'est arrêté (ou un service Supervisor/systemd)
 * * * * * cd /var/www/examnote/backend && php artisan queue:work --stop-when-empty --tries=3 >> /dev/null 2>&1
 
