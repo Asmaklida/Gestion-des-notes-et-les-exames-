@@ -1,17 +1,8 @@
-import {
-  Activity, BarChart3, BookOpen, CalendarDays, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
-  FileDown, FileText, Gavel, GraduationCap, History, LayoutDashboard, Layers, Menu,
-  MessageSquareWarning, PenLine, Send, TrendingUp, UserCheck, UserCog, Users, X, GraduationCap as StudentIcon,
-} from 'lucide-react';
+import { FileText, GraduationCap, Menu, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { NAVIGATION } from './config';
-
-const ICONS = {
-  Activity, BarChart3, BookOpen, CalendarDays, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
-  FileDown, FileText, Gavel, GraduationCap, History, LayoutDashboard, Layers, MessageSquareWarning, PenLine,
-  Send, TrendingUp, UserCheck, UserCog, Users, StudentIcon,
-};
+import { ICONES as ICONS } from './icones';
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user, anneeActive } = useAuth();

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   AlertCircle, Download, FileDown, FileText, Scale,
 } from 'lucide-react';
-import { AreaChartCard, BarChartCard } from '../../components/Charts';
+import { MoyennesModulesChart } from '../../components/Charts';
 import { ErrorState, LoadingSpinner } from '../../components/Feedback';
 import { Button, DataTable, FilterSelect, PageHeader, StatusBadge } from '../../components/Ui';
 import { useToast } from '../../hooks/useToast';
@@ -238,8 +238,7 @@ export function ResultatsEtudiantPage() {
         </section>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Performances</h2>
-          <AreaChartCard data={(donnees.modules || []).map((m) => ({ module: m.code, moyenne: m.moyenne }))} xKey="module" yKey="moyenne" />
-          <BarChartCard data={(donnees.modules || []).map((m) => ({ module: m.code, moyenne: m.moyenne }))} xKey="module" yKey="moyenne" label="Moyenne /20" height={200} />
+          <MoyennesModulesChart data={donnees.modules || []} xKey="code" height={260} />
         </div>
       </div>
 

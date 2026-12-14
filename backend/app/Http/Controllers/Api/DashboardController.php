@@ -316,7 +316,7 @@ class DashboardController extends Controller
             'dernieres_notes' => NoteResource::collection($notes)->resolve(),
             'graphiques' => [
                 'performances' => collect($resultat['donnees']['modules'] ?? [])
-                    ->map(fn ($m) => ['module' => $m['code'], 'moyenne' => $m['moyenne']])->all(),
+                    ->map(fn ($m) => ['module' => $m['code'], 'nom' => $m['nom'], 'moyenne' => $m['moyenne']])->all(),
             ],
         ];
     }

@@ -3,7 +3,8 @@ import {
   BookOpen, CalendarClock, CheckCircle2, FileSpreadsheet, FileText, PenLine, Save, Send, Upload, X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BarChartCard, ProgressionList } from '../../components/Charts';
+import { MoyennesModulesChart, ProgressionList } from '../../components/Charts';
+import { ChoixRapide } from '../../components/ChoixRapide';
 import { EmptyState, ErrorState, LoadingSpinner, SkeletonLoader } from '../../components/Feedback';
 import { Button, DataTable, FilterSelect, PageHeader, SearchInput, SelectInput, StatCard, StatusBadge } from '../../components/Ui';
 import { useToast } from '../../hooks/useToast';
@@ -81,6 +82,9 @@ const notesEnTableau = (notes) => Array.isArray(notes) ? notes : Object.values(n
 export function SaisieNotesPage() {
   const toast = useToast();
   const { items: examens } = useCollection('/mes-examens', { per_page: 200 });
+  const { data: suivi } = useApi('/suivi-notes');
+  // Accès rapide : examens passés (ou du jour) dont des notes manquent, les plus anciens d'abord.
+  const aCompleter = (suivi ?? []).filter((s) => s.manquantes > 0 && s.total_etudiants > 0 && s.date_examen <= new Date().toISOString().slice(0, 10));
   const [examenId, setExamenId] = useState(() => new URLSearchParams(window.location.search).get('examen_id') || '');
   const [saisie, setSaisie] = useState(null);
   const [lignes, setLignes] = useState({});
@@ -251,7 +255,9 @@ export function SaisieNotesPage() {
       </div>
 
       {!examenId ? (
-        <div className="rounded-xl border border-slate-200 bg-white"><EmptyState title="Sélectionnez un examen" description="Choisissez un examen ci-dessus pour afficher la liste des étudiants." /></div>
+        <ChoixRapide titre="Examens à compléter" description="Les examens dont des notes restent à saisir ou à valider. Choisissez-en un, ou utilisez la liste ci-dessus."
+          elements={aCompleter.map((s) => ({ id: s.examen_id, titre: `${s.code} — ${s.module}`, detail: `${libelle(s.type)} du ${formatDate(s.date_examen)}${s.session === 'rattrapage' ? ' · rattrapage' : ''}`, progression: { faites: s.notes_validees, total: s.total_etudiants, libelle: 'Notes validées' } }))}
+          onChoisir={setExamenId} vide="Toutes les notes de vos examens passés sont validées." />
       ) : chargement ? <LoadingSpinner /> : (
         <>
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
@@ -388,7 +394,7 @@ export function StatistiquesEnseignantPage() {
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Moyenne par module</h2>
-          <BarChartCard data={data.graphiques?.moyennes_par_module} xKey="module" yKey="moyenne" label="Moyenne /20" />
+          <MoyennesModulesChart data={data.graphiques?.moyennes_par_module} xKey="code" nomKey="module" height={260} />
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Progression de la saisie</h2>
