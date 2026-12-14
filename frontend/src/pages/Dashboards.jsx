@@ -3,7 +3,7 @@ import {
   ClipboardList, FileText, GraduationCap, Gavel, PenLine, Send, TrendingUp, UserCheck, Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AreaChartCard, BarChartCard, PieChartCard, ProgressionList } from '../components/Charts';
+import { BarChartCard, MoyennesModulesChart, PieChartCard, ProgressionList } from '../components/Charts';
 import { EmptyState, ErrorState, SkeletonLoader } from '../components/Feedback';
 import { DecisionBadge, FriseParcours, JaugeMoyenne, MentionBadge, NoteColoree } from '../components/Resultats';
 import { PageHeader, StatCard, StatusBadge } from '../components/Ui';
@@ -138,7 +138,7 @@ export function EnseignantDashboard() {
             <div className="mt-6 grid gap-6 xl:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
                 <h2 className="mb-4 font-semibold text-slate-800">Moyennes par module</h2>
-                <AreaChartCard data={data.graphiques?.moyennes_par_module} xKey="code" yKey="moyenne" />
+                <MoyennesModulesChart data={data.graphiques?.moyennes_par_module} xKey="code" nomKey="module" />
               </div>
               <div className="rounded-xl border border-slate-200 bg-white shadow-card">
                 <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-800">Mes prochains examens</h2></div>
@@ -266,7 +266,7 @@ export function EtudiantDashboard() {
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Performances par module</h2>
-          <AreaChartCard data={data.graphiques?.performances} xKey="module" yKey="moyenne" />
+          <MoyennesModulesChart data={data.graphiques?.performances} xKey="module" />
         </div>
         <div className="rounded-xl border border-slate-200 bg-white shadow-card">
           <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-800">Dernières notes validées</h2></div>

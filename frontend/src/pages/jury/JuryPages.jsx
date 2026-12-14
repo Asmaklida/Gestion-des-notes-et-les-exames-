@@ -11,6 +11,15 @@ import api from '../../lib/api';
 import { DecisionBadge, MentionBadge, NoteColoree } from '../../components/Resultats';
 import { formatDate, libelle, libelleDecisionProposee } from '../../lib/format';
 import { SessionsPage } from '../admin/AdminPages';
+import { ChoixRapide } from '../../components/ChoixRapide';
+
+/** Carte d'accès rapide pour une session de délibération. */
+const carteSession = (s) => ({
+  id: s.id,
+  titre: s.filiere,
+  detail: `${s.semestre} · ${s.annee_universitaire}${s.date_deliberation ? ` · délibération le ${formatDate(s.date_deliberation)}` : ''}${s.deliberations_count ? ` · ${s.deliberations_count} étudiant(s)` : ''}`,
+  badge: <StatusBadge value={s.statut} />,
+});
 
 export const JurySessionsPage = () => <SessionsPage />;
 
@@ -101,6 +110,13 @@ export function PreparationPage() {
         </div>
       </div>
 
+      {!selection && !loading && !error && (
+        <div className="mt-6">
+          <ChoixRapide titre="Sessions à préparer" description="Sessions non encore validées : lancez ou relancez le calcul des propositions."
+            elements={sessions.filter((s) => ['brouillon', 'en_cours'].includes(s.statut)).map(carteSession)}
+            onChoisir={changer} vide="Aucune session en attente de préparation." />
+        </div>
+      )}
       {selection && (
         <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
           {resultats?.length ? (
@@ -192,6 +208,11 @@ export function ValidationPage() {
           <Button variant="success" disabled={!selection || envoi} onClick={() => setConfirmation(true)} className="flex-1"><CheckCircle2 className="h-4 w-4" /> Valider tout</Button>
         </div>
       </div>
+      {!selection && (
+        <ChoixRapide titre="Sessions à valider" description="Sessions préparées dont les décisions attendent la validation du jury."
+          elements={sessions.filter((s) => s.statut === 'en_cours').map(carteSession)}
+          onChoisir={(id) => { setSelection(id); charger(id); }} vide="Aucune session en attente de validation." />
+      )}
       {selection && (
         <>
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
@@ -274,23 +295,26 @@ export function PublicationPage() {
       {error ? <ErrorState message={error} onRetry={reload} /> : loading ? <LoadingSpinner /> : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {sessions.map((s) => (
-            <div key={s.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
-              <div className="flex items-start justify-between">
-                <div><h2 className="font-semibold text-slate-800">{s.filiere} · {s.semestre}</h2><p className="text-xs text-slate-500">{s.annee_universitaire}</p></div>
-                <StatusBadge value={s.statut} />
+            <div key={s.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-semibold text-slate-800">{s.filiere}</h2>
+                  <p className="text-sm text-slate-600">{s.semestre} · {s.annee_universitaire}</p>
+                </div>
+                <span className="shrink-0"><StatusBadge value={s.statut} /></span>
               </div>
-              <div className="mt-4 space-y-2 text-sm text-slate-600">
-                <p><span className="text-slate-500">Date :</span> {formatDate(s.date_deliberation)}</p>
-                <p><span className="text-slate-500">Décisions :</span> {s.deliberations_count ?? '—'}</p>
-                <p><span className="text-slate-500">Jurys :</span> {s.membres?.length || 0}</p>
-              </div>
-              <div className="mt-5 border-t border-slate-100 pt-4">
+              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-lg bg-slate-50 px-2 py-2"><dt className="text-xs text-slate-500">Date</dt><dd className="mt-0.5 text-sm font-semibold text-slate-800">{formatDate(s.date_deliberation)}</dd></div>
+                <div className="rounded-lg bg-slate-50 px-2 py-2"><dt className="text-xs text-slate-500">Décisions</dt><dd className="mt-0.5 text-sm font-semibold text-slate-800">{s.deliberations_count ?? '—'}</dd></div>
+                <div className="rounded-lg bg-slate-50 px-2 py-2"><dt className="text-xs text-slate-500">Jurys</dt><dd className="mt-0.5 text-sm font-semibold text-slate-800">{s.membres?.length || 0}</dd></div>
+              </dl>
+              <div className="mt-auto pt-5"><div className="border-t border-slate-100 pt-4">
                 {s.statut === 'publie' ? (
                   <p className="text-sm text-emerald-700"><CheckCircle2 className="mr-1 inline h-4 w-4" /> Publiée le {formatDate(s.published_at)}</p>
                 ) : (
                   <Button variant="success" onClick={() => setConfirmation(s)} disabled={envoi}><Send className="h-4 w-4" /> Publier</Button>
                 )}
-              </div>
+              </div></div>
             </div>
           ))}
           {!sessions.length && <div className="md:col-span-3 rounded-xl border border-slate-200 bg-white"><EmptyState title="Aucune session" /></div>}

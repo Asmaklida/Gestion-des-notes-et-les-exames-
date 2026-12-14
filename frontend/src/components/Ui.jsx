@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { iconeDeLaPage } from '../layouts/icones';
 import { libelle } from '../lib/format';
 
 const TONES = {
@@ -89,12 +90,21 @@ export function StatCard({ label, value, icon: Icon, hint, tone = 'indigo' }) {
   );
 }
 
-export function PageHeader({ title, subtitle, actions }) {
+export function PageHeader({ title, subtitle, actions, icon }) {
+  // Icône de l'entrée de menu de la page (lue dans l'adresse : chaque page est montée à neuf).
+  const Icone = icon ?? (typeof window !== 'undefined' ? iconeDeLaPage(window.location.pathname) : null);
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 tabIndex={-1} className="text-xl font-semibold tracking-tight text-slate-900 outline-none sm:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      <div className="flex min-w-0 items-start gap-3.5">
+        {Icone && (
+          <span aria-hidden="true" className="mt-0.5 hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-200 sm:flex">
+            <Icone className="h-5 w-5" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h1 tabIndex={-1} className="text-xl font-semibold tracking-tight text-slate-900 outline-none sm:text-2xl">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

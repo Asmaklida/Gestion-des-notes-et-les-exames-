@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut, Menu, ShieldCheck, User } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogOut, Menu, ShieldCheck, User } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Cloche from '../components/Cloche';
 import { LoadingSpinner } from '../components/Feedback';
@@ -79,10 +79,13 @@ export default function MainLayout() {
             <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden">
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{libelle(user?.role)}</p>
-              <p className="text-base font-semibold text-slate-900 sm:text-lg">{titreDepuisUrl(location.pathname)}</p>
-            </div>
+            <nav aria-label="Fil d’Ariane">
+              <ol className="flex items-center gap-1.5 text-sm">
+                <li className="hidden text-slate-500 sm:block">{libelle(user?.role)}</li>
+                <li aria-hidden="true" className="hidden text-slate-300 sm:block"><ChevronRight className="h-4 w-4" /></li>
+                <li aria-current="page" className="font-medium text-slate-800">{titreDepuisUrl(location.pathname)}</li>
+              </ol>
+            </nav>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">

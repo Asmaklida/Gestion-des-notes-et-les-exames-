@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, MessageSquareWarning, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, MessageSquareWarning, XCircle } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingSpinner } from '../components/Feedback';
 import { Button, FilterSelect, FormInput, Modal, PageHeader, Pagination, SearchInput, StatusBadge } from '../components/Ui';
 import { NoteColoree } from '../components/Resultats';
@@ -63,9 +63,17 @@ export function ReclamerModal({ note, onClose, onEnvoyee }) {
 
 /** Ancienne → nouvelle note, et rectification du résultat publié s'il y en a une. */
 function Issue({ r }) {
-  if (r.statut === 'en_attente') return <span className="text-xs text-slate-500">En attente de réponse</span>;
+  if (r.statut === 'en_attente') {
+    return (
+      <p className="inline-flex items-center gap-2 self-start justify-self-start rounded-lg border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <Clock className="h-4 w-4 shrink-0" /> En attente de réponse
+      </p>
+    );
+  }
+  const acceptee = r.statut === 'acceptee';
   return (
-    <div className="space-y-1 text-sm">
+    <div className={`space-y-1 rounded-lg border-l-4 px-3 py-2 text-sm ${acceptee ? 'border-emerald-400 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60'}`}>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Réponse</p>
       {r.statut === 'acceptee' && (
         <p className="text-slate-700">Note : <span className="text-slate-500 line-through">{r.ancienne_absence ? 'Absence' : fixe(r.ancienne_valeur)}</span> → <NoteColoree valeur={r.nouvelle_valeur} /></p>
       )}

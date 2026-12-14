@@ -1,7 +1,8 @@
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Pie, PieChart,
+  ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { formatNote, niveauNote, SEUIL_ADMIS } from '../lib/format';
 import { EmptyState } from './Feedback';
 
 const COULEURS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#0ea5e9', '#8b5cf6'];
@@ -43,27 +44,6 @@ export function PieChartCard({ data = [], nameKey = 'decision', valueKey = 'tota
   );
 }
 
-export function AreaChartCard({ data = [], xKey = 'module', yKey = 'moyenne', label = 'Moyenne', height = 260 }) {
-  if (!data.length) return <GraphiqueVide message="Aucune série disponible." />;
-  return (
-    <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-        <defs>
-          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-        <XAxis dataKey={xKey} {...axes} tickLine={false} axisLine={false} interval={0} angle={-20} textAnchor="end" height={60} />
-        <YAxis {...axes} domain={[0, 20]} tickLine={false} axisLine={false} />
-        <Tooltip formatter={(v) => [v, label]} contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }} />
-        <Area type="monotone" dataKey={yKey} stroke="#4f46e5" strokeWidth={2} fill="url(#areaFill)" connectNulls />
-      </AreaChart>
-    </ResponsiveContainer>
-  );
-}
-
 /** Progression de saisie des notes par examen, sous forme de barres horizontales. */
 export function ProgressionList({ data = [] }) {
   if (!data.length) return <GraphiqueVide message="Aucun examen concerné." />;
@@ -83,6 +63,37 @@ export function ProgressionList({ data = [] }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const COULEUR_NIVEAU = { rouge: '#ef4444', ambre: '#f59e0b', vert: '#10b981' };
+
+/**
+ * Moyennes par module : une barre par module, colorée selon le seuil (rouge sous 5,
+ * orange sous 10, vert à partir de 10), valeur au-dessus et ligne pointillée à 10.
+ */
+export function MoyennesModulesChart({ data = [], xKey = 'code', yKey = 'moyenne', nomKey = 'nom', height = 240 }) {
+  const points = data.filter((d) => d[yKey] !== null && d[yKey] !== undefined);
+  if (!points.length) return <GraphiqueVide message="Aucune moyenne disponible pour le moment." />;
+  const resume = points.map((d) => `${d[xKey]} : ${formatNote(d[yKey])}`).join(', ');
+  return (
+    <div role="img" aria-label={`Moyennes par module : ${resume}`}>
+      <ResponsiveContainer width="100%" height={height}>
+        <BarChart data={points} margin={{ top: 20, right: 8, left: -18, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+          <XAxis dataKey={xKey} {...axes} tickLine={false} axisLine={false} interval={0} />
+          <YAxis {...axes} domain={[0, 20]} ticks={[0, 5, 10, 15, 20]} tickLine={false} axisLine={false} />
+          <ReferenceLine y={SEUIL_ADMIS} stroke="#94a3b8" strokeDasharray="4 4" label={{ value: 'Seuil 10', position: 'insideTopRight', fontSize: 10, fill: '#64748b' }} />
+          <Tooltip formatter={(v) => [`${formatNote(v)} / 20`, 'Moyenne']}
+            labelFormatter={(l, p) => (p?.[0]?.payload?.[nomKey] ? `${l} — ${p[0].payload[nomKey]}` : l)}
+            contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }} />
+          <Bar dataKey={yKey} radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false}>
+            {points.map((d, i) => <Cell key={i} fill={COULEUR_NIVEAU[niveauNote(d[yKey])] ?? '#94a3b8'} />)}
+            <LabelList dataKey={yKey} position="top" fontSize={11} fontWeight={600} fill="#334155" formatter={(v) => formatNote(v)} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }
