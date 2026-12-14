@@ -138,7 +138,7 @@ export function AnalysePage() {
       <PageHeader title="Analyse des résultats"
         subtitle="Statistiques d’une session de délibération, calculées sur les résultats enregistrés par le jury."
         actions={sessions?.length > 0 && (
-          <FilterSelect label="Session analysée" value={sessionId} onChange={setSessionId} placeholder="— Session —"
+          <FilterSelect label="Session analysée" value={sessionId} onChange={setSessionId} placeholder="— Session —" className="w-full max-w-full sm:w-auto"
             options={sessions.map((s) => ({ value: String(s.session_id), label: `${s.libelle}${s.publiee ? '' : ' (non publiée)'}` }))} />
         )} />
 

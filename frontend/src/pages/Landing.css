@@ -122,15 +122,6 @@ html:has(.landing) {
   max-width: 540px;
 }
 
-#accueil > div:nth-child(2) > div:last-child {
-  transform: perspective(1000px) rotateY(-3deg) rotateX(2deg);
-  transition: transform 350ms ease;
-}
-
-#accueil > div:nth-child(2) > div:last-child:hover {
-  transform: perspective(1000px) rotateY(0) rotateX(0) translateY(-5px);
-}
-
 #apropos {
   background:
     radial-gradient(circle at 95% 12%, rgba(201, 221, 255, .55), transparent 24%),
@@ -484,8 +475,8 @@ html:has(.landing) {
     min-height: 72px;
   }
   #accueil {
-    padding-top: 58px;
-    padding-bottom: 95px;
+    padding-top: 108px;
+    padding-bottom: 64px;
   }
   #accueil h1 {
     font-size: clamp(2.4rem, 11vw, 3.6rem);

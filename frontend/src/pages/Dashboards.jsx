@@ -77,7 +77,7 @@ export function AdminDashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white shadow-card">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-card">
           <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-800">Prochains examens</h2></div>
           {data.examens_a_venir?.length ? (
             <div className="divide-y divide-slate-100">
@@ -96,7 +96,7 @@ export function AdminDashboard() {
             </div>
           ) : <EmptyState title="Aucun examen programmé" />}
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white shadow-card">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-card">
           <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-800">Activité récente</h2></div>
           {data.activites_recentes?.length ? (
             <div className="divide-y divide-slate-100">

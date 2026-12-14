@@ -103,6 +103,7 @@ test.describe('Accessibilité : espaces connectés', () => {
   };
   for (const [role, chemins] of Object.entries(ESPACES)) {
     test(`${role} : pages principales sans violation WCAG A/AA`, async ({ page }) => {
+      test.setTimeout(90_000); // jusqu’à 8 pages, chacune analysée par axe
       await connecterRole(page, role);
       const resultats = {};
       for (const chemin of chemins) {

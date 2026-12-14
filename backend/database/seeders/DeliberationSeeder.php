@@ -13,6 +13,9 @@ class DeliberationSeeder extends SeederDemo
 {
     public function run(): void
     {
+        // Données de démonstration : pas d'e-mail « Résultats publiés » aux étudiants (la cloche suffit).
+        config(['academique.notifications.email_resultats' => false]);
+
         /** @var DeliberationService $service */
         $service = app(DeliberationService::class);
         $annee = AnneeUniversitaire::where('is_active', true)->firstOrFail();
