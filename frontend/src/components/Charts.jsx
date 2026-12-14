@@ -26,14 +26,14 @@ export function BarChartCard({ data = [], xKey = 'filiere', yKey = 'total', labe
   );
 }
 
-export function PieChartCard({ data = [], nameKey = 'decision', valueKey = 'total', height = 260 }) {
+export function PieChartCard({ data = [], nameKey = 'decision', valueKey = 'total', height = 260, couleurs = null }) {
   if (!data.length || data.every((d) => !d[valueKey])) return <GraphiqueVide message="Aucune décision enregistrée pour le moment." />;
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
         <Pie data={data} dataKey={valueKey} nameKey={nameKey} cx="50%" cy="50%" outerRadius={85}>
           {/* Chaque secteur est une image pour les lecteurs d'écran : il porte sa valeur. */}
-          {data.map((d, i) => <Cell key={i} fill={COULEURS[i % COULEURS.length]} aria-label={`${d[nameKey]} : ${d[valueKey]}`} />)}
+          {data.map((d, i) => <Cell key={i} fill={d.couleur ?? couleurs?.[i] ?? COULEURS[i % COULEURS.length]} aria-label={`${d[nameKey]} : ${d[valueKey]}`} />)}
         </Pie>
         <Tooltip contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }} />
         {/* Valeurs dans la légende : les étiquettes autour du disque débordaient de la carte. */}

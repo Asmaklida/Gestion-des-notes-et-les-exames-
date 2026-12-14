@@ -1,16 +1,16 @@
 import {
-  Activity, BarChart3, BookOpen, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
+  Activity, BarChart3, BookOpen, CalendarDays, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
   FileDown, FileText, Gavel, GraduationCap, History, LayoutDashboard, Layers, Menu,
-  MessageSquareWarning, PenLine, Send, UserCheck, UserCog, Users, X, GraduationCap as StudentIcon,
+  MessageSquareWarning, PenLine, Send, TrendingUp, UserCheck, UserCog, Users, X, GraduationCap as StudentIcon,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { NAVIGATION } from './config';
 
 const ICONS = {
-  Activity, BarChart3, BookOpen, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
+  Activity, BarChart3, BookOpen, CalendarDays, CalendarRange, CheckCheck, ClipboardList, FileBarChart,
   FileDown, FileText, Gavel, GraduationCap, History, LayoutDashboard, Layers, MessageSquareWarning, PenLine,
-  Send, UserCheck, UserCog, Users, StudentIcon,
+  Send, TrendingUp, UserCheck, UserCog, Users, StudentIcon,
 };
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {

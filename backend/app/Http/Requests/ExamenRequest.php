@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Services\AgendaService;
+use Illuminate\Validation\Validator;
+
 class ExamenRequest extends ApiFormRequest
 {
     public function rules(): array
@@ -16,6 +19,23 @@ class ExamenRequest extends ApiFormRequest
             'session' => ['required', 'in:normale,rattrapage'],
             'coefficient' => ['required', 'numeric', 'min:0.5', 'max:10'],
             'statut' => ['required', 'in:programme,en_cours,termine,archive'],
+        ];
+    }
+
+    /** Agenda : refuse une salle déjà occupée ou un groupe d'étudiants déjà convoqué sur le même créneau. */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $id = $this->estCreation() ? null : (int) $this->identifiantRoute();
+                foreach (app(AgendaService::class)->conflitsCreneau($validator->validated(), $id ?: null) as $champ => $message) {
+                    $validator->errors()->add($champ, $message);
+                }
+            },
         ];
     }
 }

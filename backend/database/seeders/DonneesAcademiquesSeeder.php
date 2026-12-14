@@ -43,17 +43,17 @@ class DonneesAcademiquesSeeder extends SeederDemo
             Examen::firstOrCreate(
                 ['affectation_id' => $affectation->id, 'type' => 'devoir', 'date_examen' => '2026-10-15'],
                 ['session' => 'normale', 'coefficient' => 1, 'statut' => 'termine',
-                    'heure_debut' => '09:00', 'duree' => 120, 'salle' => 'A101']
+                    'heure_debut' => $this->heure($module), 'duree' => 120, 'salle' => $this->salle($module)]
             );
             Examen::firstOrCreate(
                 ['affectation_id' => $affectation->id, 'type' => 'examen', 'date_examen' => '2026-11-20'],
                 ['session' => 'normale', 'coefficient' => 2, 'statut' => 'termine',
-                    'heure_debut' => '14:00', 'duree' => 180, 'salle' => 'B204']
+                    'heure_debut' => $this->heure($module), 'duree' => 180, 'salle' => $this->salle($module)]
             );
             Examen::firstOrCreate(
                 ['affectation_id' => $affectation->id, 'type' => 'examen', 'date_examen' => '2027-01-18'],
                 ['session' => 'normale', 'coefficient' => 2, 'statut' => 'programme',
-                    'heure_debut' => '09:00', 'duree' => 180, 'salle' => 'C302']
+                    'heure_debut' => $this->heure($module), 'duree' => 180, 'salle' => $this->salle($module)]
             );
         }
 
@@ -71,9 +71,23 @@ class DonneesAcademiquesSeeder extends SeederDemo
             Examen::firstOrCreate(
                 ['affectation_id' => $affectation->id, 'type' => 'examen', 'date_examen' => '2027-02-15'],
                 ['session' => 'normale', 'coefficient' => 2, 'statut' => 'programme',
-                    'heure_debut' => '09:00', 'duree' => 180, 'salle' => 'B105']
+                    'heure_debut' => $this->heure($module), 'duree' => 180, 'salle' => $this->salle($module)]
             );
         }
+    }
+
+    /**
+     * Créneaux sans conflit pour l'agenda : une salle par filière, et les deux
+     * modules d'un même semestre le matin (code en …1) puis l'après-midi.
+     */
+    public static function heure(Module $module): string
+    {
+        return str_ends_with($module->code, '1') ? '08:30' : '14:00';
+    }
+
+    public static function salle(Module $module): string
+    {
+        return ['DD' => 'A101', 'ID' => 'B204', 'GE' => 'C302'][$module->filiere?->code] ?? 'A101';
     }
 
     private function creerNotes(AnneeUniversitaire $annee): void

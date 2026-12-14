@@ -17,13 +17,15 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 - **Étudiants, Enseignants, Jurys, Utilisateurs** : création, recherche, modification, activation/désactivation et suppression sûre. Un compte désactivé ne peut plus se connecter ; son profil est conservé.
 - **Filières, Semestres, Années universitaires, Modules, Affectations** : référentiels utilisés par tous les autres écrans. Une filière possédant des modules ne peut pas être supprimée.
-- **Examens** : planning, type (devoir, examen, rattrapage), session, coefficient, salle et statut.
+- **Examens** : planning, type (devoir, examen, rattrapage), session, coefficient, salle et statut. Une salle déjà occupée, ou une classe qui a déjà un examen sur le même créneau, est refusée avec un message précis.
 
 ### 2.2 Suivi et résultats
 
+- **Agenda des examens** : vue mensuelle de tous les examens (couleur par type) ; un clic ouvre le détail. Les conflits de salle ou de classe sont signalés en rouge. **Ajouter à mon agenda (.ics)** exporte les examens vers Google Agenda ou Outlook.
 - **Suivi des notes** : progression de la validation par examen et nombre de notes manquantes.
 - **Sessions de délibération** : création d’une session, préparation, validation en lot et publication. Le bouton œil affiche les décisions détaillées.
 - **Résultats** : filtres par étudiant, filière, session et décision ; téléchargement du relevé individuel.
+- **Analyse des résultats** : pour une session préparée, moyenne de la promotion, médiane, écart type, taux de réussite, répartition des moyennes par tranche, décisions et mentions, statistiques par module (moyenne, écart type, taux de validation, notes sous 5 ; « À surveiller » si moins d’un étudiant sur deux valide), meilleures moyennes et comparaison des sessions. Les chiffres viennent des résultats enregistrés par le jury.
 - **Rapports** n’est pas dans le menu admin, mais les exports sont disponibles depuis les pages Résultats et Sessions.
 - **Réclamations** : toutes les contestations de notes, avec leur statut ; l’administration peut aussi les traiter (même écran que l’enseignant).
 - **Journal d’activité** (menu *Contrôle*) : qui a saisi, corrigé ou validé des notes, modifié ou validé une décision, préparé ou publié une session, activé ou désactivé un compte, et quand. Pour une note corrigée, le détail montre l’ancienne et la nouvelle valeur ; pour une décision modifiée, la décision proposée, la moyenne et la justification. Recherche par étudiant, module ou personne, filtres par catégorie, action et dates. Les entrées ne peuvent être ni modifiées ni supprimées.
@@ -31,7 +33,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 ## 3. Enseignant
 
 1. **Mes modules** affiche les modules qui vous sont affectés pour l’année active.
-2. **Mes examens** liste les examens associés ; le bouton crayon ouvre directement la saisie.
+2. **Mes examens** liste les examens associés ; le bouton crayon ouvre directement la saisie. **Agenda des examens** les montre sur un calendrier mensuel.
 3. **Saisie des notes** :
    - sélectionnez un examen ;
    - saisissez une note entre 0 et 20, ou cochez **Absence** ;
@@ -47,7 +49,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 1. **Sessions** : consultez les sessions auxquelles vous êtes rattaché ou créez-en une nouvelle avec ses membres.
 2. **Préparation** : choisissez une session puis cliquez sur **Préparer / recalculer**. Les propositions sont recalculées à partir des seules notes validées ; les résultats incomplets sont signalés.
-3. **Consultation des résultats** : filtrez par décision ou par session.
+3. **Consultation des résultats** : filtrez par décision ou par session. **Analyse des résultats** donne les statistiques de vos sessions (voir l’administration) ; **Agenda des examens** montre les examens de leurs filières.
 4. **Validation des décisions** :
    - modifiez une décision finale avec le bouton crayon ; une **justification est obligatoire** dès que la décision diffère de la proposition ;
    - validez les décisions une par une ou avec **Valider tout** ; les résultats incomplets sont ignorés.
@@ -56,7 +58,7 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 ## 5. Étudiant
 
-1. **Mes examens** : emploi du temps des examens de votre filière et de votre semestre.
+1. **Mes examens** : emploi du temps des examens de votre filière et de votre semestre. **Agenda des examens** les affiche sur un calendrier (heure de début et de fin, salle) ; **Ajouter à mon agenda (.ics)** les importe dans votre téléphone.
 2. **Mes notes** : notes validées après publication des résultats. Une absence est affichée comme telle, pas comme un zéro.
 3. **Mes résultats** : moyenne générale pondérée dans une jauge colorée (rouge sous 5, orange sous 10, vert à partir de 10), mention, modules validés et décision du jury, puis la frise **Mon parcours** (chaque semestre publié et le bilan de l’année ; un clic ouvre le semestre) et les graphiques de performance.
 4. **Relevé de notes** : aperçu du document officiel et téléchargement PDF ou Excel.

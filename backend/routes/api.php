@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnalyseController;
 use App\Http\Controllers\Api\AnneeUniversitaireController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
@@ -53,6 +54,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Consultation commune (filtrée selon le rôle dans les contrôleurs).
     Route::get('/examens', [ExamenController::class, 'index']);
+    // Agenda : déclaré avant /examens/{id}.
+    Route::get('/examens/agenda', [ExamenController::class, 'agenda']);
+    Route::get('/examens/agenda.ics', [ExamenController::class, 'agendaIcs']);
     Route::get('/examens/{id}', [ExamenController::class, 'show']);
     Route::get('/notes', [NoteController::class, 'index']);
     Route::get('/notes/{id}', [NoteController::class, 'show']);
@@ -122,6 +126,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/deliberations/{id}', [DeliberationController::class, 'show']);
         Route::put('/deliberations/{id}', [DeliberationController::class, 'update']);
         Route::post('/deliberations/{id}/valider', [DeliberationController::class, 'valider']);
+        Route::get('/analyses', [AnalyseController::class, 'index']);
+        Route::get('/analyses/{id}', [AnalyseController::class, 'show']);
         Route::get('/resultats', [ResultatController::class, 'index']);
         Route::get('/resultats/{id}', [ResultatController::class, 'show']);
         Route::get('/exports/proces-verbal/{id}', [ExportController::class, 'procesVerbal']);

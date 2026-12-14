@@ -146,7 +146,8 @@ class HistoriqueDemoSeeder extends SeederDemo
         return Examen::firstOrCreate(
             ['affectation_id' => $affectation->id, 'type' => $type, 'date_examen' => $date],
             ['session' => 'normale', 'coefficient' => $coefficient, 'statut' => 'termine',
-                'heure_debut' => '09:00', 'duree' => 120, 'salle' => 'A101']
+                'heure_debut' => DonneesAcademiquesSeeder::heure($affectation->module), 'duree' => 120,
+                'salle' => DonneesAcademiquesSeeder::salle($affectation->module)]
         );
     }
 
