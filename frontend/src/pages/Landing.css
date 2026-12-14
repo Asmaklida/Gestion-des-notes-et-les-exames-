@@ -106,7 +106,6 @@ html:has(.landing) {
 #contact {
   position: relative;
   isolation: isolate;
-  min-height: calc(100svh - 64px);
   display: flex;
   align-items: center;
   padding: 72px 32px;
@@ -462,4 +461,49 @@ html:has(.landing) {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Couleur propre à chaque carte (fonctionnalités et rôles). */
+.landing-icon-indigo { background: #eef2ff; color: #4f46e5; }
+.landing-icon-sky { background: #e0f2fe; color: #0284c7; }
+.landing-icon-emerald { background: #d1fae5; color: #059669; }
+.landing-icon-amber { background: #fef3c7; color: #d97706; }
+
+/* Vignettes flottantes autour de la capture du tableau de bord. */
+.landing-vignette {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 18px 40px -12px rgba(21, 69, 154, .3);
+  backdrop-filter: blur(6px);
+  animation: landing-flotte 6s ease-in-out infinite;
+}
+.landing-vignette + .landing-vignette { animation-delay: -3s; }
+@keyframes landing-flotte { 50% { transform: translateY(-6px); } }
+
+/* Bandeau de chiffres clés sous le hero. */
+.landing-chiffres > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid #dbe6f7;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .75);
+  backdrop-filter: blur(4px);
+}
+.landing-chiffres dd { color: #1d4ed8; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.landing-chiffres dt { color: #475569; font-size: 13px; line-height: 1.4; }
+
+@media (max-width: 639px) {
+  .landing-vignette { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-vignette { animation: none; }
 }

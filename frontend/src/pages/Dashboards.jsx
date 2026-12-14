@@ -56,7 +56,7 @@ export function AdminDashboard() {
             <div><h2 className="font-semibold text-slate-800">Étudiants par filière</h2><p className="text-xs text-slate-500">Répartition des inscriptions</p></div>
             <BarChart3 className="h-5 w-5 text-slate-300" />
           </div>
-          <BarChartCard data={graphes.etudiants_par_filiere} xKey="filiere" yKey="etudiants" label="Étudiants" />
+          <BarChartCard data={graphes.etudiants_par_filiere} xKey="filiere" yKey="etudiants" label="Étudiants" color="#6366f1" />
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="font-semibold text-slate-800">Décisions du jury</h2>
@@ -72,7 +72,7 @@ export function AdminDashboard() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-4 font-semibold text-slate-800">Taux de réussite par filière</h2>
-          <BarChartCard data={graphes.reussite_par_filiere} xKey="filiere" yKey="taux" label="Taux (%)" color="#10b981" height={220} />
+          <BarChartCard data={graphes.reussite_par_filiere} xKey="filiere" yKey="taux" label="Taux de réussite" color="#10b981" suffixe=" %" height={240} />
         </div>
       </div>
 

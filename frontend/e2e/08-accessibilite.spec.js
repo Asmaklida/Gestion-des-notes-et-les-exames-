@@ -17,7 +17,12 @@ const PAGES = [
 async function analyser(page) {
   // Contrastes mesurés sur l'état final : pas pendant l'apparition en fondu
   // (180 ms) des pages, où le texte est encore à moitié transparent.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  // Les animations en boucle (décor de l’accueil) ne se terminent jamais : on attend seulement les autres.
+  const calme = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+  // Deux passes : des cartes peuvent apparaître juste après la première (données reçues).
+  await calme();
+  await page.waitForTimeout(300);
+  await calme();
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

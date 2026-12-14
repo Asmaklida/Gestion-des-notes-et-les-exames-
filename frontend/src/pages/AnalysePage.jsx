@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Award, Sigma, TrendingUp, Users } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { PieChartCard } from '../components/Charts';
+import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Degrade, PieChartCard } from '../components/Charts';
+import { axes, grille, styleInfobulle, useIdSvg } from '../lib/graphiques';
 import { EmptyState, ErrorState, LoadingSpinner } from '../components/Feedback';
 import { DecisionBadge, MentionBadge, NoteColoree } from '../components/Resultats';
 import { FilterSelect, PageHeader, StatCard } from '../components/Ui';
 import { useApi } from '../hooks/useApi';
 import { formatNote } from '../lib/format';
 
-const axes = { stroke: '#64748b', fontSize: 11 };
 const COULEUR_DECISION = { admis: '#10b981', rattrapage: '#f59e0b', ajourne: '#ef4444', incomplet: '#94a3b8' };
 const pct = (v) => (v === null || v === undefined ? '—' : `${String(v).replace('.', ',')} %`);
-const infobulle = { borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 };
 
 function Carte({ titre, sousTitre, children, className = '' }) {
   return (
@@ -25,17 +24,19 @@ function Carte({ titre, sousTitre, children, className = '' }) {
 
 /** Histogramme des moyennes générales : rouge sous 10, vert au-dessus. */
 function Repartition({ data }) {
+  const id = useIdSvg();
   if (!data.some((t) => t.total)) return <EmptyState title="Aucune moyenne complète" />;
   return (
     <div role="img" aria-label={`Répartition des moyennes : ${data.map((t) => `${t.tranche} : ${t.total}`).join(", ")}`}><ResponsiveContainer width="100%" height={240}>
-      <BarChart data={data} margin={{ top: 16, right: 8, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-        <XAxis dataKey="tranche" {...axes} tickLine={false} axisLine={false} />
-        <YAxis {...axes} tickLine={false} axisLine={false} allowDecimals={false} />
-        <Tooltip formatter={(v) => [v, 'Étudiants']} labelFormatter={(t) => `Moyenne ${t}`} contentStyle={infobulle} />
-        <Bar dataKey="total" radius={[5, 5, 0, 0]} maxBarSize={44}>
-          {data.map((t) => <Cell key={t.tranche} fill={t.reussite ? '#10b981' : '#f87171'} />)}
-          <LabelList dataKey="total" position="top" fontSize={11} fill="#334155" formatter={(v) => (v ? v : '')} />
+      <BarChart data={data} margin={{ top: 22, right: 8, left: -18, bottom: 0 }}>
+        <defs><Degrade id={`${id}-ok`} couleur="#10b981" /><Degrade id={`${id}-ko`} couleur="#ef4444" /></defs>
+        {grille}
+        <XAxis dataKey="tranche" {...axes} />
+        <YAxis {...axes} allowDecimals={false} />
+        <Tooltip formatter={(v) => [v, 'Étudiants']} labelFormatter={(t) => `Moyenne ${t}`} {...styleInfobulle} />
+        <Bar dataKey="total" radius={[8, 8, 0, 0]} maxBarSize={48} isAnimationActive={false}>
+          {data.map((t) => <Cell key={t.tranche} fill={`url(#${id}-${t.reussite ? 'ok' : 'ko'})`} />)}
+          <LabelList dataKey="total" position="top" fontSize={12} fontWeight={600} fill="#334155" formatter={(v) => (v ? v : '')} />
         </Bar>
       </BarChart>
     </ResponsiveContainer></div>
@@ -44,20 +45,22 @@ function Repartition({ data }) {
 
 /** Comparaison des sessions : taux de réussite et moyenne. */
 function Comparaison({ sessions, active }) {
+  const id = useIdSvg();
   const data = sessions.filter((s) => s.taux_reussite !== null).map((s) => ({
     ...s, nom: `${s.code_filiere} ${s.semestre?.replace('Semestre ', 'S')} ${s.annee_universitaire?.slice(2, 4)}-${s.annee_universitaire?.slice(7)}`,
   }));
   if (data.length < 2) return <p className="text-sm text-slate-500">Une seule session préparée : la comparaison apparaîtra avec la suivante.</p>;
   return (
     <div role="img" aria-label={`Taux de réussite par session : ${data.map((s) => `${s.libelle} ${pct(s.taux_reussite)}`).join(", ")}`}><ResponsiveContainer width="100%" height={240}>
-      <BarChart data={data} margin={{ top: 16, right: 8, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-        <XAxis dataKey="nom" {...axes} tickLine={false} axisLine={false} interval={0} />
-        <YAxis {...axes} domain={[0, 100]} unit=" %" tickLine={false} axisLine={false} />
-        <Tooltip formatter={(v, _n, p) => [`${v} % (moyenne ${formatNote(p.payload.moyenne)})`, 'Réussite']} labelFormatter={(_l, p) => p?.[0]?.payload.libelle} contentStyle={infobulle} />
-        <Bar dataKey="taux_reussite" radius={[5, 5, 0, 0]} maxBarSize={44}>
-          {data.map((s) => <Cell key={s.session_id} fill={s.session_id === active ? '#4f46e5' : '#c7d2fe'} />)}
-          <LabelList dataKey="taux_reussite" position="top" fontSize={11} fill="#334155" formatter={(v) => `${Math.round(v)} %`} />
+      <BarChart data={data} margin={{ top: 22, right: 8, left: -18, bottom: 0 }}>
+        <defs><Degrade id={id} couleur="#6366f1" /></defs>
+        {grille}
+        <XAxis dataKey="nom" {...axes} interval={0} />
+        <YAxis {...axes} domain={[0, 100]} unit=" %" />
+        <Tooltip formatter={(v, _n, p) => [`${v} % (moyenne ${formatNote(p.payload.moyenne)})`, 'Réussite']} labelFormatter={(_l, p) => p?.[0]?.payload.libelle} {...styleInfobulle} />
+        <Bar dataKey="taux_reussite" radius={[8, 8, 0, 0]} maxBarSize={48} isAnimationActive={false}>
+          {data.map((s) => <Cell key={s.session_id} fill={s.session_id === active ? `url(#${id})` : '#e0e7ff'} />)}
+          <LabelList dataKey="taux_reussite" position="top" fontSize={12} fontWeight={600} fill="#334155" formatter={(v) => `${Math.round(v)} %`} />
         </Bar>
       </BarChart>
     </ResponsiveContainer></div>
