@@ -10,10 +10,14 @@ use App\Http\Resources\ExamenResource;
 use App\Models\Etudiant;
 use App\Models\Examen;
 use App\Models\Note;
+use App\Models\User;
+use App\Services\AgendaService;
 use App\Services\ImportNotesService;
 use App\Services\NotificationService;
 use App\Support\ApiResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class ExamenController extends Controller
@@ -42,12 +46,102 @@ class ExamenController extends Controller
 
     public function index(Request $request)
     {
-        $user = $request->user();
+        $query = $this->requeteVisible($request->user())->withCount('notes');
+
+        if ($request->filled('module_id')) {
+            $query->whereHas('affectation', fn ($q) => $q->where('module_id', $request->integer('module_id')));
+        }
+        if ($request->filled('filiere_id')) {
+            $query->whereHas('affectation.module', fn ($q) => $q->where('filiere_id', $request->integer('filiere_id')));
+        }
+        if ($request->filled('semestre_id')) {
+            $query->whereHas('affectation.module', fn ($q) => $q->where('semestre_id', $request->integer('semestre_id')));
+        }
+        if ($request->filled('annee_universitaire_id')) {
+            $query->whereHas('affectation', fn ($q) => $q->where('annee_universitaire_id', $request->integer('annee_universitaire_id')));
+        }
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->string('statut'));
+        }
+        if ($request->filled('type')) {
+            $query->where('type', $request->string('type'));
+        }
+        if ($request->filled('session')) {
+            $query->where('session', $request->string('session'));
+        }
+        if ($request->boolean('a_venir')) {
+            $query->whereDate('date_examen', '>=', now()->toDateString())
+                  ->where('statut', 'programme');
+        }
+
+        return ApiResponse::paginate(
+            $this->liste($request, $query, ['salle', 'affectation.module.nom', 'affectation.module.code'], ['id', 'date_examen', 'created_at'], 'date_examen'),
+            ExamenResource::class
+        );
+    }
+
+    /**
+     * Agenda : examens d'une période (un mois affiché), avec les conflits de
+     * salle et de groupe détectés pour l'administrateur.
+     */
+    public function agenda(Request $request)
+    {
+        $request->validate([
+            'du' => ['required', 'date'],
+            'au' => ['required', 'date', 'after_or_equal:du'],
+        ]);
+
+        $du = Carbon::parse($request->input('du'))->startOfDay();
+        $au = Carbon::parse($request->input('au'))->startOfDay();
+        if ($du->diffInDays($au) > 62) {
+            throw ValidationException::withMessages(['au' => 'La période affichée ne peut pas dépasser deux mois.']);
+        }
+
+        $examens = $this->requeteVisible($request->user())
+            ->whereDate('date_examen', '>=', $du->toDateString())
+            ->whereDate('date_examen', '<=', $au->toDateString())
+            ->orderBy('date_examen')->orderBy('heure_debut')
+            ->get();
+
+        $conflits = $request->user()->estAdministrateur()
+            ? app(AgendaService::class)->conflits($examens)
+            : [];
+
+        return ApiResponse::success([
+            'examens' => $examens->map(fn (Examen $examen) => [
+                ...(new ExamenResource($examen))->resolve(),
+                'code_module' => $examen->affectation?->module?->code,
+                'semestre' => $examen->affectation?->module?->semestre?->nom,
+                'heure_fin' => app(AgendaService::class)->heureFin($examen),
+                'conflits' => $conflits[$examen->id] ?? [],
+            ])->values()->all(),
+            'nombre_conflits' => count($conflits),
+        ]);
+    }
+
+    /** Fichier iCalendar des examens à venir, à importer dans un agenda (Google, Outlook…). */
+    public function agendaIcs(Request $request)
+    {
+        $examens = $this->requeteVisible($request->user())
+            ->whereDate('date_examen', '>=', now()->subDays(30)->toDateString())
+            ->whereIn('statut', ['programme', 'en_cours'])
+            ->orderBy('date_examen')
+            ->get();
+
+        return response(app(AgendaService::class)->ics($examens), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="examnote-examens.ics"',
+        ]);
+    }
+
+    /** Examens visibles : les siens (enseignant), ceux de son inscription (étudiant), de ses sessions (jury), tous (administrateur). */
+    private function requeteVisible(User $user): Builder
+    {
         $query = Examen::with([
             'affectation.enseignant.user',
             'affectation.module.filiere',
             'affectation.module.semestre',
-        ])->withCount('notes');
+        ]);
 
         if ($user->estEnseignant()) {
             if ($user->enseignant) {
@@ -96,36 +190,7 @@ class ExamenController extends Controller
             }
         }
 
-        if ($request->filled('module_id')) {
-            $query->whereHas('affectation', fn ($q) => $q->where('module_id', $request->integer('module_id')));
-        }
-        if ($request->filled('filiere_id')) {
-            $query->whereHas('affectation.module', fn ($q) => $q->where('filiere_id', $request->integer('filiere_id')));
-        }
-        if ($request->filled('semestre_id')) {
-            $query->whereHas('affectation.module', fn ($q) => $q->where('semestre_id', $request->integer('semestre_id')));
-        }
-        if ($request->filled('annee_universitaire_id')) {
-            $query->whereHas('affectation', fn ($q) => $q->where('annee_universitaire_id', $request->integer('annee_universitaire_id')));
-        }
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->string('statut'));
-        }
-        if ($request->filled('type')) {
-            $query->where('type', $request->string('type'));
-        }
-        if ($request->filled('session')) {
-            $query->where('session', $request->string('session'));
-        }
-        if ($request->boolean('a_venir')) {
-            $query->whereDate('date_examen', '>=', now()->toDateString())
-                  ->where('statut', 'programme');
-        }
-
-        return ApiResponse::paginate(
-            $this->liste($request, $query, ['salle', 'affectation.module.nom', 'affectation.module.code'], ['id', 'date_examen', 'created_at'], 'date_examen'),
-            ExamenResource::class
-        );
+        return $query;
     }
 
     public function store(Request $request)

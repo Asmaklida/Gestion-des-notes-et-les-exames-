@@ -33,7 +33,7 @@ class RecherchesListesTest extends TestCase
         $this->assertSame(['Programmation Web'], array_values(array_unique(array_column($parModule, 'module'))));
 
         $parSalle = $this->withToken($this->jeton)->getJson('/api/examens?q=C302&per_page=100')->assertOk()->json('data.data');
-        $this->assertCount(6, $parSalle); // un examen programmé en C302 par module du semestre 1
+        $this->assertCount(8, $parSalle); // C302 : salle de la filière GE (3 épreuves × 2 modules de S1, 1 × 2 modules de S2)
         $this->assertSame(['C302'], array_values(array_unique(array_column($parSalle, 'salle'))));
     }
 

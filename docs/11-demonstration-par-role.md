@@ -43,8 +43,10 @@ L'administrateur **prépare tout le référentiel** : qui étudie quoi, qui ense
 | 3 | **Filières** → **Modules** | Un module appartient à une filière et à un semestre, avec un coefficient | *« Le coefficient sert au calcul de la moyenne pondérée. »* |
 | 4 | **Affectations** | **Nouvelle affectation** : laisser un champ vide et cliquer **Enregistrer** → le champ est signalé ; puis **Annuler** | *« Une affectation relie un enseignant à un module pour une année universitaire. Les formulaires sont validés côté client et côté serveur. »* |
 | 5 | **Examens** | **Nouvel examen** : affectation `M101 — Programmation Web`, date future, salle `B12`, type Examen, session Normale, coefficient `1`, statut **Programmé** → **Enregistrer** | *« Les étudiants concernés reçoivent immédiatement une notification. »* |
+| 5 bis | **Agenda des examens** | Flèche **>** jusqu'à **janvier 2027** → cliquer **08:30 M101** : horaire, salle, enseignant | *« Chaque rôle a son agenda : l'administration voit tout, l'enseignant ses examens, l'étudiant les siens, exportables vers Google Agenda. Programmer un examen dans une salle déjà occupée, ou à une classe déjà convoquée, est refusé avec la raison. »* |
 | 6 | **Suivi des notes** | La progression de la validation par examen | *« L'administration voit quels examens sont encore en cours de saisie. »* |
 | 7 | **Sessions de délibération** → **Résultats** | Les sessions et leur statut (brouillon, en cours, publiée), puis les décisions | *« L'administrateur supervise, mais ce sont le jury et l'enseignant qui décident et valident. »* |
+| 7 bis | **Analyse des résultats** | Session Développement Digital S1 : les 4 indicateurs, la répartition des moyennes, le tableau par module, la comparaison des sessions | *« Moyenne, médiane, écart type, taux de réussite ; par module, le taux de validation et les notes éliminatoires. Un module validé par moins d'un étudiant sur deux est marqué « À surveiller ». Les chiffres viennent des résultats délibérés, pas d'un recalcul. »* |
 | 8 | **Journal d'activité** | Les dernières entrées ; filtre **Catégorie** → Délibérations ; si le jury a déjà modifié une décision, **Voir le détail** | *« Chaque saisie, correction ou décision est tracée : qui, quoi, quand, avec l'ancienne et la nouvelle valeur. Personne ne peut effacer ou modifier le journal. »* |
 
 ---
@@ -84,6 +86,7 @@ Le jury **délibère** : il part des décisions proposées par le système, peut
 | 5 | **Validation des décisions** | Session `Gestion des Entreprises…` → ligne **Amine Benali** (8,40 — Rattrapage) → **Modifier la décision** → `Admis` + justification → **Enregistrer** ; puis **Valider tout** | *« Le jury garde le dernier mot, mais toute modification exige une justification, qui figure dans le procès-verbal. »* |
 | 6 | **Publication** | Carte Gestion des Entreprises → **Publier** → confirmer | *« Une fois publiés, les résultats sont figés et chaque étudiant est notifié : cloche et e-mail. »* |
 | 7 | **Rapports** | Procès-verbal : choisir une session → **PDF**, l'ouvrir | *« Le procès-verbal officiel, généré à la demande, avec décision proposée et décision finale. »* |
+| 8 | *(Optionnel)* **Analyse des résultats** | Choisir la session Gestion des Entreprises qui vient d'être publiée | *« Le jury voit la répartition des moyennes et les modules difficiles de ses sessions. »* |
 
 > La publication est refusée tant que toutes les notes de la session ne sont pas validées. Ici elles le sont déjà : le jury ne dépend pas de l'enseignant.
 
@@ -98,6 +101,7 @@ L'étudiant **consulte** uniquement : il ne voit que ses propres notes, et seule
 | 1 | **Cloche** | « Résultats publiés » et « Nouvel examen » → cliquer sur « Résultats publiés » | *« L'étudiant est prévenu sans avoir à vérifier. »* |
 | 2 | **Tableau de bord** | Jauge de la moyenne, mention, décision, frise **Mon parcours** | *« Les couleurs se lisent d'un coup d'œil : rouge sous 5, orange sous 10, vert à partir de 10. »* |
 | 3 | **Mes examens** | Les examens programmés de sa filière | |
+| 3 bis | **Agenda des examens** | Flèche **>** jusqu'à janvier 2027 → ses deux examens du 18 ; **Ajouter à mon agenda (.ics)** | *« L'étudiant voit ses examens sur un calendrier et peut les importer dans son téléphone. »* |
 | 4 | **Mes notes** | Ses notes par module | *« Uniquement les notes validées et publiées : jamais un brouillon. »* |
 | 5 | **Mes résultats** | Jauge, mention, décision, frise **Mon parcours**, détail par module coloré | |
 | 6 | **Relevé de notes** | **PDF** → l'ouvrir | *« Le relevé officiel, généré à partir des résultats publiés. »* |

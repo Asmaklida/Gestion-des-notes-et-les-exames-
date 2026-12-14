@@ -44,6 +44,8 @@ const reclamations = () => import('./pages/ReclamationsPages');
 const ReclamationsAdminPage = aLaDemande(reclamations, 'ReclamationsAdminPage');
 const ReclamationsEnseignantPage = aLaDemande(reclamations, 'ReclamationsEnseignantPage');
 const MesReclamationsPage = aLaDemande(reclamations, 'MesReclamationsPage');
+const AgendaPage = aLaDemande(() => import('./pages/AgendaPage'), 'AgendaPage');
+const AnalysePage = aLaDemande(() => import('./pages/AnalysePage'), 'AnalysePage');
 const ModulesEnseignantPage = aLaDemande(enseignant, 'ModulesPage');
 const ExamensEnseignantPage = aLaDemande(enseignant, 'ExamensPage');
 const SaisieNotesPage = aLaDemande(enseignant, 'SaisieNotesPage');
@@ -94,6 +96,8 @@ export default function App() {
           <Route path="/admin/modules" element={<ModulesPage />} />
           <Route path="/admin/affectations" element={<AffectationsPage />} />
           <Route path="/admin/examens" element={<ExamensPage />} />
+          <Route path="/admin/agenda" element={<AgendaPage />} />
+          <Route path="/admin/analyses" element={<AnalysePage />} />
           <Route path="/admin/suivi-notes" element={<SuiviNotesPage />} />
           <Route path="/admin/sessions" element={<SessionsPage />} />
           <Route path="/admin/resultats" element={<ResultatsAdminPage />} />
@@ -105,6 +109,7 @@ export default function App() {
           <Route path="/enseignant/dashboard" element={<EnseignantDashboard />} />
           <Route path="/enseignant/modules" element={<ModulesEnseignantPage />} />
           <Route path="/enseignant/examens" element={<ExamensEnseignantPage />} />
+          <Route path="/enseignant/agenda" element={<AgendaPage />} />
           <Route path="/enseignant/saisie-notes" element={<SaisieNotesPage />} />
           <Route path="/enseignant/historique-notes" element={<HistoriqueNotesPage />} />
           <Route path="/enseignant/reclamations" element={<ReclamationsEnseignantPage />} />
@@ -116,6 +121,8 @@ export default function App() {
           <Route path="/jury/sessions" element={<JurySessionsRoute />} />
           <Route path="/jury/sessions/:id" element={<JurySessionsRoute />} />
           <Route path="/jury/resultats" element={<JuryResultatsPage />} />
+          <Route path="/jury/analyses" element={<AnalysePage />} />
+          <Route path="/jury/agenda" element={<AgendaPage />} />
           <Route path="/jury/preparation" element={<PreparationPage />} />
           <Route path="/jury/validation" element={<ValidationPage />} />
           <Route path="/jury/publication" element={<PublicationPage />} />
@@ -125,6 +132,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['etudiant']}><Outlet /></ProtectedRoute>}>
           <Route path="/etudiant/dashboard" element={<EtudiantDashboard />} />
           <Route path="/etudiant/examens" element={<ExamensEtudiantPage />} />
+          <Route path="/etudiant/agenda" element={<AgendaPage />} />
           <Route path="/etudiant/notes" element={<NotesEtudiantPage />} />
           <Route path="/etudiant/resultats" element={<ResultatsEtudiantPage />} />
           <Route path="/etudiant/releve" element={<RelevePage />} />

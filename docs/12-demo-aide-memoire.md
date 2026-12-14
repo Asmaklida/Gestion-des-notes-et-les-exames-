@@ -29,14 +29,18 @@ To log out between roles: top-right menu → **Se déconnecter**.
    <span class="why">The exam is saved, and every student of this module automatically gets a "Nouvel examen" notification.</span>
    Then click **Journal d'activité** (bottom of the menu) → filter **Catégorie** → *Délibérations*.
    <span class="why">Every grade entry, correction, jury decision and publication is recorded: who, what, when. For a corrected grade it shows the old and new value; for a changed decision, the justification. Nobody can edit or delete it. If the Jury part was done before, Amine Benali's changed decision is at the top → **Voir le détail**.</span>
-6. **Se déconnecter**.
+6. Click **Agenda des examens** → arrow **>** to **janvier 2027** → click **08:30 M101**.
+   <span class="why">Every role has a monthly exam calendar, exportable to Google Calendar or Outlook (.ics). Each filière has its own room, so nothing overlaps. Planning an exam in a room that is already taken, or for a class that already has an exam at that time, is refused with the reason (for example `18/01/2027`, `10:00`, salle `A101` → "La salle A101 est déjà occupée de 08:30 à 11:30").</span>
+7. Click **Analyse des résultats** (session *Développement Digital — Semestre 1*).
+   <span class="why">Statistics of a deliberation session: average, median, standard deviation, pass rate, how averages are spread, decisions and mentions; per module, the pass rate and the grades under 5. A module passed by fewer than half the students is flagged "À surveiller". The last chart compares the sessions. The numbers come from the results the jury deliberated, not a recalculation.</span>
+8. **Se déconnecter**.
 
 ## Student — `etudiant@example.com` (Ayoub Benali)
 
 1. Wait 1 second, open the **bell** 🔔 → "Résultats publiés" and "Nouvel examen" → click "Résultats publiés".
    <span class="why">The student is told when results are out or an exam is planned, without having to check. If the admin part was done before, there is also a "Nouvel examen… salle B12": the exam just created.</span>
-2. Click **Mes examens**.
-   <span class="why">The upcoming exams of his filière and semester.</span>
+2. Click **Mes examens**, then **Agenda des examens** → arrow **>** to **janvier 2027**.
+   <span class="why">The upcoming exams of his filière and semester. The calendar shows his two exams on the 18th with time and room; **Ajouter à mon agenda (.ics)** puts them in his phone.</span>
 3. Click **Mes notes**.
    <span class="why">Only grades validated by the teacher and published by the jury, never a draft.</span>
 4. Click **Mes résultats**: the average in a coloured gauge, the mention badge, the jury decision, then **Mon parcours** and the detail per module.
@@ -109,6 +113,8 @@ The jury works on the **Gestion des Entreprises** session: all its grades are al
    <span class="why">Besides the bell, each student gets an e-mail with a link to their results, and no grade in it, for privacy. For the demo every e-mail is redirected to our own inbox, so no real student is contacted.</span>
 7. *(Optional)* **Rapports** → **Procès-verbal**: pick `Gestion des Entreprises` → **PDF**.
    <span class="why">The official deliberation report, generated on demand, with the proposed and final decisions. Same official look as the transcript: school header, coloured averages, decision badges, signature boxes.</span>
+   *(Optional)* **Analyse des résultats** → pick `Gestion des Entreprises…`.
+   <span class="why">The jury sees the spread of averages and the hard modules of its own sessions.</span>
 8. **Se déconnecter**.
 
 ---
