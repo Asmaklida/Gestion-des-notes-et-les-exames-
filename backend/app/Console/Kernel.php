@@ -15,6 +15,11 @@ class Kernel extends ConsoleKernel
         // Supprime les jetons de connexion expirés depuis plus de 24 h (nécessite
         // la tâche cron `php artisan schedule:run` en production, voir README §10).
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
+
+        // Rappels d'examen : chaque soir, les étudiants qui ont un examen le lendemain.
+        if (config('academique.rappels.actif')) {
+            $schedule->command('examens:rappels')->dailyAt(config('academique.rappels.heure'))->withoutOverlapping();
+        }
     }
 
     /**

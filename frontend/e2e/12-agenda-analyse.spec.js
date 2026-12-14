@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecterRole } from './outils';
+import { connecterRole, notifications } from './outils';
 
 /*
  * Agenda des examens (étudiant, administrateur) et analyse des résultats
@@ -58,5 +58,21 @@ test.describe('Analyse des résultats', () => {
     await connecterRole(page, 'jury');
     await page.getByRole('link', { name: 'Analyse des résultats' }).click();
     await expect(page.getByRole('heading', { name: 'Résultats par module' })).toBeVisible();
+  });
+});
+
+test.describe('Rappels d’examen', () => {
+  test('l’administrateur envoie le rappel d’un examen depuis l’agenda', async ({ page }) => {
+    await connecterRole(page, 'administrateur');
+    await page.goto('/admin/agenda?mois=2027-01');
+    await page.getByRole('button', { name: /08:30 M101/ }).click();
+    const detail = page.getByRole('dialog', { name: 'Programmation Web' });
+    await expect(detail).toContainText('Rappel automatique aux étudiants la veille au soir');
+    const reponse = page.waitForResponse((r) => r.url().includes('/rappel'), { timeout: 30000 });
+    await detail.getByRole('button', { name: 'Envoyer le rappel maintenant' }).click();
+    expect((await reponse).status()).toBe(200);
+    await expect(notifications(page)).toContainText(/Rappel envoyé à \d+ étudiant/);
+    await expect(detail).toContainText('Rappel envoyé le');
+    await expect(detail.getByRole('button', { name: 'Renvoyer le rappel' })).toBeVisible();
   });
 });

@@ -26,7 +26,7 @@ Aucune donnée fictive n’est câblée dans l’interface : **tous les tableaux
 - des relevés et procès-verbaux PDF à l’allure officielle : en-tête de l’établissement, moyennes colorées, badges de mention et de décision, cases de signature ;
 - un journal d’activité pour l’administrateur : qui a saisi, corrigé ou validé une note, modifié une décision ou publié une session, et quand (ancienne et nouvelle valeur, justification) ; entrées impossibles à modifier ou supprimer ;
 - des réclamations : l’étudiant conteste une note publiée (15 jours, une par note), l’enseignant accepte en corrigeant ou rejette ; une correction rectifie le résultat publié, avec notification de l’étudiant et du jury, mention sur le relevé et trace dans le journal ;
-- un agenda des examens pour chaque rôle (vue mensuelle, détail d’un examen, export `.ics` vers Google Agenda ou Outlook) ; une salle déjà occupée ou une classe déjà convoquée sur le même créneau est refusée à la programmation, et l’agenda de l’administrateur signale les conflits ;
+- un agenda des examens pour chaque rôle (vue mensuelle, détail d’un examen, export `.ics` vers Google Agenda ou Outlook) ; un rappel la veille de chaque examen (cloche et e-mail), automatique à 18 h ou envoyé par l’administrateur depuis l’agenda ; une salle déjà occupée ou une classe déjà convoquée sur le même créneau est refusée à la programmation, et l’agenda de l’administrateur signale les conflits ;
 - l’analyse des résultats d’une session (administration et jury) : moyenne, médiane, écart type, répartition des moyennes, décisions, mentions, statistiques par module avec les modules à surveiller, meilleures moyennes et comparaison des sessions ;
 - l’import des notes depuis Excel ou CSV : modèle pré-rempli par examen, lecture vérifiée ligne par ligne (matricule, note 0–20, `ABS`, doublons), notes placées dans la grille pour relecture avant brouillon ou validation ;
 - une photo de profil pour chaque utilisateur, recadrée et réencodée par le serveur (JPG, PNG ou WebP, 2 Mo au plus) ;
@@ -162,6 +162,8 @@ La page de connexion demande seulement un e-mail et un mot de passe : le rôle e
 > Limite Gmail : environ 500 e-mails par jour. Si l’envoi échoue, « Mot de passe oublié » affiche quand même sa réponse habituelle (pour ne pas révéler quelles adresses ont un compte) et l’erreur est consignée dans `backend/storage/logs/laravel.log`.
 >
 > **E-mails « Résultats publiés »** : avec `QUEUE_CONNECTION=database`, laissez tourner `php artisan queue:work` dans une fenêtre à part (la publication reste instantanée, les e-mails partent juste après). Pour une démonstration, `MAIL_REDIRECTION="${MAIL_FROM_ADDRESS}"` envoie tous les e-mails vers votre propre adresse au lieu de celles des comptes (ignoré en production) ; `RESULTATS_PAR_EMAIL=false` les désactive. Les seeders n’envoient jamais d’e-mail.
+>
+> **Rappels d’examen** : chaque soir à 18 h (`RAPPELS_EXAMENS_HEURE`), la tâche planifiée `examens:rappels` prévient les étudiants qui ont un examen le lendemain (cloche et e-mail). Elle demande `php artisan schedule:run` en cron (production) ou `php artisan schedule:work` (local) ; `php artisan examens:rappels --date=2027-01-18` la lance à la main. `RAPPELS_EXAMENS=false` la coupe, `RAPPELS_EXAMENS_EMAIL=false` garde seulement la cloche.
 
 ---
 
@@ -278,7 +280,7 @@ Le guide complet (serveur, Apache/Nginx, HTTPS, cron, sauvegardes, mises à jour
 - Utilisez un utilisateur MySQL dédié, limité à la base de l’application.
 - Lancez `composer audit` avant chaque déploiement et gardez Laravel à jour : une version de Laravel n’est maintenue côté sécurité que pendant une durée limitée.
 - Servez le frontend et l’API en HTTPS et mettez en place des sauvegardes de la base.
-- **Sessions** : une connexion dure 8 heures (`SANCTUM_EXPIRATION`, en minutes). Tout changement de mot de passe (profil, administrateur, « mot de passe oublié ») et toute désactivation de compte ferment les autres sessions. Ajoutez la tâche cron `* * * * * php /chemin/vers/backend/artisan schedule:run` : elle purge chaque jour les jetons expirés.
+- **Sessions** : une connexion dure 8 heures (`SANCTUM_EXPIRATION`, en minutes). Tout changement de mot de passe (profil, administrateur, « mot de passe oublié ») et toute désactivation de compte ferment les autres sessions. Ajoutez la tâche cron `* * * * * php /chemin/vers/backend/artisan schedule:run` : elle purge chaque jour les jetons expirés et envoie chaque soir les rappels d'examen.
 - **CORS** : seule l’adresse `FRONTEND_URL` (ou la liste `CORS_ALLOWED_ORIGINS`) peut appeler l’API depuis un navigateur.
 - **En-têtes de sécurité** : l’API envoie les siens. Le build du frontend contient une Content-Security-Policy (scripts du site uniquement, requêtes vers `VITE_API_URL` uniquement) : définissez `VITE_API_URL` **avant** `npm run build`. Les en-têtes qu’une balise `<meta>` ne peut pas porter (`frame-ancestors`, `X-Content-Type-Options`…) sont posés sous Apache par `frontend/public/.htaccess`, copié dans le build ; pour Nginx, voir le guide.
 - Les points de sécurité encore ouverts sont suivis dans [`ISSUES.md`](ISSUES.md).

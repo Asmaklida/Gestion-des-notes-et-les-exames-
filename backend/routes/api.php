@@ -108,6 +108,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/examens', [ExamenController::class, 'store']);
         Route::put('/examens/{id}', [ExamenController::class, 'update']);
         Route::delete('/examens/{id}', [ExamenController::class, 'destroy']);
+        Route::post('/examens/{id}/rappel', [ExamenController::class, 'rappel'])->middleware('throttle:10,1');
         Route::post('/deliberations/{id}/rouvrir', [DeliberationController::class, 'rouvrir']);
         Route::get('/journal', [JournalController::class, 'index']);
         Route::get('/journal/actions', [JournalController::class, 'actions']);

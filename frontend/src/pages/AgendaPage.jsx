@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
+import { AlertTriangle, BellRing, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { BoutonExport } from '../components/CrudPage';
 import { ErrorState, LoadingSpinner } from '../components/Feedback';
 import { Button, Modal, PageHeader, StatusBadge } from '../components/Ui';
 import { useApi } from '../hooks/useApi';
 import { useAuth } from '../hooks/useAuth';
-import { libelle } from '../lib/format';
+import { useToast } from '../hooks/useToast';
+import api from '../lib/api';
+import { formatDateTime, libelle } from '../lib/format';
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -65,7 +67,38 @@ function Pastille({ examen, onOuvrir }) {
   );
 }
 
-function DetailExamen({ examen, onClose }) {
+/** Administration : rappel immédiat aux étudiants d'un examen à venir. */
+function BoutonRappel({ examen, onEnvoye }) {
+  const toast = useToast();
+  const [envoi, setEnvoi] = useState(false);
+  const aVenir = examen.statut === 'programme' && examen.date_examen >= iso(new Date());
+  if (!aVenir) return null;
+
+  const envoyer = async () => {
+    setEnvoi(true);
+    try {
+      const { data } = await api.post(`/examens/${examen.id}/rappel`);
+      toast.success(data.message);
+      onEnvoye(data.data.rappel_envoye_at);
+    } catch (error) { toast.error(error.messageApi || 'Envoi impossible.'); }
+    finally { setEnvoi(false); }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-indigo-50 p-3">
+      <p className="text-indigo-900">
+        {examen.rappel_envoye_at
+          ? <>Rappel envoyé le {formatDateTime(examen.rappel_envoye_at)}.</>
+          : <>Rappel automatique aux étudiants la veille au soir (cloche et e-mail).</>}
+      </p>
+      <Button variant="secondary" onClick={envoyer} disabled={envoi}>
+        <BellRing className="h-4 w-4" /> {examen.rappel_envoye_at ? 'Renvoyer le rappel' : 'Envoyer le rappel maintenant'}
+      </Button>
+    </div>
+  );
+}
+
+function DetailExamen({ examen, onClose, admin, onRappel }) {
   return (
     <Modal open={!!examen} onClose={onClose} title={examen?.module ?? 'Examen'} size="sm"
       footer={<Button variant="secondary" onClick={onClose}>Fermer</Button>}>
@@ -93,6 +126,7 @@ function DetailExamen({ examen, onClose }) {
               </ul>
             </div>
           )}
+          {admin && <BoutonRappel examen={examen} onEnvoye={onRappel} />}
         </div>
       )}
     </Modal>
@@ -196,7 +230,8 @@ export function AgendaPage() {
         )}
       </div>
 
-      <DetailExamen examen={ouvert} onClose={() => setOuvert(null)} />
+      <DetailExamen examen={ouvert} onClose={() => setOuvert(null)} admin={user?.role === 'administrateur'}
+        onRappel={(date) => { setOuvert((e) => ({ ...e, rappel_envoye_at: date })); reload(); }} />
     </>
   );
 }

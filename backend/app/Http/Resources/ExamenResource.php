@@ -25,6 +25,7 @@ class ExamenResource extends JsonResource
             'session' => $this->session,
             'coefficient' => (float) $this->coefficient,
             'statut' => $this->statut,
+            'rappel_envoye_at' => $this->rappel_envoye_at?->toIso8601String(),
             'notes_count' => $this->whenCounted('notes'),
         ];
     }

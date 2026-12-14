@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AgendaService;
 use App\Services\ImportNotesService;
 use App\Services\NotificationService;
+use App\Services\RappelExamenService;
 use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -234,11 +235,38 @@ class ExamenController extends Controller
     public function update(Request $request, int $id)
     {
         $examen = Examen::findOrFail($id);
-        $examen->update(app(ExamenRequest::class)->validated());
+        $examen->fill(app(ExamenRequest::class)->validated());
+        // Nouvelle date ou nouvelle heure : le rappel de la veille repartira.
+        $heureAvant = substr((string) $examen->getOriginal('heure_debut'), 0, 5);
+        if ($examen->isDirty('date_examen') || substr((string) $examen->heure_debut, 0, 5) !== $heureAvant) {
+            $examen->rappel_envoye_at = null;
+        }
+        $examen->save();
 
         return ApiResponse::success(
             new ExamenResource($examen->refresh()->load('affectation.module.filiere')),
             'Examen mis à jour avec succès.'
+        );
+    }
+
+    /** Rappel immédiat aux étudiants d'un examen à venir (agenda administrateur). */
+    public function rappel(int $id)
+    {
+        $examen = Examen::findOrFail($id);
+
+        if ($examen->statut !== 'programme' || $examen->date_examen->lt(now()->startOfDay())) {
+            throw ValidationException::withMessages([
+                'examen' => 'Un rappel ne concerne qu’un examen programmé, aujourd’hui ou plus tard.',
+            ]);
+        }
+
+        $resultat = app(RappelExamenService::class)->envoyerPourExamen($examen);
+
+        return ApiResponse::success(
+            new ExamenResource($examen->refresh()->load('affectation.module.filiere')),
+            $resultat['etudiants'] > 0
+                ? "Rappel envoyé à {$resultat['etudiants']} étudiant(s) : cloche et e-mail."
+                : 'Aucun étudiant actif n’est inscrit à cet examen.'
         );
     }
 
