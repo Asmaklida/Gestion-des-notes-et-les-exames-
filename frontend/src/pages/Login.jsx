@@ -8,6 +8,7 @@ import { useFocusErreur } from '../hooks/useFocusErreur';
 import { useTitrePage } from '../hooks/useTitrePage';
 import { useToast } from '../hooks/useToast';
 import estAgadirPhoto from '../assets/est-agadir.webp';
+import { ComptesDemo } from '../components/ComptesDemo';
 
 export default function Login() {
   useTitrePage('Connexion');
@@ -21,6 +22,12 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const formulaire = useFocusErreur(errors);
+
+  const remplirDemo = (adresse, motDePasse) => {
+    setEmail(adresse);
+    setPassword(motDePasse);
+    setErrors({});
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -78,6 +85,8 @@ export default function Login() {
             <p className="text-right text-sm"><Link to="/mot-de-passe-oublie" className="font-semibold text-blue-600 hover:text-blue-800">Mot de passe oublié ?</Link></p>
             <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">{submitting ? 'Connexion en cours…' : 'Se connecter'} <ArrowRight className="h-4 w-4" /></button>
           </form>
+
+          <ComptesDemo onChoisir={remplirDemo} actif={email} />
 
           <p className="mt-6 text-center text-xs text-slate-500">Les comptes sont créés par l'administration de votre établissement.</p>
         </div>
