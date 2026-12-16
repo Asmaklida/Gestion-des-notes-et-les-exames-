@@ -15,6 +15,9 @@ flowchart LR
     X --> U
     S --> D[DashboardController<br/>statistiques SQL]
     D --> F
+    S --> Q[File d’attente<br/>e-mails]
+    Q --> G[Serveur SMTP]
+    K[Planificateur<br/>rappels de la veille] --> S
 ```
 
 ## 2. Couches backend
@@ -26,10 +29,12 @@ flowchart LR
 | Form Requests | Validation et messages français | `NotesRequest`, `SessionDeliberationRequest` |
 | Contrôleurs | Orchestration HTTP, filtres, pagination | `NoteController`, `SessionDeliberationController` |
 | Resources | Normalisation JSON | `NoteResource`, `DeliberationResource` |
-| Services | Règles académiques centralisées | `CalculMoyenneService`, `DeliberationService`, `ResultatService` |
+| Services | Règles académiques et logique métier | `CalculMoyenneService`, `DeliberationService`, `ResultatService`, `ReclamationService`, `ImportNotesService`, `AgendaService`, `RappelExamenService`, `AnalyseService`, `JournalService`, `NotificationService` |
 | Modèles | Relations Eloquent et contraintes | `Etudiant`, `Module`, `Deliberation` |
 | Policies | Droits sur les notes et délibérations | `NotePolicy`, `DeliberationPolicy` |
 | Exports | Documents générés à la volée | `ReleveExport`, `ProcesVerbalExport` |
+| Notifications | Cloche en base et e-mails mis en file d’attente | `NotificationApplication`, `ResultatsPubliesEmail`, `RappelExamenEmail` |
+| Tâches planifiées | Rappel des examens la veille (`dailyAt`, heure dans `config/academique.php`) | `examens:rappels` (`EnvoyerRappelsExamens`) |
 
 ### Diagramme de composants (PlantUML)
 
@@ -107,7 +112,8 @@ sequenceDiagram
 - `components/CrudPage.jsx` : moteur générique des CRUD administrateur configuré dans `pages/admin/configs.jsx` ;
 - `hooks/useApi.js` : chargement normalisé des réponses paginées et plates ;
 - `lib/api.js` : client Axios unique, token Sanctum dans `localStorage`, téléchargements blob ;
-- `components/Charts.jsx` : graphiques Recharts alimentés par `/dashboard`.
+- `components/Charts.jsx` : graphiques Recharts alimentés par `/dashboard` ; styles communs dans `lib/graphiques.jsx` ;
+- `components/ComptesDemo.jsx` : boutons de connexion rapide, visibles seulement en développement ou si `VITE_COMPTES_DEMO=true`.
 
 ## 5. Sécurité
 
