@@ -6,7 +6,7 @@ Une page à relire avant la démonstration. Chaque réponse renvoie au code ou a
 
 | Partie | Durée |
 | --- | --- |
-| Présentation (17 diapositives) | environ 12 min 30 |
+| Présentation (11 diapositives) | environ 9 min |
 | Démonstration en direct | 12 à 14 min |
 | Questions | le temps restant |
 
@@ -121,3 +121,12 @@ Les e-mails sont réservés au mot de passe oublié. La cloche suffit pour des u
 - Mise en ligne sur un serveur : le guide existe ([07-deploiement.md](07-deploiement.md)).
 - Notifications par e-mail en option.
 - Règles de calcul à valider avec le règlement officiel de l'établissement : elles sont toutes réglables dans `config/academique.php`.
+
+**Quelles difficultés avez-vous rencontrées ?**
+- Le rattrapage risquait d'être compté deux fois dans la moyenne : l'épreuve de rattrapage reprend le coefficient de l'épreuve normale, et la meilleure note est retenue.
+- Une note manquante faussait la moyenne : le résultat devient « incomplet » au lieu de compter 0, et la décision attend la saisie.
+- Les résultats restaient modifiables après publication : ils sont figés dans des instantanés au moment de la publication ; une note ne peut être rouverte qu'avant.
+- Les tests de bout en bout étaient instables : ils ont leur propre base et leurs propres serveurs, avec des attentes explicites sur l'état de la page.
+
+**Quelles perspectives ?**
+Émargement par QR code à l'entrée de la salle, double authentification pour le personnel, application mobile pour les étudiants, messagerie interne, signature électronique du procès-verbal du jury.
