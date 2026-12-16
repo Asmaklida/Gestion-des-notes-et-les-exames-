@@ -27,26 +27,32 @@ erDiagram
     EXAMENS ||--o{ NOTES : "évalué par"
     SESSIONS_DELIBERATION ||--o{ DELIBERATIONS : "contient"
     SESSIONS_DELIBERATION ||--o{ MEMBRES_JURY : "réuni"
+    ETUDIANTS ||--o{ RECLAMATIONS : "conteste"
+    NOTES ||--o| RECLAMATIONS : "contestée par"
+    USERS ||--o{ RECLAMATIONS : "traite"
+    USERS ||--o{ JOURNAL_ACTIVITES : "auteur"
+    USERS ||--o{ NOTIFICATIONS : "destinataire"
 
     USERS {
         bigint id PK
         string nom
         string prenom
         string email UK
+        string photo
         string password
         enum role
         boolean is_active
     }
     ETUDIANTS {
         bigint id PK
-        bigint user_id UK FK
+        bigint user_id UK, FK
         string matricule UK
         date date_naissance
         string telephone
     }
     ENSEIGNANTS {
         bigint id PK
-        bigint user_id UK FK
+        bigint user_id UK, FK
         string specialite
         string telephone
     }
@@ -59,6 +65,7 @@ erDiagram
     SEMESTRES {
         bigint id PK
         string nom
+        tinyint numero
     }
     ANNEES_UNIVERSITAIRES {
         bigint id PK
@@ -92,11 +99,14 @@ erDiagram
         bigint id PK
         bigint affectation_id FK
         date date_examen
+        time heure_debut
+        smallint duree
         string salle
         enum type
         enum session
         decimal coefficient
         enum statut
+        timestamp rappel_envoye_at
     }
     NOTES {
         bigint id PK
@@ -138,6 +148,40 @@ erDiagram
         bigint validated_by FK
         json resultat_snapshot
     }
+    RECLAMATIONS {
+        bigint id PK
+        bigint etudiant_id FK
+        bigint note_id UK, FK
+        text motif
+        enum statut
+        text reponse
+        decimal ancienne_valeur
+        boolean ancienne_absence
+        decimal nouvelle_valeur
+        json rectification
+        bigint traitee_par FK
+        timestamp traitee_at
+    }
+    JOURNAL_ACTIVITES {
+        bigint id PK
+        bigint user_id FK
+        string auteur
+        string role
+        string categorie
+        string action
+        string description
+        morph sujet
+        json details
+        string ip
+        timestamp created_at
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        string type
+        morph notifiable
+        text data
+        timestamp read_at
+    }
 ```
 
 ## 2. Contraintes d’intégrité
@@ -151,13 +195,18 @@ erDiagram
 | `notes` | unique (`etudiant_id`, `examen_id`) | une seule note par étudiant et examen |
 | `membres_jury` | unique (`session_deliberation_id`, `user_id`) | un jury ne figure qu’une fois par session |
 | `deliberations` | unique (`session_deliberation_id`, `etudiant_id`) | une seule décision par étudiant et session |
+| `reclamations` | `note_id` unique | une seule réclamation par note |
 | `sessions_deliberation` | index composite `sessions_scope_index` | accélérer les filtres filière / semestre / année / statut |
 
 Les suppressions sont **restrictives** (`restrictOnDelete`) sur les tables métier : on ne peut pas supprimer une filière qui possède des modules, ni un examen qui possède des notes. Les seules suppressions en cascade concernent les membres d’une session supprimée. Les profils et comptes peuvent être désactivés (`is_active = false`) plutôt que supprimés.
 
 ## 3. Migrations
 
-17 migrations sont présentes : 4 migrations Laravel standards (`users`, `password_reset_tokens`, `failed_jobs`, `personal_access_tokens`) et 13 migrations métier numérotées de `000001` à `000013`, dans l’ordre des dépendances.
+23 migrations sont présentes :
+
+- 4 migrations Laravel standards : `users`, `password_reset_tokens`, `failed_jobs`, `personal_access_tokens` ;
+- 13 migrations métier numérotées de `000001` à `000013`, dans l’ordre des dépendances ;
+- 6 migrations ajoutées ensuite : `notifications` (la cloche), `photo` des utilisateurs, `jobs` (file d’attente des e-mails), `journal_activites`, `reclamations`, et `rappel_envoye_at` sur les examens (rappel de la veille).
 
 ## 4. Jeu de données de démonstration
 
@@ -171,8 +220,13 @@ Les suppressions sont **restrictives** (`restrictOnDelete`) sur les tables méti
 | `inscriptions` | 40 |
 | `affectations` | 12 |
 | `examens` | 25 |
-| `notes` | 169 (dont 3 brouillons) |
+| `notes` | 168 (dont 2 brouillons) |
 | `sessions_deliberation` | 3 (dont 1 publiée) |
 | `deliberations` | 28 |
+| `journal_activites` | 16 |
+| `notifications` | 14 |
+| `reclamations` | 0 |
 
-Les seeders sont : `ReferenceSeeder`, `ComptesDemoSeeder`, `DonneesAcademiquesSeeder`, `DeliberationSeeder`, orchestrés par `DatabaseSeeder`. La commande `php artisan migrate:fresh --seed --force` reconstruit entièrement ce jeu de données.
+Les seeders sont : `ReferenceSeeder`, `ComptesDemoSeeder`, `DonneesAcademiquesSeeder`, `DeliberationSeeder`, `JournalDemoSeeder`, orchestrés par `DatabaseSeeder`. La commande `php artisan migrate:fresh --seed --force` reconstruit entièrement ce jeu de données.
+
+Pour la soutenance, `php artisan db:seed --class=DemoSoutenanceSeeder` complète ensuite ces données : une session prête à délibérer, une note manquante, une réclamation, l’historique de l’année précédente (`HistoriqueDemoSeeder`) et des notifications réalistes.
