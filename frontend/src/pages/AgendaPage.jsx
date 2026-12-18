@@ -24,7 +24,7 @@ const tonExamen = (e) => (e.conflits?.length ? 'border-red-300 bg-red-50 text-re
   : TON_TYPE[e.session === 'rattrapage' ? 'rattrapage' : e.type] ?? TON_TYPE.examen);
 
 const SOUS_TITRES = {
-  administrateur: 'Tous les examens programmés. Les conflits de salle ou de groupe sont signalés en rouge.',
+  administrateur: 'Tous les examens programmés. Les conflits de salle, de groupe ou d’enseignant sont signalés en rouge.',
   enseignant: 'Les examens de vos modules.',
   jury: 'Les examens des filières de vos sessions de délibération.',
   etudiant: 'Vos examens du mois : date, heure et salle.',
@@ -173,7 +173,7 @@ export function AgendaPage() {
 
         {data?.nombre_conflits > 0 && (
           <p className="flex items-center gap-2 border-b border-red-100 bg-red-50 px-4 py-2 text-sm text-red-800">
-            <AlertTriangle className="h-4 w-4 shrink-0" /> {data.nombre_conflits} examen{data.nombre_conflits > 1 ? 's' : ''} en conflit de salle ou de groupe sur cette période.
+            <AlertTriangle className="h-4 w-4 shrink-0" /> {data.nombre_conflits} examen{data.nombre_conflits > 1 ? 's' : ''} en conflit de salle, de groupe ou d’enseignant sur cette période.
           </p>
         )}
 

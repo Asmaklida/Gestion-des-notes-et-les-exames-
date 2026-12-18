@@ -36,7 +36,7 @@ test.describe('Agenda des examens', () => {
     await connecterRole(page, 'administrateur');
     await page.goto('/admin/agenda?mois=2027-01');
     await expect(page.getByRole('button', { name: /08:30 G101/ })).toBeVisible();
-    await expect(page.getByText(/en conflit de salle ou de groupe/)).toHaveCount(0);
+    await expect(page.getByText(/en conflit de salle, de groupe ou d’enseignant/)).toHaveCount(0);
   });
 });
 

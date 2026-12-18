@@ -17,11 +17,11 @@ Le lien **Mon profil** permet de modifier vos coordonnées et votre mot de passe
 
 - **Étudiants, Enseignants, Jurys, Utilisateurs** : création, recherche, modification, activation/désactivation et suppression sûre. Un compte désactivé ne peut plus se connecter ; son profil est conservé.
 - **Filières, Semestres, Années universitaires, Modules, Affectations** : référentiels utilisés par tous les autres écrans. Une filière possédant des modules ne peut pas être supprimée.
-- **Examens** : planning, type (devoir, examen, rattrapage), session, coefficient, salle et statut. Une salle déjà occupée, ou une classe qui a déjà un examen sur le même créneau, est refusée avec un message précis.
+- **Examens** : planning, type (devoir, examen, rattrapage), session, coefficient, salle et statut. Une salle déjà occupée, une classe qui a déjà un examen ou un enseignant qui surveille déjà une épreuve sur le même créneau est refusé avec un message précis.
 
 ### 2.2 Suivi et résultats
 
-- **Agenda des examens** : vue mensuelle de tous les examens (couleur par type) ; un clic ouvre le détail. Les conflits de salle ou de classe sont signalés en rouge. **Ajouter à mon agenda (.ics)** exporte les examens vers Google Agenda ou Outlook. Dans le détail d'un examen à venir, **Envoyer le rappel maintenant** prévient tout de suite ses étudiants (cloche et e-mail) ; sinon le rappel part automatiquement la veille à 18 h.
+- **Agenda des examens** : vue mensuelle de tous les examens (couleur par type) ; un clic ouvre le détail. Les conflits de salle, de classe ou d’enseignant sont signalés en rouge. **Ajouter à mon agenda (.ics)** exporte les examens vers Google Agenda ou Outlook. Dans le détail d'un examen à venir, **Envoyer le rappel maintenant** prévient tout de suite ses étudiants (cloche et e-mail) ; sinon le rappel part automatiquement la veille à 18 h.
 - **Suivi des notes** : progression de la validation par examen et nombre de notes manquantes.
 - **Sessions de délibération** : création d’une session, préparation, validation en lot et publication. Le bouton œil affiche les décisions détaillées.
 - **Résultats** : filtres par étudiant, filière, session et décision ; téléchargement du relevé individuel.
