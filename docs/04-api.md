@@ -92,7 +92,7 @@ Codes utilisés : `200` OK, `201` création, `401` non authentifié, `403` rôle
 | POST | `/notes/valider` | Validation d’un examen ou d’une sélection |
 | GET | `/examens/{id}/modele-notes` | Modèle Excel de saisie (étudiants de l’examen, notes déjà saisies) |
 | POST | `/examens/{id}/import-notes` | Lecture d’un fichier `fichier` (.xlsx, .xls, .csv) : renvoie `notes`, `erreurs`, `ignorees` **sans rien enregistrer** |
-| PUT | `/notes/{id}` | Modification d’une note |
+| PUT | `/notes/{id}` | Modification d’une note (note validée : administrateur, `motif` obligatoire, refusée si le semestre est publié) |
 | DELETE | `/notes/{id}` | Suppression d’une note brouillon |
 
 Exemple de création :
@@ -140,7 +140,7 @@ Les listes acceptent `q`, `page`, `per_page`, `tri` et `ordre`, ainsi que des fi
 - Les routes sont protégées par `auth:sanctum`, puis par `role:...` et `actif` ;
 - les policies `NotePolicy` et `DeliberationPolicy` affinent les droits sur chaque ressource ;
 - un enseignant ne peut modifier que les notes de ses affectations ;
-- une note validée est verrouillée pour les enseignants ;
+- une note validée est verrouillée pour les enseignants ; l’administrateur peut la corriger avec un motif, mais jamais après publication (seule une réclamation peut alors la changer) ;
 - une session publiée est figée pour tous, y compris l’administrateur ;
 
 Toute tentative non autorisée renvoie un JSON explicite en français.

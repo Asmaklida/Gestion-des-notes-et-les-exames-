@@ -10,6 +10,7 @@ class NoteUpdateRequest extends ApiFormRequest
             'valeur' => ['nullable', 'numeric', 'between:0,20'],
             'absence' => ['sometimes', 'boolean'],
             'commentaire' => ['nullable', 'string', 'max:1000'],
+            'motif' => ['nullable', 'string', 'max:500'],
         ];
     }
 

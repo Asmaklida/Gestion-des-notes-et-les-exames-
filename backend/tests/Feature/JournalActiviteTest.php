@@ -70,11 +70,14 @@ class JournalActiviteTest extends TestCase
 
     public function test_la_modification_d_une_note_validee_par_l_administrateur_est_tracee(): void
     {
-        $note = Note::where('statut', 'valide')->whereNotNull('valeur')->with('etudiant.user')->firstOrFail();
+        // Une note d'un semestre non publié : après publication, seule une réclamation peut la changer.
+        $note = Note::where('statut', 'valide')->whereNotNull('valeur')
+            ->whereHas('examen.affectation.module.filiere', fn ($q) => $q->where('code', 'ID'))
+            ->with('etudiant.user')->firstOrFail();
         $avant = number_format((float) $note->valeur, 2);
 
         $this->withToken($this->connexion('admin@example.com'))
-            ->putJson('/api/notes/'.$note->id, ['valeur' => 3])->assertOk();
+            ->putJson('/api/notes/'.$note->id, ['valeur' => 3, 'motif' => 'Erreur de report'])->assertOk();
 
         $entree = $this->derniere('note.modifiee');
         $this->assertSame('administrateur', $entree->role);

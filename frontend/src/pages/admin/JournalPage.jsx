@@ -31,6 +31,7 @@ const TON_ACTION = {
 function Details({ details }) {
   if (details.modifications) {
     return (
+      <>
       <table className="mt-2 w-full max-w-xl text-left text-xs">
         <thead className="text-slate-500">
           <tr><th className="py-1 pr-3 font-medium">Étudiant</th><th className="py-1 pr-3 font-medium">Avant</th><th className="py-1 font-medium">Après</th></tr>
@@ -45,6 +46,8 @@ function Details({ details }) {
           ))}
         </tbody>
       </table>
+      {details.motif && <p className="mt-1 text-xs text-slate-500">Motif : <span className="text-slate-700">« {details.motif} »</span></p>}
+      </>
     );
   }
   return (

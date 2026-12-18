@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  CheckCircle2, Download, Eye, FileBarChart, Gavel, Info, Play, Send,
+  CheckCircle2, Download, Eye, FileBarChart, Gavel, Info, Pencil, Play, RotateCcw, Send,
 } from 'lucide-react';
 import CrudPage from '../../components/CrudPage';
 import { EmptyState, ErrorState, LoadingSpinner } from '../../components/Feedback';
 import { Button, ConfirmDialog, DataTable, FilterSelect, FormInput, Modal, PageHeader, Pagination, SearchInput, SelectInput, StatusBadge, StatCard } from '../../components/Ui';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { useCollection } from '../../hooks/useApi';
 import api, { downloadFile } from '../../lib/api';
@@ -30,6 +31,7 @@ export function SuiviNotesPage({ titre = 'Suivi des notes', endpoint = '/suivi-n
   const { items: annees } = useCollection('/annees-universitaires', { per_page: 50 });
   const total = items.reduce((acc, e) => acc + e.total_etudiants, 0);
   const validees = items.reduce((acc, e) => acc + e.notes_validees, 0);
+  const [correction, setCorrection] = useState(null);
 
   return (
     <>
@@ -61,16 +63,101 @@ export function SuiviNotesPage({ titre = 'Suivi des notes', endpoint = '/suivi-n
                 ),
               },
             ]}
+            actions={(e) => e.notes_validees > 0 && (
+              <button type="button" onClick={() => setCorrection(e)} title="Corriger une note validée" aria-label={`Corriger une note validée — ${e.module}`} className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"><Pencil className="h-4 w-4" /></button>
+            )}
           />
         )}
       </section>
+      {correction && <CorrectionNotes examen={correction} onClose={() => setCorrection(null)} onCorrigee={reload} />}
     </>
+  );
+}
+
+/**
+ * Correction administrative d'une note validée (l'enseignant ne peut plus la changer).
+ * Motif obligatoire, tracé dans le journal ; impossible une fois les résultats publiés
+ * (la note ne change alors que par une réclamation).
+ */
+function CorrectionNotes({ examen, onClose, onCorrigee }) {
+  const toast = useToast();
+  const [donnees, setDonnees] = useState(null);
+  const [edition, setEdition] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  const charger = async () => {
+    try {
+      const { data } = await api.get(`/examens/${examen.examen_id}/etudiants`);
+      setDonnees(data.data);
+    } catch (err) { toast.error(err.messageApi); onClose(); }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { charger(); }, [examen.examen_id]);
+
+  const notes = Object.fromEntries((donnees?.notes || []).map((n) => [n.etudiant_id, n]));
+  const lignes = (donnees?.etudiants || []).filter((e) => notes[e.id]?.statut === 'valide');
+
+  const enregistrer = async (ev) => {
+    ev.preventDefault();
+    setEnvoi(true);
+    try {
+      const corps = { absence: edition.absence, motif: edition.motif, ...(edition.absence ? {} : { valeur: edition.valeur }) };
+      const { data } = await api.put(`/notes/${edition.note.id}`, corps);
+      toast.success(data.message || 'Note corrigée.');
+      setEdition(null);
+      onCorrigee();
+      charger();
+    } catch (err) { toast.error(err.messageApi); }
+    finally { setEnvoi(false); }
+  };
+
+  return (
+    <Modal open onClose={onClose} title={`Corriger une note — ${examen.module}`} size="lg">
+      {!donnees ? <LoadingSpinner /> : (
+        <div className="space-y-4">
+          {donnees.resultats_publies ? (
+            <p className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"><Info className="mt-0.5 h-4 w-4 shrink-0" /> Les résultats de ce semestre sont publiés : une note ne peut plus changer que par une réclamation de l’étudiant.</p>
+          ) : (
+            <p className="flex gap-2 rounded-lg border border-indigo-100 bg-indigo-50 p-3 text-sm text-indigo-800"><Info className="mt-0.5 h-4 w-4 shrink-0" /> Une note validée est verrouillée pour l’enseignant. La correction exige un motif, recalcule les résultats non publiés et reste tracée dans le journal.</p>
+          )}
+          {edition ? (
+            <form onSubmit={enregistrer} className="space-y-4 rounded-xl border border-slate-200 p-4">
+              <p className="text-sm text-slate-700"><span className="font-semibold">{edition.etudiant.nom_complet}</span> · note actuelle : <NoteColoree valeur={edition.note.absence ? null : edition.note.valeur} /> {edition.note.absence && <span className="text-slate-500">(absent)</span>}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormInput label="Nouvelle note" name="valeur" type="number" min="0" max="20" step="0.25" required={!edition.absence} disabled={edition.absence} value={edition.valeur} onChange={(e) => setEdition({ ...edition, valeur: e.target.value })} />
+                <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-700"><input type="checkbox" checked={edition.absence} onChange={(e) => setEdition({ ...edition, absence: e.target.checked })} className="h-4 w-4 text-indigo-600" /> Absent</label>
+              </div>
+              <FormInput label="Motif de la correction" name="motif" required minLength={5} maxLength={500} placeholder="Ex. : erreur de report de la copie" value={edition.motif} onChange={(e) => setEdition({ ...edition, motif: e.target.value })} />
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="secondary" onClick={() => setEdition(null)}>Annuler</Button>
+                <Button type="submit" disabled={envoi}>Enregistrer la correction</Button>
+              </div>
+            </form>
+          ) : (
+            <DataTable
+              data={lignes}
+              emptyMessage="Aucune note validée pour cet examen."
+              columns={[
+                { key: 'matricule', label: 'Matricule' },
+                { key: 'nom_complet', label: 'Étudiant' },
+                { key: 'note', label: 'Note validée', render: (e) => (notes[e.id].absence ? <span className="text-slate-500">Absent</span> : <NoteColoree valeur={notes[e.id].valeur} />) },
+              ]}
+              actions={donnees.resultats_publies ? undefined : (e) => (
+                <Button variant="secondary" onClick={() => setEdition({ etudiant: e, note: notes[e.id], valeur: notes[e.id].valeur ?? '', absence: Boolean(notes[e.id].absence), motif: '' })} aria-label={`Corriger la note de ${e.nom_complet}`}><Pencil className="h-4 w-4" /> Corriger</Button>
+              )}
+            />
+          )}
+        </div>
+      )}
+    </Modal>
   );
 }
 
 /** Sessions de délibération : préparation, validation, publication et PV. */
 export function SessionsPage({ lectureSeule = false }) {
   const toast = useToast();
+  const { user } = useAuth();
+  const estAdmin = user?.role === 'administrateur';
   const [page, setPage] = useState(1);
   const [statut, setStatut] = useState('');
   const { items, meta, loading, error, reload } = useCollection('/sessions-deliberation', { page, per_page: 15, statut });
@@ -114,6 +201,18 @@ export function SessionsPage({ lectureSeule = false }) {
       const { data } = await api.get(`/sessions-deliberation/${session.id}/resultats`, { params: { per_page: 200 } });
       setResultats(data.data.data || []);
     } catch (err) { toast.error(err.messageApi); }
+  };
+
+  // Réouverture (administration) d'une décision validée, avant publication, pour que le jury la corrige.
+  const rouvrir = async (deliberation) => {
+    setEnvoi(true);
+    try {
+      const { data } = await api.post(`/deliberations/${deliberation.id}/rouvrir`, {});
+      toast.success(data.message || 'Décision rouverte.');
+      reload();
+      voirResultats(detail);
+    } catch (err) { toast.error(err.messageApi); }
+    finally { setEnvoi(false); }
   };
 
   const exporter = async (session, format) => {
@@ -200,6 +299,9 @@ export function SessionsPage({ lectureSeule = false }) {
               { key: 'decision_finale', label: 'Finale', render: (d) => <DecisionBadge value={d.decision_finale} /> },
               { key: 'est_validee', label: 'Validée', render: (d) => <StatusBadge value={d.est_validee ? 'valide' : 'brouillon'} /> },
             ]}
+            actions={estAdmin && detail?.statut !== 'publie' ? (d) => d.est_validee && (
+              <button type="button" onClick={() => rouvrir(d)} disabled={envoi} title="Rouvrir la décision" aria-label={`Rouvrir la décision de ${d.nom_complet}`} className="rounded-lg p-2 text-slate-400 hover:bg-amber-50 hover:text-amber-600"><RotateCcw className="h-4 w-4" /></button>
+            ) : undefined}
           />
         ) : <EmptyState title="Aucun résultat préparé" description="Cliquez sur « Préparer » pour générer les délibérations." />}
       </Modal>
