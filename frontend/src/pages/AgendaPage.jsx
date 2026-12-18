@@ -24,7 +24,7 @@ const tonExamen = (e) => (e.conflits?.length ? 'border-red-300 bg-red-50 text-re
   : TON_TYPE[e.session === 'rattrapage' ? 'rattrapage' : e.type] ?? TON_TYPE.examen);
 
 const SOUS_TITRES = {
-  administrateur: 'Tous les examens programmés. Les conflits de salle, de groupe ou d’enseignant sont signalés en rouge.',
+  administrateur: 'Tous les examens programmés. Une salle, une classe ou un enseignant déjà pris sur un créneau est refusé à la programmation.',
   enseignant: 'Les examens de vos modules.',
   jury: 'Les examens des filières de vos sessions de délibération.',
   etudiant: 'Vos examens du mois : date, heure et salle.',
@@ -167,7 +167,8 @@ export function AgendaPage() {
             <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-sky-200 bg-sky-50" /> Devoir</span>
             <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-indigo-200 bg-indigo-50" /> Examen</span>
             <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-amber-200 bg-amber-50" /> Rattrapage</span>
-            {user?.role === 'administrateur' && <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-red-300 bg-red-50" /> Conflit</span>}
+            {/* Les conflits sont refusés à la programmation : la légende n'apparaît que si la période en contient (données modifiées ailleurs). */}
+            {data?.nombre_conflits > 0 && <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-red-300 bg-red-50" /> Conflit</span>}
           </div>
         </div>
 
