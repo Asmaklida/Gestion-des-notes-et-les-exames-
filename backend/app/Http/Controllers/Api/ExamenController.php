@@ -10,6 +10,7 @@ use App\Http\Resources\ExamenResource;
 use App\Models\Etudiant;
 use App\Models\Examen;
 use App\Models\Note;
+use App\Models\SessionDeliberation;
 use App\Models\User;
 use App\Services\AgendaService;
 use App\Services\ImportNotesService;
@@ -317,8 +318,16 @@ class ExamenController extends Controller
 
         $notes = Note::where('examen_id', $examen->id)->get()->keyBy('etudiant_id');
 
+        // Résultats du semestre publiés : les notes ne changent plus que par réclamation.
+        $publie = SessionDeliberation::whereNotNull('published_at')
+            ->where('filiere_id', $examen->affectation->module->filiere_id)
+            ->where('semestre_id', $examen->affectation->module->semestre_id)
+            ->where('annee_universitaire_id', $examen->affectation->annee_universitaire_id)
+            ->exists();
+
         return ApiResponse::success([
             'examen' => new ExamenResource($examen),
+            'resultats_publies' => $publie,
             'etudiants' => EtudiantResource::collection($etudiants)->resolve(),
             'notes' => $notes->map(fn ($note) => [
                 'id' => $note->id,

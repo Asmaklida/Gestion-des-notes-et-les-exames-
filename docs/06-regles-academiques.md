@@ -16,7 +16,7 @@ Toutes les règles sont implémentées **côté backend** et centralisées dans 
 - Une note est soit en `brouillon`, soit `valide`. Seules les notes **validées** entrent dans les calculs.
 - Une absence est un enregistrement explicite : `absence = true` et `valeur = null`. Elle n’est **pas** confondue avec une note manquante.
 - Une absence validée compte **0/20** (`academique.notes.absence_compte_zero = true`) ; une note manquante, elle, rend le résultat incomplet.
-- Un enseignant peut valider une note ; la validation verrouille la note pour l’enseignant (une réouverture administrative est possible avant publication).
+- Un enseignant peut valider une note ; la validation verrouille la note pour l’enseignant (l’administrateur peut la corriger avant publication, avec un motif tracé dans le journal ; après publication, seule une réclamation acceptée peut la changer).
 - Un commentaire libre peut accompagner chaque note.
 
 ## 2. Moyennes
@@ -106,7 +106,7 @@ La règle se désactive avec `COMPENSATION_SEMESTRES=false` (`config/academique.
 ## 6. Historique figé
 
 - Une session publiée ne peut plus être préparée, recalculée, modifiée ou publiée à nouveau : `assertSessionModifiable()` et `assertModifiable()` renvoient une erreur de validation en français.
-- Seul l’administrateur peut rouvrir une décision **validée mais non publiée** (`POST /deliberations/{id}/rouvrir`). Une décision publiée ne peut jamais être rouverte.
+- Seul l’administrateur peut rouvrir une décision **validée mais non publiée** (`POST /deliberations/{id}/rouvrir`). La session repasse alors « en cours ». Une décision publiée ne peut jamais être rouverte.
 - Le champ JSON `resultat_snapshot` conserve les moyennes, modules, mentions et décisions au moment du calcul puis de la validation/publication : les documents exportés et l’historique ne dépendent pas d’un recalcul ultérieur.
 - Après modification d’une note validée, `ResultatService::recalculerApresNote()` relance la préparation des sessions **non publiées** concernées ; les sessions publiées restent intactes.
 

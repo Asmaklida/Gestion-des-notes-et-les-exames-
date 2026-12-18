@@ -15,6 +15,7 @@ use App\Services\DeliberationService;
 use App\Services\ImportNotesService;
 use App\Services\JournalService;
 use App\Services\NotificationService;
+use App\Services\ReclamationService;
 use App\Services\ResultatService;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -188,7 +189,23 @@ class NoteController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($note, $donnees, $valeur, $absence, $request) {
+        // Correction d'une note validée (administration) : motif obligatoire, et
+        // jamais après publication : un résultat publié ne change que par réclamation.
+        $motif = trim((string) ($donnees['motif'] ?? ''));
+        if ($note->statut === 'valide') {
+            if (app(ReclamationService::class)->sessionPubliee($note)) {
+                throw ValidationException::withMessages([
+                    'note' => 'Les résultats de ce semestre sont publiés : la note ne peut plus changer que par une réclamation de l’étudiant.',
+                ]);
+            }
+            if (mb_strlen($motif) < 5) {
+                throw ValidationException::withMessages([
+                    'motif' => 'Indiquez le motif de la correction (au moins 5 caractères).',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($note, $donnees, $valeur, $absence, $request, $motif) {
             $avant = JournalService::valeurNote($note->valeur, (bool) $note->absence);
             $apres = JournalService::valeurNote($absence ? null : $valeur, $absence);
             if ($avant !== $apres) {
@@ -198,7 +215,10 @@ class NoteController extends Controller
                     'Note de '.$note->etudiant->nom_complet.' : '.$avant.' → '.$apres.' — '.$this->journal->libelleExamen($note->examen)
                         .($note->statut === 'valide' ? ' (note déjà validée)' : ''),
                     $note,
-                    ['modifications' => [$this->ligneChangement($note->etudiant, $avant, $apres)]]
+                    array_filter([
+                        'modifications' => [$this->ligneChangement($note->etudiant, $avant, $apres)],
+                        'motif' => $motif ?: null,
+                    ])
                 );
             }
 

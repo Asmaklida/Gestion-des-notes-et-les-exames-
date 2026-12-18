@@ -233,6 +233,11 @@ class DeliberationService
 
         $deliberation->update(['validated_at' => null, 'validated_by' => null]);
 
+        // La session n'est plus entièrement validée : elle repasse « en cours ».
+        if ($deliberation->session->statut === 'valide') {
+            $deliberation->session->update(['statut' => 'en_cours']);
+        }
+
         return $deliberation->refresh();
     }
 
