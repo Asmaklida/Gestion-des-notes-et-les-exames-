@@ -54,7 +54,8 @@ Les phrases en *italique* sont à dire pendant la manipulation.
    - **Statut** : `Programmé` ⚠️ *obligatoire : sans lui, l'enregistrement est refusé*
 4. **Enregistrer** → message « Enregistrement créé. »
 5. *« Tous les étudiants inscrits dans ce module viennent d'être prévenus. Nous le verrons tout à l'heure côté étudiant. »*
-6. Se déconnecter (menu en haut à droite → **Se déconnecter**).
+6. (Si on a le temps) Menu **Suivi des notes** → crayon de **Réseaux et systèmes** → **Corriger** sur un étudiant → montrer le motif obligatoire → **Annuler** (ne rien enregistrer). *« Une note validée est verrouillée pour l'enseignant ; seul l'administrateur peut la corriger, avec un motif tracé, et seulement avant la publication. Après, seule une réclamation peut la changer. »*
+7. Se déconnecter (menu en haut à droite → **Se déconnecter**).
 
 ## Étape 3 — Enseignant : saisir et valider des notes (1 min 30)
 
