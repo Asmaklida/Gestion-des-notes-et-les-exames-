@@ -108,6 +108,29 @@ class AgendaAnalyseTest extends TestCase
         $this->assertSame('salle', collect($agenda->json('data.examens'))->firstWhere('id', $id)['conflits'][0]['type']);
     }
 
+    public function test_un_enseignant_ne_peut_pas_surveiller_deux_examens_a_la_fois(): void
+    {
+        $jeton = $this->connexion('admin@example.com');
+
+        // Karim Benali surveille M101 (DD) de 08:30 à 11:30 le 18/01/2027. Il enseigne aussi G201 (GE, semestre 2) :
+        // autre filière, autre salle, mais pas le même enseignant au même moment.
+        $g201 = $this->examen(['affectation_id' => $this->affectation('G201')->id]);
+        $this->withToken($jeton)->postJson('/api/examens', $g201)
+            ->assertStatus(422)->assertJsonValidationErrors('affectation_id')
+            ->assertJsonMissingValidationErrors(['salle', 'heure_debut'])
+            ->assertJsonPath('errors.affectation_id.0', 'Karim Benali a déjà un examen de 08:30 à 11:30 (Programmation Web).');
+
+        // Après la fin de son épreuve, il est libre.
+        $id = $this->withToken($jeton)->postJson('/api/examens', [...$g201, 'heure_debut' => '11:30'])
+            ->assertCreated()->json('data.id');
+
+        // Un conflit créé hors formulaire est signalé dans l'agenda, avec son motif.
+        Examen::whereKey($id)->update(['heure_debut' => '11:00']);
+        $conflits = collect($this->withToken($jeton)->getJson('/api/examens/agenda?du=2027-01-18&au=2027-01-18')
+            ->assertOk()->json('data.examens'))->firstWhere('id', $id)['conflits'];
+        $this->assertSame(['enseignant'], array_column($conflits, 'type'));
+    }
+
     public function test_l_agenda_s_exporte_au_format_icalendar(): void
     {
         $reponse = $this->withToken($this->connexion('etudiant@example.com'))->get('/api/examens/agenda.ics');

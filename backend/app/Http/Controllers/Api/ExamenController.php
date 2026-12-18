@@ -83,7 +83,7 @@ class ExamenController extends Controller
 
     /**
      * Agenda : examens d'une période (un mois affiché), avec les conflits de
-     * salle et de groupe détectés pour l'administrateur.
+     * salle, de groupe et d'enseignant détectés pour l'administrateur.
      */
     public function agenda(Request $request)
     {

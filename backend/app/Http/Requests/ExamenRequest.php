@@ -22,7 +22,7 @@ class ExamenRequest extends ApiFormRequest
         ];
     }
 
-    /** Agenda : refuse une salle déjà occupée ou un groupe d'étudiants déjà convoqué sur le même créneau. */
+    /** Agenda : refuse une salle déjà occupée, un groupe d'étudiants déjà convoqué ou un enseignant déjà pris sur le même créneau. */
     public function after(): array
     {
         return [

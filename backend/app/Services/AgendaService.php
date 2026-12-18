@@ -8,8 +8,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Agenda des examens : créneaux, conflits (salle ou groupe d'étudiants déjà
- * occupés) et export iCalendar.
+ * Agenda des examens : créneaux, conflits (salle, groupe d'étudiants ou
+ * enseignant déjà occupés) et export iCalendar.
  */
 class AgendaService
 {
@@ -66,7 +66,7 @@ class AgendaService
         $propose = new Examen($donnees);
         $propose->setRelation('affectation', $affectation);
 
-        $existants = Examen::with('affectation.module')
+        $existants = Examen::with(['affectation.module', 'affectation.enseignant.user'])
             ->whereDate('date_examen', Carbon::parse($donnees['date_examen'])->toDateString())
             ->where('statut', '!=', 'archive')
             ->when($ignorerId, fn ($q) => $q->whereKeyNot($ignorerId))
@@ -75,7 +75,11 @@ class AgendaService
         $erreurs = [];
         foreach ($existants as $existant) {
             foreach ($this->motifs($propose, $existant) as $type => $message) {
-                $champ = $type === 'salle' ? 'salle' : 'heure_debut';
+                $champ = match ($type) {
+                    'salle' => 'salle',
+                    'enseignant' => 'affectation_id',
+                    default => 'heure_debut',
+                };
                 $erreurs[$champ] ??= $message($existant);
             }
         }
@@ -132,8 +136,9 @@ class AgendaService
     }
 
     /**
-     * Motifs de conflit entre deux examens : même salle ou même groupe
-     * d'étudiants (filière, semestre, année) sur des créneaux qui se chevauchent.
+     * Motifs de conflit entre deux examens dont les créneaux se chevauchent :
+     * même salle, même groupe d'étudiants (filière, semestre, année) ou même
+     * enseignant (il ne peut pas surveiller deux épreuves à la fois).
      *
      * @return array<string, callable(Examen): string>
      */
@@ -160,6 +165,15 @@ class AgendaService
             && $a->affectation->annee_universitaire_id === $b->affectation->annee_universitaire_id) {
             $motifs['groupe'] = fn (Examen $autre) => sprintf(
                 'Les étudiants de ce semestre ont déjà un examen de %s à %s (%s).',
+                $this->debut($autre)->format('H:i'), $this->heureFin($autre), $this->nomModule($autre)
+            );
+        }
+
+        $enseignantA = $a->affectation?->enseignant_id;
+        if ($enseignantA && $enseignantA === $b->affectation?->enseignant_id) {
+            $motifs['enseignant'] = fn (Examen $autre) => sprintf(
+                '%s a déjà un examen de %s à %s (%s).',
+                $autre->affectation?->enseignant?->nom_complet ?: 'L’enseignant',
                 $this->debut($autre)->format('H:i'), $this->heureFin($autre), $this->nomModule($autre)
             );
         }
